@@ -69,42 +69,48 @@
             </DataTemplate>
         </ResourceDictionary>
     </UserControl.Resources>
-    <GroupBox Style="{StaticResource DebugPageCard}">
+    <GroupBox Style="{StaticResource DebugPageCard}" md:GroupBoxAssist.HeaderPadding="7,0">
         <GroupBox.Header>
-            <ContentControl Style="{StaticResource IconLabel}" Tag="Tools" Content="{Binding ProtocolTitle}"/>
+            <Grid MinHeight="32">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <ContentControl x:Name="ProtocolHeading" Style="{StaticResource IconLabel}" Tag="Tools" Content="{Binding ProtocolTitle}" VerticalAlignment="Center"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border VerticalAlignment="Center" Margin="8,0">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <md:PackIcon Margin="0,0,5,0" Width="16" Height="16" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorPrimaryBrush}" x:Name="ConnectionIcon">
+                                <md:PackIcon.Style>
+                                    <Style TargetType="md:PackIcon">
+                                        <Setter Property="Kind" Value="LinkVariantOff"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                                                <Setter Property="Kind" Value="LinkVariant"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </md:PackIcon.Style>
+                            </md:PackIcon>
+                            <snet:TextBlockEx x:Name="ConnectionBadge" Text="{Binding ConnectionText}" Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+                        </StackPanel>
+                    </Border>
+                    <ui:Button x:Name="RefreshStatusButton" Command="{Binding RunCommand}" CommandParameter="Status" Style="{StaticResource PageAction}">
+                        <ContentControl Content="刷新" Tag="Refresh" Style="{StaticResource IconLabel}"/>
+                    </ui:Button>
+                    <ui:Button x:Name="ReconnectButton" Command="{Binding RunCommand}" CommandParameter="Reconnect" Style="{StaticResource PageAction}">
+                        <ContentControl Content="通道重连" Tag="LinkVariant" Style="{StaticResource IconLabel}"/>
+                    </ui:Button>
+                    <ui:Button x:Name="DisconnectButton" Command="{Binding RunCommand}" CommandParameter="Disconnect" Style="{StaticResource PageAction}">
+                        <ContentControl Content="断开连接" Tag="LinkVariantOff" Style="{StaticResource IconLabel}"/>
+                    </ui:Button>
+                    <ui:Button x:Name="CancelButton" Command="{Binding CancelCommand}" Style="{StaticResource PageAction}">
+                        <ContentControl Content="取消操作" Tag="Cancel" Style="{StaticResource IconLabel}"/>
+                    </ui:Button>
+                </StackPanel>
+            </Grid>
         </GroupBox.Header>
         <DockPanel>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" DockPanel.Dock="Top" Margin="0,-32,6,2">
-                <Border BorderThickness="0" Padding="12,6" CornerRadius="3" Margin="6">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <md:PackIcon Margin="0,0,5,0" Width="16" Height="16" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorPrimaryBrush}" x:Name="ConnectionIcon">
-                            <md:PackIcon.Style>
-                                <Style TargetType="md:PackIcon">
-                                    <Setter Property="Kind" Value="LinkVariantOff"/>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsConnected}" Value="True">
-                                            <Setter Property="Kind" Value="LinkVariant"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </md:PackIcon.Style>
-                        </md:PackIcon>
-                        <snet:TextBlockEx x:Name="ConnectionBadge" Text="{Binding ConnectionText}" Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
-                    </StackPanel>
-                </Border>
-                <ui:Button x:Name="RefreshStatusButton" Command="{Binding RunCommand}" CommandParameter="Status" Style="{StaticResource PageAction}">
-                    <ContentControl Content="刷新" Tag="Refresh" Style="{StaticResource IconLabel}"/>
-                </ui:Button>
-                <ui:Button x:Name="ReconnectButton" Command="{Binding RunCommand}" CommandParameter="Reconnect" Style="{StaticResource PageAction}">
-                    <ContentControl Content="通道重连" Tag="LinkVariant" Style="{StaticResource IconLabel}"/>
-                </ui:Button>
-                <ui:Button x:Name="DisconnectButton" Command="{Binding RunCommand}" CommandParameter="Disconnect" Style="{StaticResource PageAction}">
-                    <ContentControl Content="断开连接" Tag="LinkVariantOff" Style="{StaticResource IconLabel}"/>
-                </ui:Button>
-                <ui:Button x:Name="CancelButton" Command="{Binding CancelCommand}" Style="{StaticResource PageAction}">
-                    <ContentControl Content="取消操作" Tag="Cancel" Style="{StaticResource IconLabel}"/>
-                </ui:Button>
-            </StackPanel>
             <DockPanel DockPanel.Dock="Bottom" Margin="8,0">
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                     <ui:Button Padding="10,2" MinHeight="24" Margin="4,0" Command="{Binding RunCommand}" CommandParameter="OpenLogs">

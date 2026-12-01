@@ -201,10 +201,23 @@ public sealed class NavigationLoadedTests
         var connectionIcon = (MaterialDesignThemes.Wpf.PackIcon)iecTab.Content.FindName("ConnectionIcon");
         Assert.AreEqual(MaterialDesignThemes.Wpf.PackIconKind.LinkVariantOff, connectionIcon.Kind);
         var window = (MainWindow)Window.GetWindow(navigation);
+        void CheckHeaderAlignment()
+        {
+            var names = new[] { "ProtocolHeading", "ConnectionIcon", "ConnectionBadge", "RefreshStatusButton", "ReconnectButton", "DisconnectButton", "CancelButton" };
+            var centers = names.Select(name =>
+            {
+                var element = (FrameworkElement)iecTab.Content.FindName(name);
+                Assert.IsTrue(element.IsVisible, name);
+                return element.TranslatePoint(new Point(0, element.ActualHeight / 2), window).Y;
+            }).ToArray();
+            Assert.IsLessThanOrEqualTo(1.0, centers.Max() - centers.Min(), "标题、连接状态与操作按钮应垂直居中。");
+        }
+        CheckHeaderAlignment();
         var originalTextColor = ((System.Windows.Media.SolidColorBrush)badge.Foreground).Color;
         WaitFor(window.SkinCommand.ExecuteAsync(null));
         DrainDispatcher();
         Assert.AreSame(iecTab, AssertShowing(navigation, "IecWorkspace"));
+        CheckHeaderAlignment();
         Assert.AreNotEqual(originalTextColor, ((System.Windows.Media.SolidColorBrush)badge.Foreground).Color);
         WaitFor(window.SkinCommand.ExecuteAsync(null));
         DrainDispatcher();
@@ -248,12 +261,25 @@ public sealed class NavigationLoadedTests
         reservation.Stop();
         var serviceTab = Open("通信服务端", "DaHttpService");
         var service = (DaHttpServiceModel)serviceTab.Content.DataContext;
-        service.Port = port;
+        var servicePanel = (Snet.Windows.Controls.property.PropertyControl)serviceTab.Content.FindName("ParametersPanel");
+        Assert.AreSame(service, servicePanel.BasicsData);
+        SetParameter(servicePanel, "Port", port);
+        Assert.AreEqual(port, service.Port);
         WaitFor(service.RunCommand.ExecuteAsync("Start"));
         Assert.IsFalse(service.CanConfigure, service.Result);
-        var client = (DaHttpClientModel)Open("通信", "DaHttpClient").Content.DataContext;
-        client.Port = port;
-        client.Method = Snet.Opc.da.http.client.OpcDaHttpClientData.RequestMethod.ReqGetConnectStatusOfOPC;
+        Assert.IsFalse(servicePanel.IsEnabled);
+        var clientTab = Open("通信", "DaHttpClient");
+        var client = (DaHttpClientModel)clientTab.Content.DataContext;
+        var clientPanel = (Snet.Windows.Controls.property.PropertyControl)clientTab.Content.FindName("ParametersPanel");
+        Assert.AreSame(client, clientPanel.BasicsData);
+        SetParameter(clientPanel, "Items", "first\nsecond");
+        Assert.AreEqual("first\nsecond", client.Items);
+        SetParameter(clientPanel, "Port", port);
+        Assert.AreEqual(port, client.Port);
+        var method = Snet.Opc.da.http.client.OpcDaHttpClientData.RequestMethod.ReqGetConnectStatusOfOPC;
+        var methodEditor = FindParameterEditor<System.Windows.Controls.ComboBox>(clientPanel, Selector.SelectedValueProperty, "Method");
+        methodEditor.SetCurrentValue(Selector.SelectedValueProperty, method);
+        Assert.AreEqual(method, client.Method);
         WaitFor(client.SendCommand.ExecuteAsync(null));
         using var response = JsonDocument.Parse(client.Result);
         Assert.AreEqual("disconnected", response.RootElement.GetProperty("connectstatus").GetString());
@@ -262,6 +288,29 @@ public sealed class NavigationLoadedTests
         reopened.Port = port;
         WaitFor(reopened.RunCommand.ExecuteAsync("Start"));
         Assert.IsFalse(reopened.CanConfigure, reopened.Result);
+    }
+
+    /// <summary>通过属性面板实际生成的编辑器输入，验证命令收到用户刚填写的内容。</summary>
+    private static void SetParameter(FrameworkElement panel, string property, string value)
+    {
+        var input = FindParameterEditor<System.Windows.Controls.TextBox>(panel, System.Windows.Controls.TextBox.TextProperty, property);
+        if (value.Contains('\n')) Assert.IsTrue(input.AcceptsReturn);
+        input.SetCurrentValue(System.Windows.Controls.TextBox.TextProperty, value);
+        DrainDispatcher();
+    }
+
+    private static T FindParameterEditor<T>(FrameworkElement panel, DependencyProperty bindingProperty, string property) where T : FrameworkElement
+    {
+        static IEnumerable<T> Editors(DependencyObject parent)
+        {
+            for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent); i++)
+            {
+                var child = System.Windows.Media.VisualTreeHelper.GetChild(parent, i);
+                if (child is T editor) yield return editor;
+                foreach (var descendant in Editors(child)) yield return descendant;
+            }
+        }
+        return Editors(panel).Single(e => e.GetBindingExpression(bindingProperty)?.ParentBinding.Path.Path == property);
     }
 
     /// <summary>检查右侧显示的真实 WPF 页签与模型选中项一致。</summary>

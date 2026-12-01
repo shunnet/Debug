@@ -19,45 +19,8 @@
                     <ContentControl Content="发送请求" Tag="Send" Style="{StaticResource IconLabel}"/>
                 </ui:Button>
             </StackPanel>
-            <GroupBox Style="{StaticResource DebugSectionCard}" Margin="10,10,10,4" DockPanel.Dock="Top">
-                <GroupBox.Header>
-                    <ContentControl Style="{StaticResource IconLabel}" Tag="Tune" Content="请求参数"/>
-                </GroupBox.Header>
-                <StackPanel Margin="8">
-                    <WrapPanel>
-                        <StackPanel Margin="0,0,12,8">
-                            <ContentControl Content="协议" Tag="Lan" Style="{StaticResource IconLabel}"/>
-                            <snet:ComboBoxControl Width="110" ItemsSource="{Binding Schemes}" SelectedItem="{Binding Scheme}"/>
-                        </StackPanel>
-                        <StackPanel Margin="0,0,12,8">
-                            <ContentControl Content="HTTP 主机" Tag="Server" Style="{StaticResource IconLabel}"/>
-                            <snet:TextBoxControl Width="135" Text="{Binding Host, UpdateSourceTrigger=PropertyChanged}"/>
-                        </StackPanel>
-                        <StackPanel Margin="0,0,12,8">
-                            <ContentControl Content="端口" Tag="LanConnect" Style="{StaticResource IconLabel}"/>
-                            <snet:TextBoxControl Width="75" Text="{Binding Port, UpdateSourceTrigger=PropertyChanged}"/>
-                        </StackPanel>
-                        <StackPanel Margin="0,0,12,8">
-                            <ContentControl Content="OPC 服务名" Tag="Server" Style="{StaticResource IconLabel}"/>
-                            <snet:TextBoxControl Width="205" Text="{Binding Server, UpdateSourceTrigger=PropertyChanged}"/>
-                        </StackPanel>
-                        <StackPanel Margin="0,0,12,8">
-                            <ContentControl Content="组名" Tag="Details" Style="{StaticResource IconLabel}"/>
-                            <snet:TextBoxControl Width="130" Text="{Binding Group, UpdateSourceTrigger=PropertyChanged}"/>
-                        </StackPanel>
-                        <StackPanel Margin="0,0,12,8">
-                            <ContentControl Content="请求接口" Tag="Lan" Style="{StaticResource IconLabel}"/>
-                            <snet:ComboBoxControl Width="268" ItemsSource="{Binding Methods}" SelectedItem="{Binding Method}"/>
-                        </StackPanel>
-                        <StackPanel Margin="0,0,12,8">
-                            <ContentControl Content="写入值" Tag="FlashOutline" Style="{StaticResource IconLabel}"/>
-                            <snet:TextBoxControl Width="180" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"/>
-                        </StackPanel>
-                    </WrapPanel>
-                    <ContentControl Content="点位（每行一个，写入时填写一个）" Tag="FlashOutline" Style="{StaticResource IconLabel}"/>
-                    <snet:TextBoxEx Height="60" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" Text="{Binding Items, UpdateSourceTrigger=PropertyChanged}"/>
-                </StackPanel>
-            </GroupBox>
+            <snet:PropertyControl x:Name="ParametersPanel" Margin="10,10,10,4" DockPanel.Dock="Top"
+                                  BasicsData="{Binding Mode=OneWay}"/>
             <GroupBox Style="{StaticResource DebugSectionCard}" Margin="10,4,10,10">
                 <GroupBox.Header>
                     <ContentControl Content="响应" Tag="FileDocumentOutline" Style="{StaticResource IconLabel}"/>

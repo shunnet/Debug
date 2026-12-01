@@ -1,3 +1,6 @@
+using System.ComponentModel;
+using Height = Snet.Windows.Controls.property.core.DataAnnotations.HeightAttribute;
+using AutoUpdateText = Snet.Windows.Controls.property.core.DataAnnotations.AutoUpdateTextAttribute;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Snet.Opc.da.http.client;
@@ -9,16 +12,23 @@ namespace Snet.Iot.Debug.viewModel;
 /// <summary>直接操作 DA HTTP 桥的接口，OPC 连接和组由服务端按名称保存。</summary>
 public partial class DaHttpClientModel : ObservableObject, IAsyncDisposable
 {
-    public RequestMethod[] Methods { get; } = Enum.GetValues<RequestMethod>();
-    public RequestType[] Schemes { get; } = Enum.GetValues<RequestType>();
-    public RequestMethod Method { get; set; }
+    [Description("协议")]
     public RequestType Scheme { get; set; }
+    [Description("HTTP 主机"), AutoUpdateText]
     public string Host { get; set; } = "127.0.0.1";
+    [Description("端口"), AutoUpdateText]
     public string Port { get; set; } = "6688";
+    [Description("OPC 服务名"), AutoUpdateText]
     public string Server { get; set; } = "Knight.OPC.Server.Demo";
+    [Description("组名"), AutoUpdateText]
     public string Group { get; set; } = "Snet";
+    [Description("请求接口")]
+    public RequestMethod Method { get; set; }
+    [Description("点位（每行一个，写入时填写一个）"), AutoUpdateText, Height(60)]
     public string Items { get; set; } = "";
+    [Description("写入值"), AutoUpdateText]
     public string Value { get; set; } = "";
+    [property: Browsable(false)]
     [ObservableProperty] private string _result = "";
     private readonly Basics settings = new();
     private readonly OpcDaHttpClientOperate client;
@@ -27,6 +37,7 @@ public partial class DaHttpClientModel : ObservableObject, IAsyncDisposable
     public DaHttpClientModel() => client = new(settings);
 
     /// <summary>按所选接口提交参数，显示桥返回的业务结果或传输错误。</summary>
+    [property: Browsable(false)]
     [RelayCommand]
     private async Task SendAsync(CancellationToken token)
     {

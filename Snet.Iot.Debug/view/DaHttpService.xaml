@@ -25,31 +25,8 @@
                     <ContentControl Content="刷新状态" Tag="Refresh" Style="{StaticResource IconLabel}"/>
                 </ui:Button>
             </StackPanel>
-            <GroupBox Style="{StaticResource DebugSectionCard}" Margin="10,10,10,4" DockPanel.Dock="Top">
-                <GroupBox.Header>
-                    <ContentControl Style="{StaticResource IconLabel}" Tag="Tune" Content="服务参数"/>
-                </GroupBox.Header>
-                <StackPanel Margin="8">
-                    <WrapPanel IsEnabled="{Binding CanConfigure}">
-                        <StackPanel Margin="0,0,12,8">
-                            <ContentControl Content="监听地址" Tag="Numeric" Style="{StaticResource IconLabel}"/>
-                            <snet:TextBoxControl Width="150" Text="{Binding Host, UpdateSourceTrigger=PropertyChanged}"/>
-                        </StackPanel>
-                        <StackPanel Margin="0,0,12,8">
-                            <ContentControl Content="端口" Tag="LanConnect" Style="{StaticResource IconLabel}"/>
-                            <snet:TextBoxControl Width="75" Text="{Binding Port, UpdateSourceTrigger=PropertyChanged}"/>
-                        </StackPanel>
-                        <StackPanel Margin="0,0,12,8">
-                            <ContentControl Content="OPC DA 主机" Tag="Server" Style="{StaticResource IconLabel}"/>
-                            <snet:TextBoxControl Width="150" Text="{Binding OpcHost, UpdateSourceTrigger=PropertyChanged}"/>
-                        </StackPanel>
-                        <StackPanel Margin="0,0,12,8">
-                            <ContentControl Content="DA 接口版本" Tag="Lan" Style="{StaticResource IconLabel}"/>
-                            <snet:ComboBoxControl Width="185" ItemsSource="{Binding Versions}" SelectedItem="{Binding Version}"/>
-                        </StackPanel>
-                    </WrapPanel>
-                </StackPanel>
-            </GroupBox>
+            <snet:PropertyControl x:Name="ParametersPanel" Margin="10,10,10,4" DockPanel.Dock="Top"
+                                  BasicsData="{Binding Mode=OneWay}" IsEnabled="{Binding CanConfigure}"/>
             <GroupBox Style="{StaticResource DebugSectionCard}" Margin="10,4,10,10">
                 <GroupBox.Header>
                     <ContentControl Content="运行状态" Tag="CheckCircleOutline" Style="{StaticResource IconLabel}"/>
