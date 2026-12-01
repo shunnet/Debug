@@ -61,6 +61,7 @@ public partial class IecWorkspaceModel : BindNotify, IAsyncDisposable
         SoeEvents = new ListCollectionView(Events)
         { Filter = row => row is EventRow { Kind: "SOE" } e && Matches($"{e.Reference} {e.Signal} {e.Value}", SoeFilter) };
         _timer = new DispatcherTimer(TimeSpan.FromMilliseconds(200), DispatcherPriority.Background, OnTick, Dispatcher.CurrentDispatcher);
+        Core.handler.LanguageHandler.OnLanguageEvent += OnLanguageChanged;
         _timer.Start();
         ApplyStatus(new() { Host = Host, Port = Port, ConnectTimeoutMilliseconds = ConnectTimeout, RequestTimeoutMilliseconds = RequestTimeout });
     }
@@ -122,21 +123,55 @@ public partial class IecWorkspaceModel : BindNotify, IAsyncDisposable
     /// <summary>当前通道状态，驱动工具栏连接图标。</summary>
     [ObservableProperty] private bool _isConnected;
     /// <summary>完整协议连接状态，而非单独的 TCP 状态。</summary>
-    [ObservableProperty] private string _connectionText = "未连接";
+    private string connectionKey = "IecDisconnected";
+    private string connectionDetail = "";
+    public string ConnectionText => IecText.Get(connectionKey, _activeProtocol) + connectionDetail;
+
+    private void SetConnection(string key, string detail = "")
+    {
+        connectionKey = key;
+        connectionDetail = detail;
+        OnPropertyChanged(nameof(ConnectionText));
+    }
     /// <summary>最近一次操作结果与实际用时。</summary>
-    [ObservableProperty] private string _lastResult = "就绪 · 请配置并连接设备";
+    private string lastResultKey = "IecReadyHint";
+    private string lastAction = "";
+    private string? lastMessage;
+    public string LastResult => lastResultKey switch
+    {
+        "IecRunning" => IecText.Get(lastResultKey, ActionLabel(lastAction)),
+        "IecOperationSummary" => IecText.Get(lastResultKey, ActionLabel(lastAction),
+            IecText.Get(LastSuccess ? "IecSuccess" : "IecFailure"), LastMilliseconds, lastMessage),
+        _ => IecText.Get(lastResultKey)
+    };
+
+    private void SetLastResult(string key)
+    {
+        lastResultKey = key;
+        OnPropertyChanged(nameof(LastResult));
+    }
+
     /// <summary>最近操作的实际毫秒数；API 调用直接采用 OperateResult.RunTime。</summary>
     [ObservableProperty] private int _lastMilliseconds;
     /// <summary>最近操作是否成功。</summary>
     [ObservableProperty] private bool _lastSuccess = true;
     /// <summary>完整返回数据或所选行详情。</summary>
-    [ObservableProperty] private string _resultText = "选择操作或表格行查看详细数据。";
+    private string? _resultText;
+    public string ResultText
+    {
+        get => _resultText ?? IecText.Get("IecSelectDetailsHint");
+        set => SetProperty(ref _resultText, value);
+    }
     /// <summary>队列丢弃和历史淘汰计数。</summary>
-    [ObservableProperty] private string _historyText = "事件 0 / 2000";
+    [ObservableProperty] private string _historyText = IecText.Get("IecEvents");
     /// <summary>协议页面索引。</summary>
     [ObservableProperty] private int _pageIndex;
     /// <summary>在线/离线模型来源和覆盖摘要。</summary>
-    [ObservableProperty] private string _modelSummary = "尚未加载模型";
+    private string modelSourceKey = "";
+    public string ModelSummary => _model is { } model
+        ? IecText.Get("IecModelSummary", IecText.Get(modelSourceKey), model.Host, model.Port, model.Coverage.LogicalDeviceCount,
+            model.Coverage.LogicalNodeCount, model.Coverage.DataAttributeCount, model.Warnings.Count)
+        : IecText.Get("IecNoModelLoaded");
     /// <summary>模型树选中项，由视图转发。</summary>
     [ObservableProperty] private ModelNode? _selectedNode;
     /// <summary>对象引用，不含 FC 后缀时使用右侧 FC。</summary>
@@ -204,7 +239,11 @@ public partial class IecWorkspaceModel : BindNotify, IAsyncDisposable
     /// <summary>是否执行同期检查。</summary>
     [ObservableProperty] private bool _synchroCheck;
     /// <summary>控制模型及选择状态。</summary>
-    [ObservableProperty] private string _controlSummary = "请先查看控制模型";
+    private string controlPrompt = "IecViewTheControlModelFirst";
+    public string ControlSummary => _control is { } control
+        ? IecText.Get("IecControlModelSummary", control.Descriptor.ControlModel, control.Descriptor.Cdc,
+            IecText.Get(control.IsSelected ? "IecSelected" : "IecNotSelected"), control.Descriptor.DiscoveryEvidence)
+        : IecText.Get(controlPrompt);
     /// <summary>SOE 本地历史筛选。</summary>
     [ObservableProperty] private string _soeFilter = "";
 
@@ -241,6 +280,23 @@ public partial class IecWorkspaceModel : BindNotify, IAsyncDisposable
         }
     }
 
+    /// <summary>在页签所属的界面线程刷新可见文字，保留编辑内容和设备返回的历史记录。</summary>
+    private void OnLanguageChanged(object? sender, EventLanguageResult e)
+    {
+        _timer.Dispatcher.InvokeAsync(() =>
+        {
+            if (_closing) return;
+            OnPropertyChanged(nameof(ProtocolTitle));
+            OnPropertyChanged(nameof(LastResult));
+            OnPropertyChanged(nameof(ResultText));
+            OnPropertyChanged(nameof(ControlSummary));
+            OnPropertyChanged(nameof(ModelSummary));
+            OnPropertyChanged(nameof(ConnectionText));
+            MmsStatus.RefreshLanguage();
+            RefreshSubscriptions();
+        });
+    }
+
     private void OnTick(object? sender, EventArgs e)
     {
         for (int i = 0; i < 100 && _events.Reader.TryRead(out var entry); i++)
@@ -249,7 +305,7 @@ public partial class IecWorkspaceModel : BindNotify, IAsyncDisposable
                 if (entry.Data is Iec61850EventData mms) AddEvent(mms);
                 else if (entry.Data is Snet.PQDIF.iec60870.Iec60870EventData native) AddIecEvent(native);
             }
-        HistoryText = $"事件 {(IsIec61850 ? Events.Count : IecEvents.Count)} / 2000 · 队列丢弃 {Interlocked.Read(ref _droppedEvents)} · 历史淘汰 {_trimmedHistory} · 暂停未显示 {_pausedMessages}";
+        HistoryText = IecText.Get("IecHistoryCounts", (IsIec61850 ? Events.Count : IecEvents.Count), Interlocked.Read(ref _droppedEvents), _trimmedHistory, _pausedMessages);
         if (++_ticks % 10 == 0 && !IsBusy && !_closing && _statusRefresh.IsCompleted)
             _statusRefresh = RefreshStatusAsync();
     }
@@ -266,7 +322,7 @@ public partial class IecWorkspaceModel : BindNotify, IAsyncDisposable
                 if (native.IsConnected) await RefreshIecPointsAsync();
             }
         }
-        catch (Exception ex) { ConnectionText = "状态查询失败：" + ex.Message; DemoLog.Write("Exception", "Status", exception: ex, success: false); }
+        catch (Exception ex) { SetConnection("IecStatusQueryFailed", ex.Message); DemoLog.Write("Exception", "Status", exception: ex, success: false); }
     }
 
     private void ApplyStatus(Iec61850ConnectionStatus status)
@@ -274,7 +330,7 @@ public partial class IecWorkspaceModel : BindNotify, IAsyncDisposable
         string signature = DemoData.Format(status);
         if (signature != _lastStatusLog) { DemoLog.Write("Status", "Connection", status); _lastStatusLog = signature; }
         IsConnected = status.IsConnected;
-        ConnectionText = status.IsConnected ? "已连接 · MMS 可用" : "未连接 · " + status.AssociationState;
+        SetConnection(status.IsConnected ? "IecConnectedMmsAvailable" : "IecDisconnectedMessage", status.IsConnected ? "" : status.AssociationState.ToString());
         MmsStatus.Update(status);
     }
 
@@ -285,6 +341,7 @@ public partial class IecWorkspaceModel : BindNotify, IAsyncDisposable
         if (_closing) return;
         DemoLog.Write("Begin", "Shutdown", new { ConnectionText, QueueDropped = Interlocked.Read(ref _droppedEvents), HistoryTrimmed = _trimmedHistory });
         _closing = true;
+        Core.handler.LanguageHandler.OnLanguageEvent -= OnLanguageChanged;
         _timer.Stop();
         _operationCancellation?.Cancel();
         if (RunCommand.ExecutionTask is { } pending) await pending;

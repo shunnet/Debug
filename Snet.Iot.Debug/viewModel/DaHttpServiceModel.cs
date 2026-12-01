@@ -1,8 +1,9 @@
 using System.ComponentModel;
-using AutoUpdateText = Snet.Windows.Controls.property.core.DataAnnotations.AutoUpdateTextAttribute;
+using Snet.Model.data;
+using Snet.Core.communication.net.http.service;
+using Snet.Core.handler;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Snet.Opc.da.client;
 using Snet.Opc.da.http.service;
 
 namespace Snet.Iot.Debug.viewModel;
@@ -10,16 +11,37 @@ namespace Snet.Iot.Debug.viewModel;
 /// <summary>拥有此页签启动的 HTTP 监听器及其 OPC DA 会话。</summary>
 public partial class DaHttpServiceModel : ObservableObject, IAsyncDisposable
 {
-    [Description("监听地址"), AutoUpdateText]
-    public string Host { get; set; } = "127.0.0.1";
-    [Description("端口"), AutoUpdateText]
-    public string Port { get; set; } = "6688";
-    [Description("OPC DA 主机"), AutoUpdateText]
-    public string OpcHost { get; set; } = "localhost";
-    [Description("DA 接口版本")]
-    public OpcDaClientData.ApiVerType Version { get; set; } = OpcDaClientData.ApiVerType.COM_DA_20;
-    [property: Browsable(false)]
-    [ObservableProperty] private string _result = "未启动";
+    /// <summary>属性面板与当前页签的监听器共用驱动配置，包括嵌套的 DA 会话配置。</summary>
+    public ServiceSettings Settings { get; } = new();
+
+    /// <summary>驱动和 HTTP 基类各自声明了 SN；为被隐藏的监听器标识提供独立的属性行。</summary>
+    public sealed class ServiceSettings : OpcDaHttpServiceData.Basics
+    {
+        [Description("HTTP 监听器标识"), DisplayName("HTTP listener ID")]
+        public string ListenerId
+        {
+            get => ((HttpServiceData.Basics)this).SN;
+            set => ((HttpServiceData.Basics)this).SN = value;
+        }
+    }
+
+    private string resultKey = "未启动";
+    private string detail = "";
+
+    /// <summary>按当前界面语言显示运行状态，保留驱动返回的诊断原文。</summary>
+    public string Result => string.Format(App.LanguageOperate.GetLanguageValue(resultKey) ?? resultKey, detail);
+
+    public DaHttpServiceModel() => Core.handler.LanguageHandler.OnLanguageEvent += OnLanguageChanged;
+
+    private void OnLanguageChanged(object? sender, EventLanguageResult e) => OnPropertyChanged(nameof(Result));
+
+    private void SetResult(string key, string value = "")
+    {
+        resultKey = key;
+        detail = value;
+        OnPropertyChanged(nameof(Result));
+    }
+
     [property: Browsable(false)]
     [ObservableProperty] private bool _canConfigure = true;
     private OpcDaHttpServiceOperate? service;
@@ -35,22 +57,39 @@ public partial class DaHttpServiceModel : ObservableObject, IAsyncDisposable
         {
             if (action == "Start" && service == null)
             {
-                if (!int.TryParse(Port, out int port) || port is < 1 or > 65535 || string.IsNullOrWhiteSpace(Host) || string.IsNullOrWhiteSpace(OpcHost))
-                    throw new FormatException("请输入监听地址、有效端口（1–65535）和 OPC DA 主机。");
-                service = new(new() { IpAddress = Host.Trim(), Port = port, OpcDa = new() { Host = OpcHost.Trim(), ApiVerType = Version } });
+                if (Settings.Port is < 1 or > 65535 || string.IsNullOrWhiteSpace(Settings.IpAddress) || string.IsNullOrWhiteSpace(Settings.OpcDa.Host))
+                {
+                    SetResult("DaInvalidEndpoint");
+                    return;
+                }
+                service = new(Settings);
                 CanConfigure = false;
                 var result = await service.OnAsync(token);
-                Result = result.Status ? $"正在监听 http://{Host.Trim()}:{port}/" : result.Message ?? "启动失败";
-                if (!result.Status) await ReleaseAsync();
+                if (result.Status) SetResult("DaListening", $"http://{Settings.IpAddress}:{Settings.Port}/");
+                else
+                {
+                    SetResult("DaFailed", result.Message ?? "");
+                    await ReleaseAsync();
+                }
             }
             else if (action == "Stop")
             {
                 await ReleaseAsync();
-                Result = "已停止";
+                SetResult("DaStopped");
             }
-            else Result = service == null ? "未启动" : (await service.GetStatusAsync(token)).Message ?? "";
+            else if (action == "Status")
+            {
+                if (service == null) SetResult("未启动");
+                else if ((await service.GetStatusAsync(token)).Status)
+                    SetResult("DaListening", $"http://{Settings.IpAddress}:{Settings.Port}/");
+                else SetResult("DaStopped");
+            }
         }
-        catch (Exception ex) { Result = ex.Message; }
+        catch (Exception ex)
+        {
+            if (action == "Start") await ReleaseAsync();
+            SetResult("DaFailed", ex.Message);
+        }
     }
 
     private async ValueTask ReleaseAsync()
@@ -64,6 +103,7 @@ public partial class DaHttpServiceModel : ObservableObject, IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         closed = true;
+        Core.handler.LanguageHandler.OnLanguageEvent -= OnLanguageChanged;
         RunCommand.Cancel();
         if (RunCommand.ExecutionTask is { } pending) await pending;
         await ReleaseAsync();

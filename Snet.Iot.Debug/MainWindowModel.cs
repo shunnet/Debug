@@ -105,6 +105,10 @@ namespace Snet.Iot.Debug
                                 OpcUaService opcUaService = InjectionWpf.GetService<OpcUaService>();
                                 App.tabDeviceModel.AddDevice(sTag, opcUaService);
                             }
+                            else if (sTag == "DaHttpService")
+                            {
+                                App.tabDeviceModel.AddDevice(sTag, InjectionWpf.GetService<DaHttpService>());
+                            }
                             break;
                         case "Mq":
                             Mq mq = InjectionWpf.GetService<Mq>();
@@ -130,22 +134,12 @@ namespace Snet.Iot.Debug
                             }
                             break;
                         case "通信":
-                            if (sTag == "DaHttpClient")
-                            {
-                                App.tabDeviceModel.AddDevice(sTag, InjectionWpf.GetService<DaHttpClient>());
-                                break;
-                            }
                             Communication communication = InjectionWpf.GetService<Communication>();
                             CommunicationModel communicationModel = communication.DataContext.GetSource<CommunicationModel>();
                             await communicationModel.SetObjectAsync(sTag);
                             App.tabDeviceModel.AddDevice(sTag, communication);
                             break;
                         case "通信服务端":
-                            if (sTag == "DaHttpService")
-                            {
-                                App.tabDeviceModel.AddDevice(sTag, InjectionWpf.GetService<DaHttpService>());
-                                break;
-                            }
                             CommunicationService communicationService = InjectionWpf.GetService<CommunicationService>();
                             CommunicationServiceModel communicationServiceModel = communicationService.DataContext.GetSource<CommunicationServiceModel>();
                             // 必须等待 SetObjectAsync（初始化 communication 对象），否则用户可先点"打开"导致 NRE
@@ -223,7 +217,7 @@ namespace Snet.Iot.Debug
                     ContentStringFormat ="DaqService",
                     Icon = SymbolRegular.CatchUp24,
                     SubIcon = SymbolRegular.Molecule28,
-                    SubNames = new[] { "OpcUaService" }
+                    SubNames = new[] { "OpcUaService", "DaHttpService" }
                 },
                 new
                 {
@@ -247,7 +241,7 @@ namespace Snet.Iot.Debug
                     ContentStringFormat ="通信",
                     Icon = SymbolRegular.Communication16,
                     SubIcon = SymbolRegular.ArrowTrendingSparkle24,
-                    SubNames = new[] { "Tcp", "Ws", "UdpClient", "UdpBroadcast", "UdpMulticast", "Serial", "DaHttpClient" }
+                    SubNames = new[] { "Tcp", "Ws", "UdpClient", "UdpBroadcast", "UdpMulticast", "Serial" }
                 },
                 new
                 {
@@ -255,7 +249,7 @@ namespace Snet.Iot.Debug
                     ContentStringFormat ="通信服务端",
                     Icon = SymbolRegular.Communication16,
                     SubIcon = SymbolRegular.ArrowTrendingSparkle24,
-                    SubNames = new[] { "TcpService", "WsService", "UdpService", "DaHttpService" }
+                    SubNames = new[] { "TcpService", "WsService", "UdpService" }
                 },
                 new
                 {

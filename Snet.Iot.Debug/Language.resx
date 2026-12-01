@@ -807,12 +807,1026 @@
     <value>[ RocketMQ ]</value>
   </data>
   <data name="IecWorkspace" xml:space="preserve">
-    <value>PQDIF IEC 协议调试</value>
-  </data>
-  <data name="DaHttpClient" xml:space="preserve">
-    <value>OPC DA HTTP 客户端</value>
+    <value>[ PQDIF IEC 协议调试 ]</value>
   </data>
   <data name="DaHttpService" xml:space="preserve">
-    <value>OPC DA HTTP 服务端</value>
+    <value>[ OPC DA HTTP 服务端 ]</value>
+  </data>
+  <data name="DaStart" xml:space="preserve">
+    <value>启动</value>
+  </data>
+  <data name="DaStop" xml:space="preserve">
+    <value>停止</value>
+  </data>
+  <data name="DaRefresh" xml:space="preserve">
+    <value>刷新状态</value>
+  </data>
+  <data name="DaStatus" xml:space="preserve">
+    <value>运行状态</value>
+  </data>
+  <data name="DaInvalidEndpoint" xml:space="preserve">
+    <value>请输入监听地址、有效端口（1–65535）和 OPC DA 主机。</value>
+  </data>
+  <data name="DaFailed" xml:space="preserve">
+    <value>操作失败：{0}</value>
+  </data>
+  <data name="DaStopped" xml:space="preserve">
+    <value>已停止</value>
+  </data>
+  <data name="DaListening" xml:space="preserve">
+    <value>正在监听 {0}</value>
+  </data>
+  <data name="IecLinkStatus" xml:space="preserve">
+    <value>链路状态</value>
+  </data>
+  <data name="IecMasterSettingsAndLinkStatus" xml:space="preserve">
+    <value>主站配置与链路状态</value>
+  </data>
+  <data name="IecConnect" xml:space="preserve">
+    <value>连接设备</value>
+  </data>
+  <data name="IecTestLink" xml:space="preserve">
+    <value>链路测试</value>
+  </data>
+  <data name="IecHost" xml:space="preserve">
+    <value>主机</value>
+  </data>
+  <data name="IecPort" xml:space="preserve">
+    <value>端口</value>
+  </data>
+  <data name="IecConnectTimeoutMs" xml:space="preserve">
+    <value>连接超时 ms</value>
+  </data>
+  <data name="IecRequestTimeoutMs" xml:space="preserve">
+    <value>请求超时 ms</value>
+  </data>
+  <data name="IecUseBuiltInSimulator" xml:space="preserve">
+    <value>使用内置模拟器</value>
+  </data>
+  <data name="IecSerialPortSettings" xml:space="preserve">
+    <value>串口参数</value>
+  </data>
+  <data name="IecSerialSettingsHint" xml:space="preserve">
+    <value>复用 Basics.SerialPortInfo，例如 COM3-9600-8-E-1</value>
+  </data>
+  <data name="IecLinkAddress" xml:space="preserve">
+    <value>链路地址</value>
+  </data>
+  <data name="IecLinkAddressSizeBytes" xml:space="preserve">
+    <value>链路地址字节</value>
+  </data>
+  <data name="IecCommonAddressCa" xml:space="preserve">
+    <value>公共地址 CA</value>
+  </data>
+  <data name="IecPollingIntervalMs" xml:space="preserve">
+    <value>轮询间隔 ms</value>
+  </data>
+  <data name="IecStartupDelayMs" xml:space="preserve">
+    <value>启动等待 ms</value>
+  </data>
+  <data name="IecInterrogateOnConnect" xml:space="preserve">
+    <value>连接后总召唤</value>
+  </data>
+  <data name="IecResetLinkOnConnect" xml:space="preserve">
+    <value>连接后复位链路</value>
+  </data>
+  <data name="IecCotCaIoaSizesBytes" xml:space="preserve">
+    <value>COT / CA / IOA 字节</value>
+  </data>
+  <data name="IecSerialLinkHelp" xml:space="preserve">
+    <value>101 为非平衡主站；103 固定单字节链路/CA/COT。模拟器不连接现场设备。配置修改在下次连接生效。</value>
+  </data>
+  <data name="IecPointValuesAndInterrogation" xml:space="preserve">
+    <value>点值与召唤</value>
+  </data>
+  <data name="IecInterrogationQualifierQoi" xml:space="preserve">
+    <value>召唤限定词 QOI</value>
+  </data>
+  <data name="IecCounterQualifierQcc" xml:space="preserve">
+    <value>累计量限定词 QCC</value>
+  </data>
+  <data name="IecGeneralInterrogation" xml:space="preserve">
+    <value>总召唤</value>
+  </data>
+  <data name="IecCounterInterrogation" xml:space="preserve">
+    <value>累计量召唤</value>
+  </data>
+  <data name="IecReadPointCRd" xml:space="preserve">
+    <value>读取点值（C_RD）</value>
+  </data>
+  <data name="IecRefreshCachedPoints" xml:space="preserve">
+    <value>刷新缓存点值</value>
+  </data>
+  <data name="IecCaIoaOrFunInf" xml:space="preserve">
+    <value>CA / IOA 或 FUN / INF</value>
+  </data>
+  <data name="IecTargetValue" xml:space="preserve">
+    <value>目标值</value>
+  </data>
+  <data name="IecValid" xml:space="preserve">
+    <value>有效</value>
+  </data>
+  <data name="IecDeviceTime" xml:space="preserve">
+    <value>设备时间</value>
+  </data>
+  <data name="IecReceiveTime" xml:space="preserve">
+    <value>接收时间</value>
+  </data>
+  <data name="IecReportMonitor" xml:space="preserve">
+    <value>报告监视</value>
+  </data>
+  <data name="IecReportDetailsHint" xml:space="preserve">
+    <value>接收报告 · 点击查看完整 ASDU、对象、品质与原始帧</value>
+  </data>
+  <data name="IecTypeId" xml:space="preserve">
+    <value>类型标识</value>
+  </data>
+  <data name="IecCauseOfTransmission" xml:space="preserve">
+    <value>传送原因</value>
+  </data>
+  <data name="IecAddress" xml:space="preserve">
+    <value>地址</value>
+  </data>
+  <data name="IecSourceSummary" xml:space="preserve">
+    <value>来源 / 摘要</value>
+  </data>
+  <data name="IecPointCount" xml:space="preserve">
+    <value>点数量</value>
+  </data>
+  <data name="IecSoeEvents" xml:space="preserve">
+    <value>SOE事件</value>
+  </data>
+  <data name="IecSearchSoeEvents" xml:space="preserve">
+    <value>SOE 事件查询</value>
+  </data>
+  <data name="IecSearch" xml:space="preserve">
+    <value>查询</value>
+  </data>
+  <data name="IecExportJson" xml:space="preserve">
+    <value>导出 JSON</value>
+  </data>
+  <data name="IecSoeTimeHelp" xml:space="preserve">
+    <value>设备发生时间和客户端接收时间分别保留。101/104 仅将自发/远程命令/本地命令原因的过程对象列为 SOE；召唤数据不计入。</value>
+  </data>
+  <data name="IecTimeOfOccurrence" xml:space="preserve">
+    <value>设备发生时间</value>
+  </data>
+  <data name="IecQuality" xml:space="preserve">
+    <value>品质</value>
+  </data>
+  <data name="IecValue" xml:space="preserve">
+    <value>值</value>
+  </data>
+  <data name="IecRemoteControl" xml:space="preserve">
+    <value>遥控操作</value>
+  </data>
+  <data name="IecCommandType" xml:space="preserve">
+    <value>命令类型</value>
+  </data>
+  <data name="IecControlValue" xml:space="preserve">
+    <value>控制值</value>
+  </data>
+  <data name="IecQualifierQocQosCq" xml:space="preserve">
+    <value>限定词 QOC / QOS / CQ</value>
+  </data>
+  <data name="IecFunctionTypeFun" xml:space="preserve">
+    <value>功能类型 FUN</value>
+  </data>
+  <data name="IecInformationNumberInf" xml:space="preserve">
+    <value>信息序号 INF</value>
+  </data>
+  <data name="Iec103CommandHelp" xml:space="preserve">
+    <value>103 通用命令：请核对设备配置与 CQ，链路 ACK 不能证明命令执行。</value>
+  </data>
+  <data name="IecSelectCommand" xml:space="preserve">
+    <value>遥控选择</value>
+  </data>
+  <data name="IecExecuteCommand" xml:space="preserve">
+    <value>执行命令</value>
+  </data>
+  <data name="IecControlEncodingHelp" xml:space="preserve">
+    <value>单点 0/1；双点和步调 1/2；归一化设点 [-1,1)。选择和执行分别发送；请先核对返回的 Sent、LinkAcknowledged、ApplicationConfirmed、Terminated 和 Negative。</value>
+  </data>
+  <data name="IecSystemCommands" xml:space="preserve">
+    <value>系统命令</value>
+  </data>
+  <data name="IecLocalTime" xml:space="preserve">
+    <value>本地时间</value>
+  </data>
+  <data name="IecTestSequence" xml:space="preserve">
+    <value>测试序号</value>
+  </data>
+  <data name="IecResetQualifier" xml:space="preserve">
+    <value>复位限定词</value>
+  </data>
+  <data name="IecDelayMs" xml:space="preserve">
+    <value>延时 ms</value>
+  </data>
+  <data name="IecClockSynchronization" xml:space="preserve">
+    <value>时钟同步</value>
+  </data>
+  <data name="IecApplicationTest" xml:space="preserve">
+    <value>应用层测试</value>
+  </data>
+  <data name="IecResetProcess" xml:space="preserve">
+    <value>复位进程</value>
+  </data>
+  <data name="IecAcquireDelay" xml:space="preserve">
+    <value>延时获得</value>
+  </data>
+  <data name="IecMessages" xml:space="preserve">
+    <value>消息</value>
+  </data>
+  <data name="IecMessageLogTxRxState" xml:space="preserve">
+    <value>消息日志 · TX / RX / STATE</value>
+  </data>
+  <data name="IecPauseDisplay" xml:space="preserve">
+    <value>暂停显示</value>
+  </data>
+  <data name="IecClearDisplay" xml:space="preserve">
+    <value>清空显示</value>
+  </data>
+  <data name="IecTime" xml:space="preserve">
+    <value>时间</value>
+  </data>
+  <data name="IecDirection" xml:space="preserve">
+    <value>方向</value>
+  </data>
+  <data name="IecMessage" xml:space="preserve">
+    <value>消息内容</value>
+  </data>
+  <data name="IecRawFrame" xml:space="preserve">
+    <value>原始报文</value>
+  </data>
+  <data name="IecReferenceId" xml:space="preserve">
+    <value>引用 / 标识</value>
+  </data>
+  <data name="IecValueStatus" xml:space="preserve">
+    <value>值 / 状态</value>
+  </data>
+  <data name="IecSequence" xml:space="preserve">
+    <value>序号</value>
+  </data>
+  <data name="IecCategory" xml:space="preserve">
+    <value>类别</value>
+  </data>
+  <data name="IecRcbGocbReference" xml:space="preserve">
+    <value>RCB / GoCB 引用</value>
+  </data>
+  <data name="IecVariableDataSet" xml:space="preserve">
+    <value>变量 / 数据集</value>
+  </data>
+  <data name="IecClientReceiveTime" xml:space="preserve">
+    <value>客户端接收时间</value>
+  </data>
+  <data name="IecReasonForInclusion" xml:space="preserve">
+    <value>包含原因</value>
+  </data>
+  <data name="IecRefresh" xml:space="preserve">
+    <value>刷新</value>
+  </data>
+  <data name="IecReconnect" xml:space="preserve">
+    <value>通道重连</value>
+  </data>
+  <data name="IecDisconnect" xml:space="preserve">
+    <value>断开连接</value>
+  </data>
+  <data name="IecCancelOperation" xml:space="preserve">
+    <value>取消操作</value>
+  </data>
+  <data name="IecOpenLogFolder" xml:space="preserve">
+    <value>打开日志目录</value>
+  </data>
+  <data name="IecExportDiagnostics" xml:space="preserve">
+    <value>导出诊断包</value>
+  </data>
+  <data name="IecDeviceInformation" xml:space="preserve">
+    <value>设备信息</value>
+  </data>
+  <data name="Iec61850Client" xml:space="preserve">
+    <value>IEC61850 客户端</value>
+  </data>
+  <data name="IecModelBrowserHelp" xml:space="preserve">
+    <value>在调试页配置 IPv4、端口和超时并连接。在线模型浏览后可以选择节点、数据集和控制块，也可直接输入引用。</value>
+  </data>
+  <data name="IecProtocolSupportHelp" xml:space="preserve">
+    <value>当前实现不支持 TLS。GOOSE 与二层抓包需要 Npcap 和明确选择的网卡。设备返回的拒绝、未支持服务和部分发现结果均原样保留。</value>
+  </data>
+  <data name="IecOperationLog" xml:space="preserve">
+    <value>操作日志</value>
+  </data>
+  <data name="IecOperation" xml:space="preserve">
+    <value>操作</value>
+  </data>
+  <data name="IecResult" xml:space="preserve">
+    <value>结果</value>
+  </data>
+  <data name="IecElapsedTimeMs" xml:space="preserve">
+    <value>实际用时（ms）</value>
+  </data>
+  <data name="IecDiagnostics" xml:space="preserve">
+    <value>诊断</value>
+  </data>
+  <data name="IecDataEvents" xml:space="preserve">
+    <value>数据事件</value>
+  </data>
+  <data name="IecEventsReceivedByThisClient" xml:space="preserve">
+    <value>本客户端收到的数据事件</value>
+  </data>
+  <data name="IecClearLocalHistory" xml:space="preserve">
+    <value>清空本地历史</value>
+  </data>
+  <data name="IecType" xml:space="preserve">
+    <value>类型</value>
+  </data>
+  <data name="IecSummary" xml:space="preserve">
+    <value>摘要</value>
+  </data>
+  <data name="IecProtocolDiagnostics" xml:space="preserve">
+    <value>协议调试</value>
+  </data>
+  <data name="IecProtocol" xml:space="preserve">
+    <value>协议类型</value>
+  </data>
+  <data name="IecConnectOrReconnectToApplyChanges" xml:space="preserve">
+    <value>配置更改后点击连接或通道重连生效</value>
+  </data>
+  <data name="IecConnectionStatus" xml:space="preserve">
+    <value>连接状态</value>
+  </data>
+  <data name="IecHostAddress" xml:space="preserve">
+    <value>主机地址</value>
+  </data>
+  <data name="IecModelBrowser" xml:space="preserve">
+    <value>模型浏览</value>
+  </data>
+  <data name="IecImportJson" xml:space="preserve">
+    <value>导入 JSON</value>
+  </data>
+  <data name="IecUseForNodeAccess" xml:space="preserve">
+    <value>送入节点读写</value>
+  </data>
+  <data name="IecRefreshOnline" xml:space="preserve">
+    <value>在线刷新</value>
+  </data>
+  <data name="IecNodeAccess" xml:space="preserve">
+    <value>节点读写</value>
+  </data>
+  <data name="IecObjectReference" xml:space="preserve">
+    <value>对象引用</value>
+  </data>
+  <data name="IecFunctionalConstraint" xml:space="preserve">
+    <value>功能约束</value>
+  </data>
+  <data name="IecDataType" xml:space="preserve">
+    <value>数据类型</value>
+  </data>
+  <data name="IecWriteValue" xml:space="preserve">
+    <value>写入值</value>
+  </data>
+  <data name="IecRead" xml:space="preserve">
+    <value>读取</value>
+  </data>
+  <data name="IecWrite" xml:space="preserve">
+    <value>写入</value>
+  </data>
+  <data name="IecNodeAccessHelp" xml:space="preserve">
+    <value>读取通过 IRead，写入通过 IWrite。引用支持 LD/LN.DO.DA[FC]；数值使用小数点，布尔使用 true/false，字节串使用十六进制。完整结果在下方显示。</value>
+  </data>
+  <data name="IecRcbSubscriptions" xml:space="preserve">
+    <value>RCB订阅</value>
+  </data>
+  <data name="IecRcbReference" xml:space="preserve">
+    <value>RCB引用</value>
+  </data>
+  <data name="IecSubscribe" xml:space="preserve">
+    <value>订阅</value>
+  </data>
+  <data name="IecUnsubscribe" xml:space="preserve">
+    <value>退订</value>
+  </data>
+  <data name="IecFilterRcbReferences" xml:space="preserve">
+    <value>筛选 RCB 引用</value>
+  </data>
+  <data name="IecRefreshList" xml:space="preserve">
+    <value>刷新清单</value>
+  </data>
+  <data name="IecBuffered" xml:space="preserve">
+    <value>缓冲型</value>
+  </data>
+  <data name="IecIedEnabled" xml:space="preserve">
+    <value>IED使能</value>
+  </data>
+  <data name="IecLocalSubscription" xml:space="preserve">
+    <value>本地订阅</value>
+  </data>
+  <data name="IecReceivedRcbReportsSelectARowTo" xml:space="preserve">
+    <value>收到的完整 RCB 报告 · 选中行查看原始数据</value>
+  </data>
+  <data name="IecGooseSubscriptions" xml:space="preserve">
+    <value>GOOSE订阅</value>
+  </data>
+  <data name="IecGocbReference" xml:space="preserve">
+    <value>GoCB引用</value>
+  </data>
+  <data name="IecFilterGocbReferences" xml:space="preserve">
+    <value>筛选 GoCB 引用</value>
+  </data>
+  <data name="IecCaptureAdapter" xml:space="preserve">
+    <value>抓包网卡</value>
+  </data>
+  <data name="IecSelectAnAdapter" xml:space="preserve">
+    <value>请选择网卡</value>
+  </data>
+  <data name="IecRefreshAdapters" xml:space="preserve">
+    <value>刷新网卡</value>
+  </data>
+  <data name="IecStatusSource" xml:space="preserve">
+    <value>状态来源</value>
+  </data>
+  <data name="IecLastFrameReceived" xml:space="preserve">
+    <value>最近实际收帧</value>
+  </data>
+  <data name="IecDataSetReference" xml:space="preserve">
+    <value>数据集引用</value>
+  </data>
+  <data name="IecLayer2Frames" xml:space="preserve">
+    <value>二层报文</value>
+  </data>
+  <data name="IecLayer2FramesGooseSv" xml:space="preserve">
+    <value>二层报文 · GOOSE / SV</value>
+  </data>
+  <data name="IecDurationMs" xml:space="preserve">
+    <value>时长（毫秒）</value>
+  </data>
+  <data name="IecFrameLimit" xml:space="preserve">
+    <value>返回帧上限</value>
+  </data>
+  <data name="IecStartCapture" xml:space="preserve">
+    <value>开始抓包</value>
+  </data>
+  <data name="IecCaptureHelp" xml:space="preserve">
+    <value>需要 Npcap。未知帧保留原始数据；可随时取消。</value>
+  </data>
+  <data name="IecDataSets" xml:space="preserve">
+    <value>数据集</value>
+  </data>
+  <data name="IecReadValues" xml:space="preserve">
+    <value>读取值</value>
+  </data>
+  <data name="IecDirectory" xml:space="preserve">
+    <value>目录</value>
+  </data>
+  <data name="IecMembersOnePerLine" xml:space="preserve">
+    <value>成员（每行一个）</value>
+  </data>
+  <data name="IecAdd" xml:space="preserve">
+    <value>新增</value>
+  </data>
+  <data name="IecDelete" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="IecFileServices" xml:space="preserve">
+    <value>文件服务</value>
+  </data>
+  <data name="IecFileSpecification" xml:space="preserve">
+    <value>文件规范</value>
+  </data>
+  <data name="IecCurrentFile" xml:space="preserve">
+    <value>当前文件</value>
+  </data>
+  <data name="IecNewFilename" xml:space="preserve">
+    <value>新文件名</value>
+  </data>
+  <data name="IecRename" xml:space="preserve">
+    <value>重命名</value>
+  </data>
+  <data name="IecRemoteDestinationFilename" xml:space="preserve">
+    <value>远端目标文件名</value>
+  </data>
+  <data name="IecSelectALocalFileForObtainfile" xml:space="preserve">
+    <value>选择本地文件并 ObtainFile</value>
+  </data>
+  <data name="IecDownloadCurrentFile" xml:space="preserve">
+    <value>下载当前文件</value>
+  </data>
+  <data name="IecDeleteCurrentFile" xml:space="preserve">
+    <value>删除当前文件</value>
+  </data>
+  <data name="IecFileSelectionHint" xml:space="preserve">
+    <value>选中目录行填入当前文件；修改时间保留设备返回的原始编码。</value>
+  </data>
+  <data name="IecFilenamePath" xml:space="preserve">
+    <value>文件名 / 路径</value>
+  </data>
+  <data name="IecSizeBytes" xml:space="preserve">
+    <value>大小（字节）</value>
+  </data>
+  <data name="IecEncodedModificationTime" xml:space="preserve">
+    <value>修改时间原始编码</value>
+  </data>
+  <data name="IecLogicalDevice" xml:space="preserve">
+    <value>逻辑设备</value>
+  </data>
+  <data name="IecOnlineDevice" xml:space="preserve">
+    <value>在线设备</value>
+  </data>
+  <data name="IecYouCanAlsoEnterALogicalDevice" xml:space="preserve">
+    <value>也可手填逻辑设备</value>
+  </data>
+  <data name="IecListJournalNames" xml:space="preserve">
+    <value>查询日志名称</value>
+  </data>
+  <data name="IecJournalName" xml:space="preserve">
+    <value>Journal名称</value>
+  </data>
+  <data name="IecSelectAJournal" xml:space="preserve">
+    <value>选择日志</value>
+  </data>
+  <data name="IecYouCanAlsoEnterACompleteJournal" xml:space="preserve">
+    <value>也可手填完整 Journal 引用</value>
+  </data>
+  <data name="IecLocalTimeRange" xml:space="preserve">
+    <value>本地时间范围</value>
+  </data>
+  <data name="IecTo" xml:space="preserve">
+    <value>至</value>
+  </data>
+  <data name="IecQueryJournal" xml:space="preserve">
+    <value>查询 Journal</value>
+  </data>
+  <data name="IecNextPage" xml:space="preserve">
+    <value>续查下一页</value>
+  </data>
+  <data name="IecContinuationCursorAvailable" xml:space="preserve">
+    <value>有有效续查游标</value>
+  </data>
+  <data name="IecControlBlocks" xml:space="preserve">
+    <value>控制块</value>
+  </data>
+  <data name="IecLogicalNode" xml:space="preserve">
+    <value>逻辑节点</value>
+  </data>
+  <data name="IecControlBlockType" xml:space="preserve">
+    <value>控制块种类</value>
+  </data>
+  <data name="IecControlBlockName" xml:space="preserve">
+    <value>控制块名称</value>
+  </data>
+  <data name="IecReadControlBlock" xml:space="preserve">
+    <value>读取控制块</value>
+  </data>
+  <data name="IecControlBlockHelp" xml:space="preserve">
+    <value>BR / RP / GO / GS / SV 等控制块按设备实际模型填写。下方保留完整结构化 MMS 结果。</value>
+  </data>
+  <data name="IecControlOperations" xml:space="preserve">
+    <value>控制操作</value>
+  </data>
+  <data name="IecControlObjectReference" xml:space="preserve">
+    <value>控制对象引用</value>
+  </data>
+  <data name="IecViewModel" xml:space="preserve">
+    <value>查看模型</value>
+  </data>
+  <data name="IecReadStatus" xml:space="preserve">
+    <value>读取状态</value>
+  </data>
+  <data name="IecControlValueType" xml:space="preserve">
+    <value>控制值类型</value>
+  </data>
+  <data name="IecInterlockCheck" xml:space="preserve">
+    <value>联锁检查</value>
+  </data>
+  <data name="IecSynchrocheck" xml:space="preserve">
+    <value>同期检查</value>
+  </data>
+  <data name="IecSelect" xml:space="preserve">
+    <value>选择 / Select</value>
+  </data>
+  <data name="IecCancelSelection" xml:space="preserve">
+    <value>取消选择</value>
+  </data>
+  <data name="IecOperate" xml:space="preserve">
+    <value>执行控制</value>
+  </data>
+  <data name="IecControlExecutionHelp" xml:space="preserve">
+    <value>Boolean：true/false；DoublePoint：Off/On。SBO 模型执行时可自动选控。请求被接受与命令正终结分别显示，不能用单个成功标志判断现场设备动作。</value>
+  </data>
+  <data name="IecFilterLocallyReceivedSoeEvents" xml:space="preserve">
+    <value>筛选本地收到的 SOE</value>
+  </data>
+  <data name="IecExportCsv" xml:space="preserve">
+    <value>导出 CSV</value>
+  </data>
+  <data name="IecSoeHistoryHelp" xml:space="preserve">
+    <value>由 RCB 数据变化报告派生。设备未提供发生时间时明确显示“未提供”；接收时间单独展示。查询范围为本客户端当前保留的历史。</value>
+  </data>
+  <data name="IecChooseADataType" xml:space="preserve">
+    <value>请选择明确的数据类型。</value>
+  </data>
+  <data name="IecInvalidMemberReference" xml:space="preserve">
+    <value>每个成员必须使用完整引用并显式填写 FC，例如 IED1LD0/MMXU1.PhV.phsA.cVal.mag.f[MX]。</value>
+  </data>
+  <data name="IecNoDataReturned" xml:space="preserve">
+    <value>无返回数据</value>
+  </data>
+  <data name="IecNcouldNotSerializeDetails" xml:space="preserve">
+    <value>{0}
+详细数据序列化失败：{1}</value>
+  </data>
+  <data name="IecUnavailable" xml:space="preserve">
+    <value>未提供</value>
+  </data>
+  <data name="IecRunning" xml:space="preserve">
+    <value>正在执行：{0}…</value>
+  </data>
+  <data name="IecCorrectTheHighlightedNumericInputs" xml:space="preserve">
+    <value>输入存在无效数值，请先修正红色输入框。</value>
+  </data>
+  <data name="IecOperationCancelled" xml:space="preserve">
+    <value>操作已取消</value>
+  </data>
+  <data name="IecReconnectMessage" xml:space="preserve">
+    <value>重连通道</value>
+  </data>
+  <data name="IecRefreshConnectionStatus" xml:space="preserve">
+    <value>刷新连接状态</value>
+  </data>
+  <data name="IecBrowseOnlineModel" xml:space="preserve">
+    <value>在线模型浏览</value>
+  </data>
+  <data name="IecImportOfflineModel" xml:space="preserve">
+    <value>导入离线模型</value>
+  </data>
+  <data name="IecExportModel" xml:space="preserve">
+    <value>导出模型</value>
+  </data>
+  <data name="IecReadNode" xml:space="preserve">
+    <value>读取节点</value>
+  </data>
+  <data name="IecWriteNode" xml:space="preserve">
+    <value>写入节点</value>
+  </data>
+  <data name="IecSubscribeToRcb" xml:space="preserve">
+    <value>订阅 RCB</value>
+  </data>
+  <data name="IecUnsubscribeFromRcb" xml:space="preserve">
+    <value>退订 RCB</value>
+  </data>
+  <data name="IecSubscribeToGoose" xml:space="preserve">
+    <value>订阅 GOOSE</value>
+  </data>
+  <data name="IecUnsubscribeFromGoose" xml:space="preserve">
+    <value>退订 GOOSE</value>
+  </data>
+  <data name="IecListCaptureAdapters" xml:space="preserve">
+    <value>枚举抓包网卡</value>
+  </data>
+  <data name="IecLayerCapture" xml:space="preserve">
+    <value>二层抓包</value>
+  </data>
+  <data name="IecDataSetDirectory" xml:space="preserve">
+    <value>数据集目录</value>
+  </data>
+  <data name="IecReadDataSet" xml:space="preserve">
+    <value>读取数据集</value>
+  </data>
+  <data name="IecCreateDataSet" xml:space="preserve">
+    <value>创建数据集</value>
+  </data>
+  <data name="IecDeleteDataSet" xml:space="preserve">
+    <value>删除数据集</value>
+  </data>
+  <data name="IecDeviceFileDirectory" xml:space="preserve">
+    <value>设备文件目录</value>
+  </data>
+  <data name="IecDownloadFile" xml:space="preserve">
+    <value>下载文件</value>
+  </data>
+  <data name="IecRenameFile" xml:space="preserve">
+    <value>重命名文件</value>
+  </data>
+  <data name="IecUploadWithObtainfile" xml:space="preserve">
+    <value>ObtainFile 上传</value>
+  </data>
+  <data name="IecDeleteDeviceFile" xml:space="preserve">
+    <value>删除设备文件</value>
+  </data>
+  <data name="IecListJournalNamesMessage" xml:space="preserve">
+    <value>查询 Journal 名称</value>
+  </data>
+  <data name="IecContinueJournalQuery" xml:space="preserve">
+    <value>续查 Journal</value>
+  </data>
+  <data name="IecViewControlModel" xml:space="preserve">
+    <value>查看控制模型</value>
+  </data>
+  <data name="IecReadControlStatus" xml:space="preserve">
+    <value>读取控制状态</value>
+  </data>
+  <data name="IecSelectControlObject" xml:space="preserve">
+    <value>选择控制对象</value>
+  </data>
+  <data name="IecExportSoe" xml:space="preserve">
+    <value>导出 SOE</value>
+  </data>
+  <data name="IecSearchLocalSoe" xml:space="preserve">
+    <value>查询本地 SOE</value>
+  </data>
+  <data name="IecClearLocalEvents" xml:space="preserve">
+    <value>清空本地事件</value>
+  </data>
+  <data name="IecEnterAValidIpvAddress" xml:space="preserve">
+    <value>请输入有效的 IPv4 地址。</value>
+  </data>
+  <data name="IecInvalidPortOrTimeout" xml:space="preserve">
+    <value>端口范围为 1–65535，超时须大于 0 毫秒。</value>
+  </data>
+  <data name="IecOnlineDiscovery" xml:space="preserve">
+    <value>在线发现</value>
+  </data>
+  <data name="IecSelectADaNodeFirst" xml:space="preserve">
+    <value>请先选择一个 DA 节点。</value>
+  </data>
+  <data name="IecNodeReferenceCopied" xml:space="preserve">
+    <value>已填入引用与 FC，请核对数据类型。</value>
+  </data>
+  <data name="IecConfirmNodeWrite" xml:space="preserve">
+    <value>将写入 {0}
+类型：{1}
+值：{2}</value>
+  </data>
+  <data name="IecRcbReferenceMessage" xml:space="preserve">
+    <value>RCB 引用</value>
+  </data>
+  <data name="IecGocbReferenceMessage" xml:space="preserve">
+    <value>GoCB 引用</value>
+  </data>
+  <data name="IecAppidXValues" xml:space="preserve">
+    <value>{0} → {1} · APPID {2:X4} · 值 {3} · {4}</value>
+  </data>
+  <data name="IecMember" xml:space="preserve">
+    <value>成员 {0}</value>
+  </data>
+  <data name="IecFailed" xml:space="preserve">
+    <value>失败：</value>
+  </data>
+  <data name="IecEnterAtLeastOneMember" xml:space="preserve">
+    <value>至少填写一个成员。</value>
+  </data>
+  <data name="IecDeleteRemoteDataSet" xml:space="preserve">
+    <value>删除远端数据集：{0}</value>
+  </data>
+  <data name="IecConfirmFileRename" xml:space="preserve">
+    <value>重命名远端文件：{0}
+新名称：{1}</value>
+  </data>
+  <data name="IecCurrentFilename" xml:space="preserve">
+    <value>当前文件名</value>
+  </data>
+  <data name="IecSelectALocalFileForObtainfileMessage" xml:space="preserve">
+    <value>选择通过 ObtainFile 发送的本地文件</value>
+  </data>
+  <data name="IecConfirmFileUpload" xml:space="preserve">
+    <value>上传本地文件：{0}
+远端目标：{1}</value>
+  </data>
+  <data name="IecDeleteRemoteFile" xml:space="preserve">
+    <value>删除远端文件：{0}</value>
+  </data>
+  <data name="IecControlModelUnavailable" xml:space="preserve">
+    <value>尚未取得控制模型</value>
+  </data>
+  <data name="IecLocalMatches" xml:space="preserve">
+    <value>本地匹配 {0} 条</value>
+  </data>
+  <data name="IecLocalHistoryClearedRemoteSubscriptionsRemainActive" xml:space="preserve">
+    <value>已清空本地历史，不影响远端订阅。</value>
+  </data>
+  <data name="IecExportDiagnosticLogs" xml:space="preserve">
+    <value>导出当天全部诊断日志</value>
+  </data>
+  <data name="IecDiagnosticsZip" xml:space="preserve">
+    <value>诊断包|*.zip</value>
+  </data>
+  <data name="IecUnknownAction" xml:space="preserve">
+    <value>未知界面操作：</value>
+  </data>
+  <data name="IecOperationSkipped" xml:space="preserve">
+    <value>操作未执行</value>
+  </data>
+  <data name="IecViewTheControlModelFirst" xml:space="preserve">
+    <value>请先查看控制模型</value>
+  </data>
+  <data name="IecSelectAValidFc" xml:space="preserve">
+    <value>请选择有效 FC。</value>
+  </data>
+  <data name="IecRefreshTheAdaptersAndSelectOneForCapture" xml:space="preserve">
+    <value>请先刷新网卡并明确选择抓包网卡。</value>
+  </data>
+  <data name="IecEnter" xml:space="preserve">
+    <value>请填写{0}。</value>
+  </data>
+  <data name="IecConfirmRemoteOperation" xml:space="preserve">
+    <value>确认远端操作</value>
+  </data>
+  <data name="IecOperationSummary" xml:space="preserve">
+    <value>{0} · {1} · 实际用时 {2} ms · {3}</value>
+  </data>
+  <data name="IecSuccess" xml:space="preserve">
+    <value>成功</value>
+  </data>
+  <data name="IecFailure" xml:space="preserve">
+    <value>失败</value>
+  </data>
+  <data name="IecModelSummary" xml:space="preserve">
+    <value>{0} · {1}:{2} · LD {3} / LN {4} / DA {5} · 警告 {6}</value>
+  </data>
+  <data name="IecRegistered" xml:space="preserve">
+    <value>已登记</value>
+  </data>
+  <data name="IecUnsubscribed" xml:space="preserve">
+    <value>未订阅</value>
+  </data>
+  <data name="IecNotRead" xml:space="preserve">
+    <value>未读回</value>
+  </data>
+  <data name="IecModelDiscovery" xml:space="preserve">
+    <value>模型发现</value>
+  </data>
+  <data name="IecNoFramesReceived" xml:space="preserve">
+    <value>未收到帧</value>
+  </data>
+  <data name="IecManualReference" xml:space="preserve">
+    <value>手动引用</value>
+  </data>
+  <data name="IecImportAModelExportedByThisClient" xml:space="preserve">
+    <value>导入本客户端导出的离线模型</value>
+  </data>
+  <data name="IecModelFileFilter" xml:space="preserve">
+    <value>IEC61850 模型 (*.json)|*.json</value>
+  </data>
+  <data name="IecTheModelIsEmpty" xml:space="preserve">
+    <value>模型为空。</value>
+  </data>
+  <data name="IecTheFileContainsNoLogicalDevices" xml:space="preserve">
+    <value>文件不包含逻辑设备。</value>
+  </data>
+  <data name="IecOfflineImportDeviceNotVerified" xml:space="preserve">
+    <value>离线导入（不代表当前连接设备）</value>
+  </data>
+  <data name="IecLocalModelLoadedDeviceSettingsAreUnchanged" xml:space="preserve">
+    <value>仅载入本地模型，未修改设备。</value>
+  </data>
+  <data name="IecBrowseOnlineOrImportAModelFirst" xml:space="preserve">
+    <value>请先在线浏览或导入模型。</value>
+  </data>
+  <data name="IecExportDiscoveredModel" xml:space="preserve">
+    <value>导出发现模型</value>
+  </data>
+  <data name="IecJsonModelJson" xml:space="preserve">
+    <value>JSON 模型|*.json</value>
+  </data>
+  <data name="IecCurrentRemoteFilename" xml:space="preserve">
+    <value>当前远端文件名</value>
+  </data>
+  <data name="IecDownloadDeviceFile" xml:space="preserve">
+    <value>下载设备文件</value>
+  </data>
+  <data name="IecAllFiles" xml:space="preserve">
+    <value>全部文件|*.*</value>
+  </data>
+  <data name="IecJournalNameMessage" xml:space="preserve">
+    <value>Journal 名称</value>
+  </data>
+  <data name="IecEndTimeMustBeOnOrAfterStart" xml:space="preserve">
+    <value>终点不能早于起点。</value>
+  </data>
+  <data name="IecTheCursorHasExpiredOrTheQueryChanged" xml:space="preserve">
+    <value>没有有效续查游标，或查询条件已改变；请重新查询。</value>
+  </data>
+  <data name="IecVariables" xml:space="preserve">
+    <value>{0} · 变量 {1} · {2}</value>
+  </data>
+  <data name="IecControlModelSummary" xml:space="preserve">
+    <value>{0} · CDC {1} · {2} · 模型证据：{3}</value>
+  </data>
+  <data name="IecSelected" xml:space="preserve">
+    <value>已选择</value>
+  </data>
+  <data name="IecNotSelected" xml:space="preserve">
+    <value>未选择</value>
+  </data>
+  <data name="IecViewTheControlModelFirstMessage" xml:space="preserve">
+    <value>请先查看控制模型。</value>
+  </data>
+  <data name="IecTheControlObjectChangedViewTheModelAgain" xml:space="preserve">
+    <value>控制对象已改变，请重新查看模型。</value>
+  </data>
+  <data name="IecSelectAControlValueType" xml:space="preserve">
+    <value>请选择控制值类型。</value>
+  </data>
+  <data name="IecConfirmDeviceControl" xml:space="preserve">
+    <value>执行设备控制：{0}
+值：{1} / {2}
+模型：{3}
+Test：{4}</value>
+  </data>
+  <data name="IecStateAcceptedTerminatedPositiveTermination" xml:space="preserve">
+    <value>状态 {0}；接受 {1}；终结 {2}；正终结 {3}；{4} {5}</value>
+  </data>
+  <data name="IecCompleteRcbReport" xml:space="preserve">
+    <value>完整 RCB 报告</value>
+  </data>
+  <data name="IecValues" xml:space="preserve">
+    <value>值 {0}</value>
+  </data>
+  <data name="IecStnumSqnumValues" xml:space="preserve">
+    <value>stNum={0}, sqNum={1}, 值 {2}</value>
+  </data>
+  <data name="IecExportFilteredLocalSoeEvents" xml:space="preserve">
+    <value>导出筛选后的本地 SOE</value>
+  </data>
+  <data name="IecCsvFilesCsv" xml:space="preserve">
+    <value>CSV 文件|*.csv</value>
+  </data>
+  <data name="IecSoeCsvHeader" xml:space="preserve">
+    <value>序号,类别,RCB引用,变量引用,设备发生时间,客户端接收时间,包含原因,值&#13;
+</value>
+  </data>
+  <data name="IecDisconnected" xml:space="preserve">
+    <value>未连接</value>
+  </data>
+  <data name="IecReadyHint" xml:space="preserve">
+    <value>就绪 · 请配置并连接设备</value>
+  </data>
+  <data name="IecSelectDetailsHint" xml:space="preserve">
+    <value>选择操作或表格行查看详细数据。</value>
+  </data>
+  <data name="IecEvents" xml:space="preserve">
+    <value>事件 0 / 2000</value>
+  </data>
+  <data name="IecNoModelLoaded" xml:space="preserve">
+    <value>尚未加载模型</value>
+  </data>
+  <data name="IecHistoryCounts" xml:space="preserve">
+    <value>事件 {0} / 2000 · 队列丢弃 {1} · 历史淘汰 {2} · 暂停未显示 {3}</value>
+  </data>
+  <data name="IecStatusQueryFailed" xml:space="preserve">
+    <value>状态查询失败：</value>
+  </data>
+  <data name="IecConnectedMmsAvailable" xml:space="preserve">
+    <value>已连接 · MMS 可用</value>
+  </data>
+  <data name="IecDisconnectedMessage" xml:space="preserve">
+    <value>未连接 · </value>
+  </data>
+  <data name="IecDeviceDiagnostics" xml:space="preserve">
+    <value>[ {0} ] 设备调试</value>
+  </data>
+  <data name="IecReconnectAfterChange" xml:space="preserve">
+    <value>已更改配置，请连接或重连使所选协议生效。</value>
+  </data>
+  <data name="IecProtocolSettingsChangedReconnectFirst" xml:space="preserve">
+    <value>协议配置已改变，请先重连。</value>
+  </data>
+  <data name="IecSearchSoe" xml:space="preserve">
+    <value>查询 SOE</value>
+  </data>
+  <data name="IecLocalHistoryFiltered" xml:space="preserve">
+    <value>已筛选本地历史</value>
+  </data>
+  <data name="IecLocalHistoryClearedFileLogsAreRetained" xml:space="preserve">
+    <value>已清空本地历史，文件日志保留。</value>
+  </data>
+  <data name="IecUnknownControlOperation" xml:space="preserve">
+    <value>未知遥控操作。</value>
+  </data>
+  <data name="Iec103SelectUnsupported" xml:space="preserve">
+    <value>103 通用命令不使用 101/104 的 S/E 位；请配置 CQ 后执行。</value>
+  </data>
+  <data name="IecThisControlTypeRequiresAnInteger" xml:space="preserve">
+    <value>该控制类型必须使用整数值。</value>
+  </data>
+  <data name="IecConfirmTelecontrol" xml:space="preserve">
+    <value>将向 {0} 发送：
+{1}
+CA={2}, IOA={3}, FUN={4}, INF={5}, Q={6}
+确认仅表示协议应答，现场动作须另行核验。</value>
+  </data>
+  <data name="IecUnsupportedByThisImplementation" xml:space="preserve">
+    <value>当前协议实现未支持</value>
+  </data>
+  <data name="IecNotNegotiated" xml:space="preserve">
+    <value>未协商</value>
+  </data>
+  <data name="IecProtocolLinkReady" xml:space="preserve">
+    <value>{0} · 链路就绪</value>
+  </data>
+  <data name="IecProtocolState" xml:space="preserve">
+    <value>{0} · </value>
+  </data>
+  <data name="DaServerNameHint" xml:space="preserve">
+    <value>此处显示默认服务名。实际连接使用采集客户端请求中的 opcname。</value>
   </data>
 </root>

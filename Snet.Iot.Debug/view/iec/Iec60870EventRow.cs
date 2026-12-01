@@ -11,7 +11,7 @@ public sealed class Iec60870EventRow
         Detail = data;
         var e = data.Evidence;
         Kind = data.EventType.ToString(); ReceivedAt = data.ReceivedAt.ToString("HH:mm:ss.fff zzz");
-        DeviceTime = string.IsNullOrEmpty(e.RelayTimestampText) ? "未提供" : e.RelayTimestampText;
+        DeviceTime = string.IsNullOrEmpty(e.RelayTimestampText) ? IecText.Get("IecUnavailable") : e.RelayTimestampText;
         Type = e.AsduType ?? "-"; Cause = e.Cot ?? "-"; Direction = e.DirectionText;
         Address = e.InformationObjectAddress is { } ioa ? $"{e.CommonAddressNumber}/{ioa}" : $"{e.Frame?.Asdu?.CommonAddress}/{e.FunctionType}/{e.InformationNumber}";
         Value = e.SignalDisplayValue; Quality = e.QualityText;

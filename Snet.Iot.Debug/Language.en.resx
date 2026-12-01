@@ -826,12 +826,1026 @@
     <value>[ RocketMQ ]</value>
   </data>
   <data name="IecWorkspace" xml:space="preserve">
-    <value>PQDIF IEC</value>
-  </data>
-  <data name="DaHttpClient" xml:space="preserve">
-    <value>OPC DA HTTP Client</value>
+    <value>[ PQDIF IEC Diagnostics ]</value>
   </data>
   <data name="DaHttpService" xml:space="preserve">
-    <value>OPC DA HTTP Server</value>
+    <value>[ OPC DA HTTP Server ]</value>
+  </data>
+  <data name="DaStart" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="DaStop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="DaRefresh" xml:space="preserve">
+    <value>Refresh status</value>
+  </data>
+  <data name="DaStatus" xml:space="preserve">
+    <value>Service status</value>
+  </data>
+  <data name="DaInvalidEndpoint" xml:space="preserve">
+    <value>Enter a listener address, a port from 1 to 65535 and an OPC DA host.</value>
+  </data>
+  <data name="DaFailed" xml:space="preserve">
+    <value>Operation failed: {0}</value>
+  </data>
+  <data name="DaStopped" xml:space="preserve">
+    <value>Stopped</value>
+  </data>
+  <data name="DaListening" xml:space="preserve">
+    <value>Listening on {0}</value>
+  </data>
+  <data name="IecLinkStatus" xml:space="preserve">
+    <value>Link status</value>
+  </data>
+  <data name="IecMasterSettingsAndLinkStatus" xml:space="preserve">
+    <value>Master settings and link status</value>
+  </data>
+  <data name="IecConnect" xml:space="preserve">
+    <value>Connect</value>
+  </data>
+  <data name="IecTestLink" xml:space="preserve">
+    <value>Test link</value>
+  </data>
+  <data name="IecHost" xml:space="preserve">
+    <value>Host</value>
+  </data>
+  <data name="IecPort" xml:space="preserve">
+    <value>Port</value>
+  </data>
+  <data name="IecConnectTimeoutMs" xml:space="preserve">
+    <value>Connect timeout (ms)</value>
+  </data>
+  <data name="IecRequestTimeoutMs" xml:space="preserve">
+    <value>Request timeout (ms)</value>
+  </data>
+  <data name="IecUseBuiltInSimulator" xml:space="preserve">
+    <value>Use built-in simulator</value>
+  </data>
+  <data name="IecSerialPortSettings" xml:space="preserve">
+    <value>Serial port settings</value>
+  </data>
+  <data name="IecSerialSettingsHint" xml:space="preserve">
+    <value>Use Basics.SerialPortInfo, for example COM3-9600-8-E-1</value>
+  </data>
+  <data name="IecLinkAddress" xml:space="preserve">
+    <value>Link address</value>
+  </data>
+  <data name="IecLinkAddressSizeBytes" xml:space="preserve">
+    <value>Link address size (bytes)</value>
+  </data>
+  <data name="IecCommonAddressCa" xml:space="preserve">
+    <value>Common address (CA)</value>
+  </data>
+  <data name="IecPollingIntervalMs" xml:space="preserve">
+    <value>Polling interval (ms)</value>
+  </data>
+  <data name="IecStartupDelayMs" xml:space="preserve">
+    <value>Startup delay (ms)</value>
+  </data>
+  <data name="IecInterrogateOnConnect" xml:space="preserve">
+    <value>Interrogate on connect</value>
+  </data>
+  <data name="IecResetLinkOnConnect" xml:space="preserve">
+    <value>Reset link on connect</value>
+  </data>
+  <data name="IecCotCaIoaSizesBytes" xml:space="preserve">
+    <value>COT / CA / IOA sizes (bytes)</value>
+  </data>
+  <data name="IecSerialLinkHelp" xml:space="preserve">
+    <value>IEC 101 uses an unbalanced master. IEC 103 uses one byte for each link address, CA and COT. The simulator runs locally. Settings take effect on the next connection.</value>
+  </data>
+  <data name="IecPointValuesAndInterrogation" xml:space="preserve">
+    <value>Point values and interrogation</value>
+  </data>
+  <data name="IecInterrogationQualifierQoi" xml:space="preserve">
+    <value>Interrogation qualifier (QOI)</value>
+  </data>
+  <data name="IecCounterQualifierQcc" xml:space="preserve">
+    <value>Counter qualifier (QCC)</value>
+  </data>
+  <data name="IecGeneralInterrogation" xml:space="preserve">
+    <value>General interrogation</value>
+  </data>
+  <data name="IecCounterInterrogation" xml:space="preserve">
+    <value>Counter interrogation</value>
+  </data>
+  <data name="IecReadPointCRd" xml:space="preserve">
+    <value>Read point (C_RD)</value>
+  </data>
+  <data name="IecRefreshCachedPoints" xml:space="preserve">
+    <value>Refresh cached points</value>
+  </data>
+  <data name="IecCaIoaOrFunInf" xml:space="preserve">
+    <value>CA / IOA or FUN / INF</value>
+  </data>
+  <data name="IecTargetValue" xml:space="preserve">
+    <value>Target value</value>
+  </data>
+  <data name="IecValid" xml:space="preserve">
+    <value>Valid</value>
+  </data>
+  <data name="IecDeviceTime" xml:space="preserve">
+    <value>Device time</value>
+  </data>
+  <data name="IecReceiveTime" xml:space="preserve">
+    <value>Receive time</value>
+  </data>
+  <data name="IecReportMonitor" xml:space="preserve">
+    <value>Report monitor</value>
+  </data>
+  <data name="IecReportDetailsHint" xml:space="preserve">
+    <value>Received reports · Select a row for the ASDU, objects, quality and raw frame</value>
+  </data>
+  <data name="IecTypeId" xml:space="preserve">
+    <value>Type ID</value>
+  </data>
+  <data name="IecCauseOfTransmission" xml:space="preserve">
+    <value>Cause of transmission</value>
+  </data>
+  <data name="IecAddress" xml:space="preserve">
+    <value>Address</value>
+  </data>
+  <data name="IecSourceSummary" xml:space="preserve">
+    <value>Source / summary</value>
+  </data>
+  <data name="IecPointCount" xml:space="preserve">
+    <value>Point count</value>
+  </data>
+  <data name="IecSoeEvents" xml:space="preserve">
+    <value>SOE events</value>
+  </data>
+  <data name="IecSearchSoeEvents" xml:space="preserve">
+    <value>Search SOE events</value>
+  </data>
+  <data name="IecSearch" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="IecExportJson" xml:space="preserve">
+    <value>Export JSON</value>
+  </data>
+  <data name="IecSoeTimeHelp" xml:space="preserve">
+    <value>Device and client receive times are recorded separately. For IEC 101/104, only spontaneous, remote-command and local-command process objects appear as SOE events. Interrogation data is excluded.</value>
+  </data>
+  <data name="IecTimeOfOccurrence" xml:space="preserve">
+    <value>Time of occurrence</value>
+  </data>
+  <data name="IecQuality" xml:space="preserve">
+    <value>Quality</value>
+  </data>
+  <data name="IecValue" xml:space="preserve">
+    <value>Value</value>
+  </data>
+  <data name="IecRemoteControl" xml:space="preserve">
+    <value>Remote control</value>
+  </data>
+  <data name="IecCommandType" xml:space="preserve">
+    <value>Command type</value>
+  </data>
+  <data name="IecControlValue" xml:space="preserve">
+    <value>Control value</value>
+  </data>
+  <data name="IecQualifierQocQosCq" xml:space="preserve">
+    <value>Qualifier (QOC / QOS / CQ)</value>
+  </data>
+  <data name="IecFunctionTypeFun" xml:space="preserve">
+    <value>Function type (FUN)</value>
+  </data>
+  <data name="IecInformationNumberInf" xml:space="preserve">
+    <value>Information number (INF)</value>
+  </data>
+  <data name="Iec103CommandHelp" xml:space="preserve">
+    <value>For IEC 103 generic commands, check the device settings and CQ. A link acknowledgement only confirms frame receipt.</value>
+  </data>
+  <data name="IecSelectCommand" xml:space="preserve">
+    <value>Select command</value>
+  </data>
+  <data name="IecExecuteCommand" xml:space="preserve">
+    <value>Execute command</value>
+  </data>
+  <data name="IecControlEncodingHelp" xml:space="preserve">
+    <value>Single points use 0/1, double points and regulating steps use 1/2, and normalized setpoints use [-1,1). Select and execute are sent separately. Check Sent, LinkAcknowledged, ApplicationConfirmed, Terminated and Negative.</value>
+  </data>
+  <data name="IecSystemCommands" xml:space="preserve">
+    <value>System commands</value>
+  </data>
+  <data name="IecLocalTime" xml:space="preserve">
+    <value>Local time</value>
+  </data>
+  <data name="IecTestSequence" xml:space="preserve">
+    <value>Test sequence</value>
+  </data>
+  <data name="IecResetQualifier" xml:space="preserve">
+    <value>Reset qualifier</value>
+  </data>
+  <data name="IecDelayMs" xml:space="preserve">
+    <value>Delay (ms)</value>
+  </data>
+  <data name="IecClockSynchronization" xml:space="preserve">
+    <value>Clock synchronization</value>
+  </data>
+  <data name="IecApplicationTest" xml:space="preserve">
+    <value>Application test</value>
+  </data>
+  <data name="IecResetProcess" xml:space="preserve">
+    <value>Reset process</value>
+  </data>
+  <data name="IecAcquireDelay" xml:space="preserve">
+    <value>Acquire delay</value>
+  </data>
+  <data name="IecMessages" xml:space="preserve">
+    <value>Messages</value>
+  </data>
+  <data name="IecMessageLogTxRxState" xml:space="preserve">
+    <value>Message log · TX / RX / STATE</value>
+  </data>
+  <data name="IecPauseDisplay" xml:space="preserve">
+    <value>Pause display</value>
+  </data>
+  <data name="IecClearDisplay" xml:space="preserve">
+    <value>Clear display</value>
+  </data>
+  <data name="IecTime" xml:space="preserve">
+    <value>Time</value>
+  </data>
+  <data name="IecDirection" xml:space="preserve">
+    <value>Direction</value>
+  </data>
+  <data name="IecMessage" xml:space="preserve">
+    <value>Message</value>
+  </data>
+  <data name="IecRawFrame" xml:space="preserve">
+    <value>Raw frame</value>
+  </data>
+  <data name="IecReferenceId" xml:space="preserve">
+    <value>Reference / ID</value>
+  </data>
+  <data name="IecValueStatus" xml:space="preserve">
+    <value>Value / status</value>
+  </data>
+  <data name="IecSequence" xml:space="preserve">
+    <value>Sequence</value>
+  </data>
+  <data name="IecCategory" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="IecRcbGocbReference" xml:space="preserve">
+    <value>RCB / GoCB reference</value>
+  </data>
+  <data name="IecVariableDataSet" xml:space="preserve">
+    <value>Variable / data set</value>
+  </data>
+  <data name="IecClientReceiveTime" xml:space="preserve">
+    <value>Client receive time</value>
+  </data>
+  <data name="IecReasonForInclusion" xml:space="preserve">
+    <value>Reason for inclusion</value>
+  </data>
+  <data name="IecRefresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="IecReconnect" xml:space="preserve">
+    <value>Reconnect</value>
+  </data>
+  <data name="IecDisconnect" xml:space="preserve">
+    <value>Disconnect</value>
+  </data>
+  <data name="IecCancelOperation" xml:space="preserve">
+    <value>Cancel operation</value>
+  </data>
+  <data name="IecOpenLogFolder" xml:space="preserve">
+    <value>Open log folder</value>
+  </data>
+  <data name="IecExportDiagnostics" xml:space="preserve">
+    <value>Export diagnostics</value>
+  </data>
+  <data name="IecDeviceInformation" xml:space="preserve">
+    <value>Device information</value>
+  </data>
+  <data name="Iec61850Client" xml:space="preserve">
+    <value>IEC 61850 client</value>
+  </data>
+  <data name="IecModelBrowserHelp" xml:space="preserve">
+    <value>Set the IPv4 address, port and timeouts, then connect. Browse the online model to select nodes, data sets and control blocks, or enter a reference directly.</value>
+  </data>
+  <data name="IecProtocolSupportHelp" xml:space="preserve">
+    <value>TLS is unavailable. GOOSE and layer 2 capture require Npcap and a selected network adapter. Device rejections, unsupported services and partial discovery results are shown as returned.</value>
+  </data>
+  <data name="IecOperationLog" xml:space="preserve">
+    <value>Operation log</value>
+  </data>
+  <data name="IecOperation" xml:space="preserve">
+    <value>Operation</value>
+  </data>
+  <data name="IecResult" xml:space="preserve">
+    <value>Result</value>
+  </data>
+  <data name="IecElapsedTimeMs" xml:space="preserve">
+    <value>Elapsed time (ms)</value>
+  </data>
+  <data name="IecDiagnostics" xml:space="preserve">
+    <value>Diagnostics</value>
+  </data>
+  <data name="IecDataEvents" xml:space="preserve">
+    <value>Data events</value>
+  </data>
+  <data name="IecEventsReceivedByThisClient" xml:space="preserve">
+    <value>Events received by this client</value>
+  </data>
+  <data name="IecClearLocalHistory" xml:space="preserve">
+    <value>Clear local history</value>
+  </data>
+  <data name="IecType" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="IecSummary" xml:space="preserve">
+    <value>Summary</value>
+  </data>
+  <data name="IecProtocolDiagnostics" xml:space="preserve">
+    <value>Protocol diagnostics</value>
+  </data>
+  <data name="IecProtocol" xml:space="preserve">
+    <value>Protocol</value>
+  </data>
+  <data name="IecConnectOrReconnectToApplyChanges" xml:space="preserve">
+    <value>Connect or reconnect to apply changes</value>
+  </data>
+  <data name="IecConnectionStatus" xml:space="preserve">
+    <value>Connection status</value>
+  </data>
+  <data name="IecHostAddress" xml:space="preserve">
+    <value>Host address</value>
+  </data>
+  <data name="IecModelBrowser" xml:space="preserve">
+    <value>Model browser</value>
+  </data>
+  <data name="IecImportJson" xml:space="preserve">
+    <value>Import JSON</value>
+  </data>
+  <data name="IecUseForNodeAccess" xml:space="preserve">
+    <value>Use for node access</value>
+  </data>
+  <data name="IecRefreshOnline" xml:space="preserve">
+    <value>Refresh online</value>
+  </data>
+  <data name="IecNodeAccess" xml:space="preserve">
+    <value>Node access</value>
+  </data>
+  <data name="IecObjectReference" xml:space="preserve">
+    <value>Object reference</value>
+  </data>
+  <data name="IecFunctionalConstraint" xml:space="preserve">
+    <value>Functional constraint</value>
+  </data>
+  <data name="IecDataType" xml:space="preserve">
+    <value>Data type</value>
+  </data>
+  <data name="IecWriteValue" xml:space="preserve">
+    <value>Write value</value>
+  </data>
+  <data name="IecRead" xml:space="preserve">
+    <value>Read</value>
+  </data>
+  <data name="IecWrite" xml:space="preserve">
+    <value>Write</value>
+  </data>
+  <data name="IecNodeAccessHelp" xml:space="preserve">
+    <value>Reads use IRead and writes use IWrite. References accept LD/LN.DO.DA[FC]. Use a decimal point for numbers, true/false for booleans and hexadecimal for byte strings. Full results appear below.</value>
+  </data>
+  <data name="IecRcbSubscriptions" xml:space="preserve">
+    <value>RCB subscriptions</value>
+  </data>
+  <data name="IecRcbReference" xml:space="preserve">
+    <value>RCB reference</value>
+  </data>
+  <data name="IecSubscribe" xml:space="preserve">
+    <value>Subscribe</value>
+  </data>
+  <data name="IecUnsubscribe" xml:space="preserve">
+    <value>Unsubscribe</value>
+  </data>
+  <data name="IecFilterRcbReferences" xml:space="preserve">
+    <value>Filter RCB references</value>
+  </data>
+  <data name="IecRefreshList" xml:space="preserve">
+    <value>Refresh list</value>
+  </data>
+  <data name="IecBuffered" xml:space="preserve">
+    <value>Buffered</value>
+  </data>
+  <data name="IecIedEnabled" xml:space="preserve">
+    <value>IED enabled</value>
+  </data>
+  <data name="IecLocalSubscription" xml:space="preserve">
+    <value>Local subscription</value>
+  </data>
+  <data name="IecReceivedRcbReportsSelectARowTo" xml:space="preserve">
+    <value>Received RCB reports · Select a row to view raw data</value>
+  </data>
+  <data name="IecGooseSubscriptions" xml:space="preserve">
+    <value>GOOSE subscriptions</value>
+  </data>
+  <data name="IecGocbReference" xml:space="preserve">
+    <value>GoCB reference</value>
+  </data>
+  <data name="IecFilterGocbReferences" xml:space="preserve">
+    <value>Filter GoCB references</value>
+  </data>
+  <data name="IecCaptureAdapter" xml:space="preserve">
+    <value>Capture adapter</value>
+  </data>
+  <data name="IecSelectAnAdapter" xml:space="preserve">
+    <value>Select an adapter</value>
+  </data>
+  <data name="IecRefreshAdapters" xml:space="preserve">
+    <value>Refresh adapters</value>
+  </data>
+  <data name="IecStatusSource" xml:space="preserve">
+    <value>Status source</value>
+  </data>
+  <data name="IecLastFrameReceived" xml:space="preserve">
+    <value>Last frame received</value>
+  </data>
+  <data name="IecDataSetReference" xml:space="preserve">
+    <value>Data set reference</value>
+  </data>
+  <data name="IecLayer2Frames" xml:space="preserve">
+    <value>Layer 2 frames</value>
+  </data>
+  <data name="IecLayer2FramesGooseSv" xml:space="preserve">
+    <value>Layer 2 frames · GOOSE / SV</value>
+  </data>
+  <data name="IecDurationMs" xml:space="preserve">
+    <value>Duration (ms)</value>
+  </data>
+  <data name="IecFrameLimit" xml:space="preserve">
+    <value>Frame limit</value>
+  </data>
+  <data name="IecStartCapture" xml:space="preserve">
+    <value>Start capture</value>
+  </data>
+  <data name="IecCaptureHelp" xml:space="preserve">
+    <value>Npcap is required. Unknown frames retain their raw data. Capture can be cancelled at any time.</value>
+  </data>
+  <data name="IecDataSets" xml:space="preserve">
+    <value>Data sets</value>
+  </data>
+  <data name="IecReadValues" xml:space="preserve">
+    <value>Read values</value>
+  </data>
+  <data name="IecDirectory" xml:space="preserve">
+    <value>Directory</value>
+  </data>
+  <data name="IecMembersOnePerLine" xml:space="preserve">
+    <value>Members (one per line)</value>
+  </data>
+  <data name="IecAdd" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="IecDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="IecFileServices" xml:space="preserve">
+    <value>File services</value>
+  </data>
+  <data name="IecFileSpecification" xml:space="preserve">
+    <value>File specification</value>
+  </data>
+  <data name="IecCurrentFile" xml:space="preserve">
+    <value>Current file</value>
+  </data>
+  <data name="IecNewFilename" xml:space="preserve">
+    <value>New filename</value>
+  </data>
+  <data name="IecRename" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="IecRemoteDestinationFilename" xml:space="preserve">
+    <value>Remote destination filename</value>
+  </data>
+  <data name="IecSelectALocalFileForObtainfile" xml:space="preserve">
+    <value>Select a local file for ObtainFile</value>
+  </data>
+  <data name="IecDownloadCurrentFile" xml:space="preserve">
+    <value>Download current file</value>
+  </data>
+  <data name="IecDeleteCurrentFile" xml:space="preserve">
+    <value>Delete current file</value>
+  </data>
+  <data name="IecFileSelectionHint" xml:space="preserve">
+    <value>Select a directory entry to fill in the current filename. Modification times retain the original device encoding.</value>
+  </data>
+  <data name="IecFilenamePath" xml:space="preserve">
+    <value>Filename / path</value>
+  </data>
+  <data name="IecSizeBytes" xml:space="preserve">
+    <value>Size (bytes)</value>
+  </data>
+  <data name="IecEncodedModificationTime" xml:space="preserve">
+    <value>Encoded modification time</value>
+  </data>
+  <data name="IecLogicalDevice" xml:space="preserve">
+    <value>Logical device</value>
+  </data>
+  <data name="IecOnlineDevice" xml:space="preserve">
+    <value>Online device</value>
+  </data>
+  <data name="IecYouCanAlsoEnterALogicalDevice" xml:space="preserve">
+    <value>You can also enter a logical device</value>
+  </data>
+  <data name="IecListJournalNames" xml:space="preserve">
+    <value>List journal names</value>
+  </data>
+  <data name="IecJournalName" xml:space="preserve">
+    <value>Journal name</value>
+  </data>
+  <data name="IecSelectAJournal" xml:space="preserve">
+    <value>Select a journal</value>
+  </data>
+  <data name="IecYouCanAlsoEnterACompleteJournal" xml:space="preserve">
+    <value>You can also enter a complete journal reference</value>
+  </data>
+  <data name="IecLocalTimeRange" xml:space="preserve">
+    <value>Local time range</value>
+  </data>
+  <data name="IecTo" xml:space="preserve">
+    <value>to</value>
+  </data>
+  <data name="IecQueryJournal" xml:space="preserve">
+    <value>Query journal</value>
+  </data>
+  <data name="IecNextPage" xml:space="preserve">
+    <value>Next page</value>
+  </data>
+  <data name="IecContinuationCursorAvailable" xml:space="preserve">
+    <value>Continuation cursor available</value>
+  </data>
+  <data name="IecControlBlocks" xml:space="preserve">
+    <value>Control blocks</value>
+  </data>
+  <data name="IecLogicalNode" xml:space="preserve">
+    <value>Logical node</value>
+  </data>
+  <data name="IecControlBlockType" xml:space="preserve">
+    <value>Control block type</value>
+  </data>
+  <data name="IecControlBlockName" xml:space="preserve">
+    <value>Control block name</value>
+  </data>
+  <data name="IecReadControlBlock" xml:space="preserve">
+    <value>Read control block</value>
+  </data>
+  <data name="IecControlBlockHelp" xml:space="preserve">
+    <value>Enter BR, RP, GO, GS or SV control blocks from the actual device model. The full structured MMS result appears below.</value>
+  </data>
+  <data name="IecControlOperations" xml:space="preserve">
+    <value>Control operations</value>
+  </data>
+  <data name="IecControlObjectReference" xml:space="preserve">
+    <value>Control object reference</value>
+  </data>
+  <data name="IecViewModel" xml:space="preserve">
+    <value>View model</value>
+  </data>
+  <data name="IecReadStatus" xml:space="preserve">
+    <value>Read status</value>
+  </data>
+  <data name="IecControlValueType" xml:space="preserve">
+    <value>Control value type</value>
+  </data>
+  <data name="IecInterlockCheck" xml:space="preserve">
+    <value>Interlock check</value>
+  </data>
+  <data name="IecSynchrocheck" xml:space="preserve">
+    <value>Synchrocheck</value>
+  </data>
+  <data name="IecSelect" xml:space="preserve">
+    <value>Select</value>
+  </data>
+  <data name="IecCancelSelection" xml:space="preserve">
+    <value>Cancel selection</value>
+  </data>
+  <data name="IecOperate" xml:space="preserve">
+    <value>Operate</value>
+  </data>
+  <data name="IecControlExecutionHelp" xml:space="preserve">
+    <value>Use true/false for Boolean and Off/On for DoublePoint. SBO models support automatic selection on execution. Check request acceptance and positive command termination separately, and verify the physical device action.</value>
+  </data>
+  <data name="IecFilterLocallyReceivedSoeEvents" xml:space="preserve">
+    <value>Filter locally received SOE events</value>
+  </data>
+  <data name="IecExportCsv" xml:space="preserve">
+    <value>Export CSV</value>
+  </data>
+  <data name="IecSoeHistoryHelp" xml:space="preserve">
+    <value>Events are derived from RCB data-change reports. A missing device timestamp is labelled as unavailable. Receive time is displayed separately. Searches cover the history retained by this client.</value>
+  </data>
+  <data name="IecChooseADataType" xml:space="preserve">
+    <value>Choose a data type.</value>
+  </data>
+  <data name="IecInvalidMemberReference" xml:space="preserve">
+    <value>Enter a complete reference with an explicit FC for each member, for example IED1LD0/MMXU1.PhV.phsA.cVal.mag.f[MX].</value>
+  </data>
+  <data name="IecNoDataReturned" xml:space="preserve">
+    <value>No data returned</value>
+  </data>
+  <data name="IecNcouldNotSerializeDetails" xml:space="preserve">
+    <value>{0}
+Could not serialize details: {1}</value>
+  </data>
+  <data name="IecUnavailable" xml:space="preserve">
+    <value>Unavailable</value>
+  </data>
+  <data name="IecRunning" xml:space="preserve">
+    <value>Running: {0}…</value>
+  </data>
+  <data name="IecCorrectTheHighlightedNumericInputs" xml:space="preserve">
+    <value>Correct the highlighted numeric inputs.</value>
+  </data>
+  <data name="IecOperationCancelled" xml:space="preserve">
+    <value>Operation cancelled</value>
+  </data>
+  <data name="IecReconnectMessage" xml:space="preserve">
+    <value>Reconnect</value>
+  </data>
+  <data name="IecRefreshConnectionStatus" xml:space="preserve">
+    <value>Refresh connection status</value>
+  </data>
+  <data name="IecBrowseOnlineModel" xml:space="preserve">
+    <value>Browse online model</value>
+  </data>
+  <data name="IecImportOfflineModel" xml:space="preserve">
+    <value>Import offline model</value>
+  </data>
+  <data name="IecExportModel" xml:space="preserve">
+    <value>Export model</value>
+  </data>
+  <data name="IecReadNode" xml:space="preserve">
+    <value>Read node</value>
+  </data>
+  <data name="IecWriteNode" xml:space="preserve">
+    <value>Write node</value>
+  </data>
+  <data name="IecSubscribeToRcb" xml:space="preserve">
+    <value>Subscribe to RCB</value>
+  </data>
+  <data name="IecUnsubscribeFromRcb" xml:space="preserve">
+    <value>Unsubscribe from RCB</value>
+  </data>
+  <data name="IecSubscribeToGoose" xml:space="preserve">
+    <value>Subscribe to GOOSE</value>
+  </data>
+  <data name="IecUnsubscribeFromGoose" xml:space="preserve">
+    <value>Unsubscribe from GOOSE</value>
+  </data>
+  <data name="IecListCaptureAdapters" xml:space="preserve">
+    <value>List capture adapters</value>
+  </data>
+  <data name="IecLayerCapture" xml:space="preserve">
+    <value>Layer 2 capture</value>
+  </data>
+  <data name="IecDataSetDirectory" xml:space="preserve">
+    <value>Data set directory</value>
+  </data>
+  <data name="IecReadDataSet" xml:space="preserve">
+    <value>Read data set</value>
+  </data>
+  <data name="IecCreateDataSet" xml:space="preserve">
+    <value>Create data set</value>
+  </data>
+  <data name="IecDeleteDataSet" xml:space="preserve">
+    <value>Delete data set</value>
+  </data>
+  <data name="IecDeviceFileDirectory" xml:space="preserve">
+    <value>Device file directory</value>
+  </data>
+  <data name="IecDownloadFile" xml:space="preserve">
+    <value>Download file</value>
+  </data>
+  <data name="IecRenameFile" xml:space="preserve">
+    <value>Rename file</value>
+  </data>
+  <data name="IecUploadWithObtainfile" xml:space="preserve">
+    <value>Upload with ObtainFile</value>
+  </data>
+  <data name="IecDeleteDeviceFile" xml:space="preserve">
+    <value>Delete device file</value>
+  </data>
+  <data name="IecListJournalNamesMessage" xml:space="preserve">
+    <value>List journal names</value>
+  </data>
+  <data name="IecContinueJournalQuery" xml:space="preserve">
+    <value>Continue journal query</value>
+  </data>
+  <data name="IecViewControlModel" xml:space="preserve">
+    <value>View control model</value>
+  </data>
+  <data name="IecReadControlStatus" xml:space="preserve">
+    <value>Read control status</value>
+  </data>
+  <data name="IecSelectControlObject" xml:space="preserve">
+    <value>Select control object</value>
+  </data>
+  <data name="IecExportSoe" xml:space="preserve">
+    <value>Export SOE</value>
+  </data>
+  <data name="IecSearchLocalSoe" xml:space="preserve">
+    <value>Search local SOE</value>
+  </data>
+  <data name="IecClearLocalEvents" xml:space="preserve">
+    <value>Clear local events</value>
+  </data>
+  <data name="IecEnterAValidIpvAddress" xml:space="preserve">
+    <value>Enter a valid IPv4 address.</value>
+  </data>
+  <data name="IecInvalidPortOrTimeout" xml:space="preserve">
+    <value>Enter a port from 1 to 65535 and timeouts greater than zero.</value>
+  </data>
+  <data name="IecOnlineDiscovery" xml:space="preserve">
+    <value>Online discovery</value>
+  </data>
+  <data name="IecSelectADaNodeFirst" xml:space="preserve">
+    <value>Select a DA node first.</value>
+  </data>
+  <data name="IecNodeReferenceCopied" xml:space="preserve">
+    <value>Reference and FC filled in. Check the data type.</value>
+  </data>
+  <data name="IecConfirmNodeWrite" xml:space="preserve">
+    <value>Write to {0}
+Type: {1}
+Value: {2}</value>
+  </data>
+  <data name="IecRcbReferenceMessage" xml:space="preserve">
+    <value>RCB reference</value>
+  </data>
+  <data name="IecGocbReferenceMessage" xml:space="preserve">
+    <value>GoCB reference</value>
+  </data>
+  <data name="IecAppidXValues" xml:space="preserve">
+    <value>{0} → {1} · APPID {2:X4} · Values {3} · {4}</value>
+  </data>
+  <data name="IecMember" xml:space="preserve">
+    <value>Member {0}</value>
+  </data>
+  <data name="IecFailed" xml:space="preserve">
+    <value>Failed: </value>
+  </data>
+  <data name="IecEnterAtLeastOneMember" xml:space="preserve">
+    <value>Enter at least one member.</value>
+  </data>
+  <data name="IecDeleteRemoteDataSet" xml:space="preserve">
+    <value>Delete remote data set: {0}</value>
+  </data>
+  <data name="IecConfirmFileRename" xml:space="preserve">
+    <value>Rename remote file: {0}
+New name: {1}</value>
+  </data>
+  <data name="IecCurrentFilename" xml:space="preserve">
+    <value>Current filename</value>
+  </data>
+  <data name="IecSelectALocalFileForObtainfileMessage" xml:space="preserve">
+    <value>Select a local file for ObtainFile</value>
+  </data>
+  <data name="IecConfirmFileUpload" xml:space="preserve">
+    <value>Upload local file: {0}
+Remote destination: {1}</value>
+  </data>
+  <data name="IecDeleteRemoteFile" xml:space="preserve">
+    <value>Delete remote file: {0}</value>
+  </data>
+  <data name="IecControlModelUnavailable" xml:space="preserve">
+    <value>Control model unavailable</value>
+  </data>
+  <data name="IecLocalMatches" xml:space="preserve">
+    <value>Local matches: {0}</value>
+  </data>
+  <data name="IecLocalHistoryClearedRemoteSubscriptionsRemainActive" xml:space="preserve">
+    <value>Local history cleared. Remote subscriptions remain active.</value>
+  </data>
+  <data name="IecExportDiagnosticLogs" xml:space="preserve">
+    <value>Export today's diagnostic logs</value>
+  </data>
+  <data name="IecDiagnosticsZip" xml:space="preserve">
+    <value>Diagnostics|*.zip</value>
+  </data>
+  <data name="IecUnknownAction" xml:space="preserve">
+    <value>Unknown action: </value>
+  </data>
+  <data name="IecOperationSkipped" xml:space="preserve">
+    <value>Operation skipped</value>
+  </data>
+  <data name="IecViewTheControlModelFirst" xml:space="preserve">
+    <value>View the control model first</value>
+  </data>
+  <data name="IecSelectAValidFc" xml:space="preserve">
+    <value>Select a valid FC.</value>
+  </data>
+  <data name="IecRefreshTheAdaptersAndSelectOneForCapture" xml:space="preserve">
+    <value>Refresh the adapters and select one for capture.</value>
+  </data>
+  <data name="IecEnter" xml:space="preserve">
+    <value>Enter {0}.</value>
+  </data>
+  <data name="IecConfirmRemoteOperation" xml:space="preserve">
+    <value>Confirm remote operation</value>
+  </data>
+  <data name="IecOperationSummary" xml:space="preserve">
+    <value>{0} · {1} · Elapsed {2} ms · {3}</value>
+  </data>
+  <data name="IecSuccess" xml:space="preserve">
+    <value>Success</value>
+  </data>
+  <data name="IecFailure" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="IecModelSummary" xml:space="preserve">
+    <value>{0} · {1}:{2} · LD {3} / LN {4} / DA {5} · Warnings {6}</value>
+  </data>
+  <data name="IecRegistered" xml:space="preserve">
+    <value>Registered</value>
+  </data>
+  <data name="IecUnsubscribed" xml:space="preserve">
+    <value>Unsubscribed</value>
+  </data>
+  <data name="IecNotRead" xml:space="preserve">
+    <value>Not read</value>
+  </data>
+  <data name="IecModelDiscovery" xml:space="preserve">
+    <value>Model discovery</value>
+  </data>
+  <data name="IecNoFramesReceived" xml:space="preserve">
+    <value>No frames received</value>
+  </data>
+  <data name="IecManualReference" xml:space="preserve">
+    <value>Manual reference</value>
+  </data>
+  <data name="IecImportAModelExportedByThisClient" xml:space="preserve">
+    <value>Import a model exported by this client</value>
+  </data>
+  <data name="IecModelFileFilter" xml:space="preserve">
+    <value>IEC 61850 model (*.json)|*.json</value>
+  </data>
+  <data name="IecTheModelIsEmpty" xml:space="preserve">
+    <value>The model is empty.</value>
+  </data>
+  <data name="IecTheFileContainsNoLogicalDevices" xml:space="preserve">
+    <value>The file contains no logical devices.</value>
+  </data>
+  <data name="IecOfflineImportDeviceNotVerified" xml:space="preserve">
+    <value>Offline import (device not verified)</value>
+  </data>
+  <data name="IecLocalModelLoadedDeviceSettingsAreUnchanged" xml:space="preserve">
+    <value>Local model loaded. Device settings are unchanged.</value>
+  </data>
+  <data name="IecBrowseOnlineOrImportAModelFirst" xml:space="preserve">
+    <value>Browse online or import a model first.</value>
+  </data>
+  <data name="IecExportDiscoveredModel" xml:space="preserve">
+    <value>Export discovered model</value>
+  </data>
+  <data name="IecJsonModelJson" xml:space="preserve">
+    <value>JSON model|*.json</value>
+  </data>
+  <data name="IecCurrentRemoteFilename" xml:space="preserve">
+    <value>Current remote filename</value>
+  </data>
+  <data name="IecDownloadDeviceFile" xml:space="preserve">
+    <value>Download device file</value>
+  </data>
+  <data name="IecAllFiles" xml:space="preserve">
+    <value>All files|*.*</value>
+  </data>
+  <data name="IecJournalNameMessage" xml:space="preserve">
+    <value>Journal name</value>
+  </data>
+  <data name="IecEndTimeMustBeOnOrAfterStart" xml:space="preserve">
+    <value>End time must be on or after start time.</value>
+  </data>
+  <data name="IecTheCursorHasExpiredOrTheQueryChanged" xml:space="preserve">
+    <value>The cursor has expired or the query changed. Run the query again.</value>
+  </data>
+  <data name="IecVariables" xml:space="preserve">
+    <value>{0} · Variables {1} · {2}</value>
+  </data>
+  <data name="IecControlModelSummary" xml:space="preserve">
+    <value>{0} · CDC {1} · {2} · Discovery evidence: {3}</value>
+  </data>
+  <data name="IecSelected" xml:space="preserve">
+    <value>Selected</value>
+  </data>
+  <data name="IecNotSelected" xml:space="preserve">
+    <value>Not selected</value>
+  </data>
+  <data name="IecViewTheControlModelFirstMessage" xml:space="preserve">
+    <value>View the control model first.</value>
+  </data>
+  <data name="IecTheControlObjectChangedViewTheModelAgain" xml:space="preserve">
+    <value>The control object changed. View the model again.</value>
+  </data>
+  <data name="IecSelectAControlValueType" xml:space="preserve">
+    <value>Select a control value type.</value>
+  </data>
+  <data name="IecConfirmDeviceControl" xml:space="preserve">
+    <value>Operate device: {0}
+Value: {1} / {2}
+Model: {3}
+Test: {4}</value>
+  </data>
+  <data name="IecStateAcceptedTerminatedPositiveTermination" xml:space="preserve">
+    <value>State {0}; accepted {1}; terminated {2}; positive termination {3}; {4} {5}</value>
+  </data>
+  <data name="IecCompleteRcbReport" xml:space="preserve">
+    <value>Complete RCB report</value>
+  </data>
+  <data name="IecValues" xml:space="preserve">
+    <value>Values {0}</value>
+  </data>
+  <data name="IecStnumSqnumValues" xml:space="preserve">
+    <value>stNum={0}, sqNum={1}, values {2}</value>
+  </data>
+  <data name="IecExportFilteredLocalSoeEvents" xml:space="preserve">
+    <value>Export filtered local SOE events</value>
+  </data>
+  <data name="IecCsvFilesCsv" xml:space="preserve">
+    <value>CSV files|*.csv</value>
+  </data>
+  <data name="IecSoeCsvHeader" xml:space="preserve">
+    <value>Sequence,Category,RCB reference,Variable reference,Device time,Client receive time,Reason for inclusion,Value&#13;
+</value>
+  </data>
+  <data name="IecDisconnected" xml:space="preserve">
+    <value>Disconnected</value>
+  </data>
+  <data name="IecReadyHint" xml:space="preserve">
+    <value>Ready · Configure and connect to a device</value>
+  </data>
+  <data name="IecSelectDetailsHint" xml:space="preserve">
+    <value>Select an operation or a table row to view details.</value>
+  </data>
+  <data name="IecEvents" xml:space="preserve">
+    <value>Events 0 / 2000</value>
+  </data>
+  <data name="IecNoModelLoaded" xml:space="preserve">
+    <value>No model loaded</value>
+  </data>
+  <data name="IecHistoryCounts" xml:space="preserve">
+    <value>Events {0} / 2000 · Queue drops {1} · History evictions {2} · Hidden while paused {3}</value>
+  </data>
+  <data name="IecStatusQueryFailed" xml:space="preserve">
+    <value>Status query failed: </value>
+  </data>
+  <data name="IecConnectedMmsAvailable" xml:space="preserve">
+    <value>Connected · MMS available</value>
+  </data>
+  <data name="IecDisconnectedMessage" xml:space="preserve">
+    <value>Disconnected · </value>
+  </data>
+  <data name="IecDeviceDiagnostics" xml:space="preserve">
+    <value>[ {0} ] Device diagnostics</value>
+  </data>
+  <data name="IecReconnectAfterChange" xml:space="preserve">
+    <value>Settings changed. Connect or reconnect to apply the selected protocol.</value>
+  </data>
+  <data name="IecProtocolSettingsChangedReconnectFirst" xml:space="preserve">
+    <value>Protocol settings changed. Reconnect first.</value>
+  </data>
+  <data name="IecSearchSoe" xml:space="preserve">
+    <value>Search SOE</value>
+  </data>
+  <data name="IecLocalHistoryFiltered" xml:space="preserve">
+    <value>Local history filtered</value>
+  </data>
+  <data name="IecLocalHistoryClearedFileLogsAreRetained" xml:space="preserve">
+    <value>Local history cleared. File logs are retained.</value>
+  </data>
+  <data name="IecUnknownControlOperation" xml:space="preserve">
+    <value>Unknown control operation.</value>
+  </data>
+  <data name="Iec103SelectUnsupported" xml:space="preserve">
+    <value>IEC 103 generic commands do not use the IEC 101/104 S/E bit. Configure CQ before execution.</value>
+  </data>
+  <data name="IecThisControlTypeRequiresAnInteger" xml:space="preserve">
+    <value>This control type requires an integer.</value>
+  </data>
+  <data name="IecConfirmTelecontrol" xml:space="preserve">
+    <value>Send to {0}:
+{1}
+CA={2}, IOA={3}, FUN={4}, INF={5}, Q={6}
+An acknowledgement confirms the protocol response. Verify the physical action separately.</value>
+  </data>
+  <data name="IecUnsupportedByThisImplementation" xml:space="preserve">
+    <value>Unsupported by this implementation</value>
+  </data>
+  <data name="IecNotNegotiated" xml:space="preserve">
+    <value>Not negotiated</value>
+  </data>
+  <data name="IecProtocolLinkReady" xml:space="preserve">
+    <value>{0} · Link ready</value>
+  </data>
+  <data name="IecProtocolState" xml:space="preserve">
+    <value>{0} · </value>
+  </data>
+  <data name="DaServerNameHint" xml:space="preserve">
+    <value>Default server name. Each connection uses the opcname supplied by the acquisition client.</value>
   </data>
 </root>

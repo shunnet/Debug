@@ -106,7 +106,7 @@ public static class DemoData
         "VisibleString" => MmsDataValue.VisibleString(text),
         "MmsString" => MmsDataValue.MmsString(text),
         "OctetString" => MmsDataValue.OctetString(Convert.FromHexString(text.Replace(" ", ""))),
-        _ => throw new ArgumentException("请选择明确的数据类型。")
+        _ => throw new ArgumentException(IecText.Get("IecChooseADataType"))
     };
 
     /// <summary>解析数据集成员的一行输入。</summary>
@@ -128,7 +128,7 @@ public static class DemoData
             fc = parts.Length >= 3 ? parts[1] : "";
         }
         if (!Enum.TryParse<Iec61850FunctionalConstraint>(fc, out var constraint) || !Enum.IsDefined(constraint) || fc != constraint.ToString() || !text.Contains('/'))
-            throw new FormatException("每个成员必须使用完整引用并显式填写 FC，例如 IED1LD0/MMXU1.PhV.phsA.cVal.mag.f[MX]。");
+            throw new FormatException(IecText.Get("IecInvalidMemberReference"));
         return MmsObjectReference.Parse(text, fc);
     }
 
@@ -153,10 +153,10 @@ public static class DemoData
     /// <returns>供只读文本框显示的文本。</returns>
     public static string Format(object? data)
     {
-        if (data is null) return "无返回数据";
+        if (data is null) return IecText.Get("IecNoDataReturned");
         try { return JsonSerializer.Serialize(data, data.GetType(), JsonOptions); }
         catch (Exception ex) when (ex is JsonException or NotSupportedException)
-        { return $"{data}\n详细数据序列化失败：{ex.Message}"; }
+        { return IecText.Get("IecNcouldNotSerializeDetails", data, ex.Message); }
     }
 
     /// <summary>CSV 单元格转义并阻止电子表格公式解释。</summary>

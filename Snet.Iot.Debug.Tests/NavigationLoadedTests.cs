@@ -91,7 +91,6 @@ public sealed class NavigationLoadedTests
             services.AddTransient<Daq>();
             services.AddTransient<Svg>();
             services.AddTransient<IecWorkspace>();
-            services.AddTransient<DaHttpClient>();
             services.AddTransient<DaHttpService>();
         });
         App.tabDeviceModel = null;
@@ -183,6 +182,12 @@ public sealed class NavigationLoadedTests
     /// <summary>从三个菜单进入真实工作区，验证四种 IEC 协议、HTTP 请求及关闭服务后的端口复用。</summary>
     private static void VerifyProtocolPages(NavigationView navigation, MainWindowModel model)
     {
+        static T WaitForResponse<T>(Task<T> pending)
+        {
+            WaitFor(pending);
+            return pending.GetAwaiter().GetResult();
+        }
+
         TabControlDeviceModel Open(string groupName, string tag)
         {
             var group = navigation.MenuItems.OfType<NavigationViewItem>().Single(g => g.ContentStringFormat == groupName);
@@ -212,12 +217,50 @@ public sealed class NavigationLoadedTests
             }).ToArray();
             Assert.IsLessThanOrEqualTo(1.0, centers.Max() - centers.Min(), "标题、连接状态与操作按钮应垂直居中。");
         }
+        void CheckLogToolbarAlignment()
+        {
+            var history = (FrameworkElement)iecTab.Content.FindName("HistoryLabel");
+            var footer = (DockPanel)history.Parent;
+            double center = footer.ActualHeight / 2;
+            var buttons = Descendants<Wpf.Ui.Controls.Button>(footer).ToArray();
+            Assert.HasCount(2, buttons);
+            foreach (var button in buttons)
+            {
+                double top = button.TranslatePoint(default, footer).Y;
+                double bottom = footer.ActualHeight - top - button.ActualHeight;
+                Assert.IsGreaterThanOrEqualTo(4.0, Math.Min(top, bottom), "日志按钮上下均需留白。");
+                foreach (var part in new FrameworkElement[] { button, history,
+                    Descendants<MaterialDesignThemes.Wpf.PackIcon>((FrameworkElement)button.Content).Single(),
+                    Descendants<Snet.Windows.Controls.property.wpf.TextBlockEx>((FrameworkElement)button.Content).Single() })
+                    Assert.IsLessThanOrEqualTo(1.0, Math.Abs(part.TranslatePoint(new Point(0, part.ActualHeight / 2), footer).Y - center));
+            }
+        }
+
+        CheckLogToolbarAlignment();
         CheckHeaderAlignment();
+        var originalProtocolTitle = workspace.ProtocolTitle;
+        var originalReady = workspace.LastResult;
+        var refreshButton = (Wpf.Ui.Controls.Button)iecTab.Content.FindName("RefreshStatusButton");
+        var refreshLabel = (ContentControl)refreshButton.Content;
+        var originalRefresh = refreshLabel.Content.ToString();
+        WaitFor(window.LanguageCommand.ExecuteAsync(null));
+        try
+        {
+            DrainDispatcher();
+            Assert.AreNotEqual(originalProtocolTitle, workspace.ProtocolTitle);
+            Assert.AreNotEqual(originalReady, workspace.LastResult);
+            Assert.AreNotEqual(originalRefresh, refreshLabel.Content.ToString());
+            Assert.AreSame(iecTab, AssertShowing(navigation, "IecWorkspace"));
+            CheckHeaderAlignment();
+            CheckLogToolbarAlignment();
+        }
+        finally { WaitFor(window.LanguageCommand.ExecuteAsync(null)); }
         var originalTextColor = ((System.Windows.Media.SolidColorBrush)badge.Foreground).Color;
         WaitFor(window.SkinCommand.ExecuteAsync(null));
         DrainDispatcher();
         Assert.AreSame(iecTab, AssertShowing(navigation, "IecWorkspace"));
         CheckHeaderAlignment();
+        CheckLogToolbarAlignment();
         Assert.AreNotEqual(originalTextColor, ((System.Windows.Media.SolidColorBrush)badge.Foreground).Color);
         WaitFor(window.SkinCommand.ExecuteAsync(null));
         DrainDispatcher();
@@ -230,7 +273,7 @@ public sealed class NavigationLoadedTests
         void RunIec(string action)
         {
             WaitFor(workspace.RunCommand.ExecuteAsync(action));
-            Assert.AreEqual("成功", workspace.Operations[0].Status, workspace.Operations[0].Message);
+            Assert.IsTrue(workspace.LastSuccess, workspace.Operations[0].Message);
         }
         Assert.IsTrue(workspace.IsIec61850);
         var properties = (Snet.Windows.Controls.property.PropertyControl)iecTab.Content.FindName("StatusGrid");
@@ -259,33 +302,77 @@ public sealed class NavigationLoadedTests
         reservation.Start();
         var port = ((IPEndPoint)reservation.LocalEndpoint).Port.ToString();
         reservation.Stop();
-        var serviceTab = Open("通信服务端", "DaHttpService");
+        var serviceTab = Open("DaqService", "DaHttpService");
         var service = (DaHttpServiceModel)serviceTab.Content.DataContext;
         var servicePanel = (Snet.Windows.Controls.property.PropertyControl)serviceTab.Content.FindName("ParametersPanel");
-        Assert.AreSame(service, servicePanel.BasicsData);
+        Assert.AreSame(service.Settings, servicePanel.BasicsData);
         SetParameter(servicePanel, "Port", port);
-        Assert.AreEqual(port, service.Port);
+        Assert.AreEqual(int.Parse(port), service.Settings.Port);
+        SetParameter(servicePanel, "Host", "localhost");
+        SetParameter(servicePanel, "TaskNumber", "3");
+        Assert.AreEqual(3, service.Settings.OpcDa.TaskNumber);
+        SetParameter(servicePanel, "AllowedOrigins", "http://localhost\nhttp://127.0.0.1");
+        CollectionAssert.AreEqual(new[] { "http://localhost", "http://127.0.0.1" }, service.Settings.AllowedOrigins);
+        var routes = FindParameterEditor<System.Windows.Controls.TextBox>(servicePanel, System.Windows.Controls.TextBox.TextProperty, "AbsolutePaths");
+        foreach (var method in Enum.GetNames<Snet.Opc.da.http.client.OpcDaHttpClientData.RequestMethod>())
+            StringAssert.Contains(routes.Text, "POST /" + method);
+        var heading = (ContentControl)serviceTab.Content.FindName("Heading");
+
+        var labels = Descendants<System.Windows.Controls.Label>(servicePanel)
+            .Select(label => (label, item: label.GetBindingExpression(ContentControl.ContentProperty)?.ParentBinding.Source as Snet.Windows.Controls.property.wpf.PropertyItem))
+            .Where(row => row.item != null).ToArray();
+        foreach (var settingsObject in new object[] { service.Settings, service.Settings.OpcDa })
+        {
+            var expected = System.ComponentModel.TypeDescriptor.GetProperties(settingsObject).Cast<System.ComponentModel.PropertyDescriptor>()
+                .Where(property => property.IsBrowsable).Select(property => property.Name).ToArray();
+            var displayed = labels.Where(row => ReferenceEquals(row.label.DataContext, settingsObject)).Select(row => row.item!.PropertyName).ToArray();
+            CollectionAssert.AreEquivalent(expected, displayed);
+        }
+        var taskLabel = labels.Single(row => row.item!.PropertyName == "TaskNumber").label;
+        var firstPropertyName = taskLabel.Content;
+        var firstTitle = heading.Content.ToString();
+        var firstStatus = service.Result;
+        WaitFor(window.LanguageCommand.ExecuteAsync(null));
+        try
+        {
+            DrainDispatcher();
+
+            Assert.AreNotEqual(firstTitle, heading.Content.ToString());
+            Assert.AreNotEqual(firstStatus, service.Result);
+            Assert.AreNotEqual(firstPropertyName, taskLabel.Content);
+            Assert.AreEqual(heading.Content, serviceTab.Header);
+            StringAssert.StartsWith(heading.Content.ToString()!, "[");
+        }
+        finally { WaitFor(window.LanguageCommand.ExecuteAsync(null)); }
         WaitFor(service.RunCommand.ExecuteAsync("Start"));
         Assert.IsFalse(service.CanConfigure, service.Result);
         Assert.IsFalse(servicePanel.IsEnabled);
-        var clientTab = Open("通信", "DaHttpClient");
-        var client = (DaHttpClientModel)clientTab.Content.DataContext;
-        var clientPanel = (Snet.Windows.Controls.property.PropertyControl)clientTab.Content.FindName("ParametersPanel");
-        Assert.AreSame(client, clientPanel.BasicsData);
-        SetParameter(clientPanel, "Items", "first\nsecond");
-        Assert.AreEqual("first\nsecond", client.Items);
-        SetParameter(clientPanel, "Port", port);
-        Assert.AreEqual(port, client.Port);
-        var method = Snet.Opc.da.http.client.OpcDaHttpClientData.RequestMethod.ReqGetConnectStatusOfOPC;
-        var methodEditor = FindParameterEditor<System.Windows.Controls.ComboBox>(clientPanel, Selector.SelectedValueProperty, "Method");
-        methodEditor.SetCurrentValue(Selector.SelectedValueProperty, method);
-        Assert.AreEqual(method, client.Method);
-        WaitFor(client.SendCommand.ExecuteAsync(null));
-        using var response = JsonDocument.Parse(client.Result);
+        var clientTab = Open("Daq", "OpcDaHttp");
+        Assert.IsInstanceOfType<Daq>(clientTab.Content);
+        var daq = (DaqModel)clientTab.Content.DataContext;
+        Assert.IsInstanceOfType<Snet.Opc.da.http.client.OpcDaHttpClientData.Basics>(daq.BasicsData);
+        var settings = (Snet.Opc.da.http.client.OpcDaHttpClientData.Basics)daq.BasicsData;
+        settings.Port = int.Parse(port);
+
+        var originalDaqTitle = daq.ToolTitle;
+        WaitFor(window.LanguageCommand.ExecuteAsync(null));
+        try
+        {
+            DrainDispatcher();
+            Assert.AreNotEqual(originalDaqTitle, daq.ToolTitle);
+            StringAssert.StartsWith(daq.ToolTitle, "[");
+            Assert.AreSame(clientTab, AssertShowing(navigation, "OpcDaHttp"));
+        }
+        finally { WaitFor(window.LanguageCommand.ExecuteAsync(null)); }
+        using var http = new System.Net.Http.HttpClient();
+        var reply = WaitForResponse(http.PostAsync($"http://127.0.0.1:{port}/ReqGetConnectStatusOfOPC",
+            System.Net.Http.Json.JsonContent.Create(new { opcname = settings.ServerName })));
+        using var response = JsonDocument.Parse(WaitForResponse(reply.Content.ReadAsStringAsync()));
         Assert.AreEqual("disconnected", response.RootElement.GetProperty("connectstatus").GetString());
+        reply.Dispose();
         WaitFor(App.tabDeviceModel!.CloseTabCommand.ExecuteAsync(serviceTab));
-        var reopened = (DaHttpServiceModel)Open("通信服务端", "DaHttpService").Content.DataContext;
-        reopened.Port = port;
+        var reopened = (DaHttpServiceModel)Open("DaqService", "DaHttpService").Content.DataContext;
+        reopened.Settings.Port = int.Parse(port);
         WaitFor(reopened.RunCommand.ExecuteAsync("Start"));
         Assert.IsFalse(reopened.CanConfigure, reopened.Result);
     }
@@ -301,16 +388,17 @@ public sealed class NavigationLoadedTests
 
     private static T FindParameterEditor<T>(FrameworkElement panel, DependencyProperty bindingProperty, string property) where T : FrameworkElement
     {
-        static IEnumerable<T> Editors(DependencyObject parent)
+        return Descendants<T>(panel).Single(e => e.GetBindingExpression(bindingProperty)?.ParentBinding.Path.Path == property);
+    }
+
+    private static IEnumerable<T> Descendants<T>(DependencyObject parent) where T : FrameworkElement
+    {
+        for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent); i++)
         {
-            for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent); i++)
-            {
-                var child = System.Windows.Media.VisualTreeHelper.GetChild(parent, i);
-                if (child is T editor) yield return editor;
-                foreach (var descendant in Editors(child)) yield return descendant;
-            }
+            var child = System.Windows.Media.VisualTreeHelper.GetChild(parent, i);
+            if (child is T element) yield return element;
+            foreach (var descendant in Descendants<T>(child)) yield return descendant;
         }
-        return Editors(panel).Single(e => e.GetBindingExpression(bindingProperty)?.ParentBinding.Path.Path == property);
     }
 
     /// <summary>检查右侧显示的真实 WPF 页签与模型选中项一致。</summary>

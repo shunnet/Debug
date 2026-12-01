@@ -250,7 +250,6 @@ namespace Snet.Iot.Debug
 
                 s.AddTransient<Daq>();
                 s.AddTransient<view.iec.IecWorkspace>();
-                s.AddTransient<DaHttpClient>();
                 s.AddTransient<DaHttpService>();
                 s.AddTransient<OpcUaService>();
                 s.AddTransient<Mq>();

@@ -1,38 +1,51 @@
-<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes" xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" xmlns:snet="https://snet.cn" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="clr-namespace:Snet.Iot.Debug.viewModel" x:Class="Snet.Iot.Debug.view.DaHttpService">
+<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes" xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" xmlns:snet="https://snet.cn" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             snet:ResxLocalizationProvider.DefaultAssembly="Snet.Iot.Debug" snet:ResxLocalizationProvider.DefaultDictionary="Language" x:Class="Snet.Iot.Debug.view.DaHttpService">
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="/Snet.Iot.Debug;component/view/ProtocolControls.xaml"/>
             </ResourceDictionary.MergedDictionaries>
+            <DataTemplate x:Key="OpcServerNameTemplate">
+                <StackPanel>
+                    <snet:TextBoxEx IsReadOnly="True" Text="{Binding Mode=OneWay}"/>
+                    <snet:TextBlockEx Margin="4,0,4,4" Text="{snet:Loc DaServerNameHint}" TextWrapping="Wrap"
+                                      Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
+                </StackPanel>
+            </DataTemplate>
         </ResourceDictionary>
     </UserControl.Resources>
-    <UserControl.DataContext>
-        <vm:DaHttpServiceModel/>
-    </UserControl.DataContext>
-    <GroupBox Style="{StaticResource DebugPageCard}">
+    <GroupBox Style="{StaticResource DebugPageCard}" md:GroupBoxAssist.HeaderPadding="7,0">
         <GroupBox.Header>
-            <ContentControl Style="{StaticResource IconLabel}" Tag="Tools" Content="OPC DA HTTP 服务端"/>
+            <Grid MinHeight="32">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <ContentControl x:Name="Heading" Style="{StaticResource IconLabel}" Tag="Tools" Content="{snet:Loc DaHttpService}" VerticalAlignment="Center"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ui:Button Command="{Binding RunCommand}" CommandParameter="Start" Style="{StaticResource PageAction}">
+                        <ContentControl Content="{snet:Loc DaStart}" Tag="LinkVariant" Style="{StaticResource IconLabel}"/>
+                    </ui:Button>
+                    <ui:Button Command="{Binding RunCommand}" CommandParameter="Stop" Style="{StaticResource PageAction}">
+                        <ContentControl Content="{snet:Loc DaStop}" Tag="LinkVariantOff" Style="{StaticResource IconLabel}"/>
+                    </ui:Button>
+                    <ui:Button Command="{Binding RunCommand}" CommandParameter="Status" Style="{StaticResource PageAction}">
+                        <ContentControl Content="{snet:Loc DaRefresh}" Tag="Refresh" Style="{StaticResource IconLabel}"/>
+                    </ui:Button>
+                </StackPanel>
+            </Grid>
         </GroupBox.Header>
         <DockPanel>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-32,6,2" DockPanel.Dock="Top">
-                <ui:Button Command="{Binding RunCommand}" CommandParameter="Start" Style="{StaticResource PageAction}">
-                    <ContentControl Content="启动" Tag="LinkVariant" Style="{StaticResource IconLabel}"/>
-                </ui:Button>
-                <ui:Button Command="{Binding RunCommand}" CommandParameter="Stop" Style="{StaticResource PageAction}">
-                    <ContentControl Content="停止" Tag="LinkVariantOff" Style="{StaticResource IconLabel}"/>
-                </ui:Button>
-                <ui:Button Command="{Binding RunCommand}" CommandParameter="Status" Style="{StaticResource PageAction}">
-                    <ContentControl Content="刷新状态" Tag="Refresh" Style="{StaticResource IconLabel}"/>
-                </ui:Button>
-            </StackPanel>
-            <snet:PropertyControl x:Name="ParametersPanel" Margin="10,10,10,4" DockPanel.Dock="Top"
-                                  BasicsData="{Binding Mode=OneWay}" IsEnabled="{Binding CanConfigure}"/>
-            <GroupBox Style="{StaticResource DebugSectionCard}" Margin="10,4,10,10">
+            <GroupBox DockPanel.Dock="Bottom" Style="{StaticResource DebugSectionCard}" Margin="10,4,10,10">
                 <GroupBox.Header>
-                    <ContentControl Content="运行状态" Tag="CheckCircleOutline" Style="{StaticResource IconLabel}"/>
+                    <ContentControl Content="{snet:Loc DaStatus}" Tag="CheckCircleOutline" Style="{StaticResource IconLabel}"/>
                 </GroupBox.Header>
                 <snet:TextBoxEx Text="{Binding Result, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"/>
             </GroupBox>
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <snet:PropertyControl x:Name="ParametersPanel" Margin="10,10,10,4"
+                                  BasicsData="{Binding Settings, Mode=OneWay}" IsEnabled="{Binding CanConfigure}"/>
+            </ScrollViewer>
         </DockPanel>
     </GroupBox>
 </UserControl>

@@ -1,4 +1,5 @@
-<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes" xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:snet="https://snet.cn" xmlns:local="clr-namespace:Snet.Iot.Debug.view.iec" x:Class="Snet.Iot.Debug.view.iec.IecWorkspace" Validation.Error="InputValidation_Error">
+<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes" xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:snet="https://snet.cn" xmlns:local="clr-namespace:Snet.Iot.Debug.view.iec"
+             snet:ResxLocalizationProvider.DefaultAssembly="Snet.Iot.Debug" snet:ResxLocalizationProvider.DefaultDictionary="Language" x:Class="Snet.Iot.Debug.view.iec.IecWorkspace" Validation.Error="InputValidation_Error">
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -10,12 +11,12 @@
                     <ui:DataGrid.Columns>
                         <DataGridTextColumn Binding="{Binding Name}" Width="2*">
                             <DataGridTextColumn.Header>
-                                <ContentControl Content="引用 / 标识" Style="{StaticResource IconLabel}" Tag="ResistorNodes"/>
+                                <ContentControl Content="{snet:Loc IecReferenceId}" Style="{StaticResource IconLabel}" Tag="ResistorNodes"/>
                             </DataGridTextColumn.Header>
                         </DataGridTextColumn>
                         <DataGridTextColumn Binding="{Binding Value}" Width="3*">
                             <DataGridTextColumn.Header>
-                                <ContentControl Content="值 / 状态" Style="{StaticResource IconLabel}" Tag="Database"/>
+                                <ContentControl Content="{snet:Loc IecValueStatus}" Style="{StaticResource IconLabel}" Tag="Database"/>
                             </DataGridTextColumn.Header>
                         </DataGridTextColumn>
                     </ui:DataGrid.Columns>
@@ -26,42 +27,42 @@
                     <ui:DataGrid.Columns>
                         <DataGridTextColumn Binding="{Binding Index}" Width="65">
                             <DataGridTextColumn.Header>
-                                <ContentControl Content="序号" Style="{StaticResource IconLabel}" Tag="Numeric"/>
+                                <ContentControl Content="{snet:Loc IecSequence}" Style="{StaticResource IconLabel}" Tag="Numeric"/>
                             </DataGridTextColumn.Header>
                         </DataGridTextColumn>
                         <DataGridTextColumn Binding="{Binding Kind}" Width="75">
                             <DataGridTextColumn.Header>
-                                <ContentControl Content="类别" Style="{StaticResource IconLabel}" Tag="Details"/>
+                                <ContentControl Content="{snet:Loc IecCategory}" Style="{StaticResource IconLabel}" Tag="Details"/>
                             </DataGridTextColumn.Header>
                         </DataGridTextColumn>
                         <DataGridTextColumn Binding="{Binding Reference}" Width="2*">
                             <DataGridTextColumn.Header>
-                                <ContentControl Content="RCB / GoCB 引用" Style="{StaticResource IconLabel}" Tag="ResistorNodes"/>
+                                <ContentControl Content="{snet:Loc IecRcbGocbReference}" Style="{StaticResource IconLabel}" Tag="ResistorNodes"/>
                             </DataGridTextColumn.Header>
                         </DataGridTextColumn>
                         <DataGridTextColumn Binding="{Binding Signal}" Width="2*">
                             <DataGridTextColumn.Header>
-                                <ContentControl Content="变量 / 数据集" Style="{StaticResource IconLabel}" Tag="Database"/>
+                                <ContentControl Content="{snet:Loc IecVariableDataSet}" Style="{StaticResource IconLabel}" Tag="Database"/>
                             </DataGridTextColumn.Header>
                         </DataGridTextColumn>
                         <DataGridTextColumn Binding="{Binding DeviceTime}" Width="180">
                             <DataGridTextColumn.Header>
-                                <ContentControl Content="设备发生时间" Style="{StaticResource IconLabel}" Tag="ClockOutline"/>
+                                <ContentControl Content="{snet:Loc IecTimeOfOccurrence}" Style="{StaticResource IconLabel}" Tag="ClockOutline"/>
                             </DataGridTextColumn.Header>
                         </DataGridTextColumn>
                         <DataGridTextColumn Binding="{Binding ReceivedAt}" Width="235">
                             <DataGridTextColumn.Header>
-                                <ContentControl Content="客户端接收时间" Style="{StaticResource IconLabel}" Tag="ClockOutline"/>
+                                <ContentControl Content="{snet:Loc IecClientReceiveTime}" Style="{StaticResource IconLabel}" Tag="ClockOutline"/>
                             </DataGridTextColumn.Header>
                         </DataGridTextColumn>
                         <DataGridTextColumn Binding="{Binding Reason}" Width="120">
                             <DataGridTextColumn.Header>
-                                <ContentControl Content="包含原因" Style="{StaticResource IconLabel}" Tag="Details"/>
+                                <ContentControl Content="{snet:Loc IecReasonForInclusion}" Style="{StaticResource IconLabel}" Tag="Details"/>
                             </DataGridTextColumn.Header>
                         </DataGridTextColumn>
                         <DataGridTextColumn Binding="{Binding Value}" Width="2*">
                             <DataGridTextColumn.Header>
-                                <ContentControl Content="值" Style="{StaticResource IconLabel}" Tag="Database"/>
+                                <ContentControl Content="{snet:Loc IecValue}" Style="{StaticResource IconLabel}" Tag="Database"/>
                             </DataGridTextColumn.Header>
                         </DataGridTextColumn>
                     </ui:DataGrid.Columns>
@@ -96,28 +97,28 @@
                         </StackPanel>
                     </Border>
                     <ui:Button x:Name="RefreshStatusButton" Command="{Binding RunCommand}" CommandParameter="Status" Style="{StaticResource PageAction}">
-                        <ContentControl Content="刷新" Tag="Refresh" Style="{StaticResource IconLabel}"/>
+                        <ContentControl Content="{snet:Loc IecRefresh}" Tag="Refresh" Style="{StaticResource IconLabel}"/>
                     </ui:Button>
                     <ui:Button x:Name="ReconnectButton" Command="{Binding RunCommand}" CommandParameter="Reconnect" Style="{StaticResource PageAction}">
-                        <ContentControl Content="通道重连" Tag="LinkVariant" Style="{StaticResource IconLabel}"/>
+                        <ContentControl Content="{snet:Loc IecReconnect}" Tag="LinkVariant" Style="{StaticResource IconLabel}"/>
                     </ui:Button>
                     <ui:Button x:Name="DisconnectButton" Command="{Binding RunCommand}" CommandParameter="Disconnect" Style="{StaticResource PageAction}">
-                        <ContentControl Content="断开连接" Tag="LinkVariantOff" Style="{StaticResource IconLabel}"/>
+                        <ContentControl Content="{snet:Loc IecDisconnect}" Tag="LinkVariantOff" Style="{StaticResource IconLabel}"/>
                     </ui:Button>
                     <ui:Button x:Name="CancelButton" Command="{Binding CancelCommand}" Style="{StaticResource PageAction}">
-                        <ContentControl Content="取消操作" Tag="Cancel" Style="{StaticResource IconLabel}"/>
+                        <ContentControl Content="{snet:Loc IecCancelOperation}" Tag="Cancel" Style="{StaticResource IconLabel}"/>
                     </ui:Button>
                 </StackPanel>
             </Grid>
         </GroupBox.Header>
         <DockPanel>
-            <DockPanel DockPanel.Dock="Bottom" Margin="8,0">
-                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                    <ui:Button Padding="10,2" MinHeight="24" Margin="4,0" Command="{Binding RunCommand}" CommandParameter="OpenLogs">
-                        <ContentControl Content="打开日志目录" Tag="FolderOpenOutline" Style="{StaticResource IconLabel}"/>
+            <DockPanel DockPanel.Dock="Bottom" MinHeight="38" Margin="8,0">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <ui:Button Padding="10,0" Height="26" VerticalContentAlignment="Center" Margin="4,0" Command="{Binding RunCommand}" CommandParameter="OpenLogs">
+                        <ContentControl Content="{snet:Loc IecOpenLogFolder}" Tag="FolderOpenOutline" Style="{StaticResource IconLabel}"/>
                     </ui:Button>
-                    <ui:Button x:Name="ExportLogsButton" Padding="10,2" MinHeight="24" Margin="4,0" Command="{Binding RunCommand}" CommandParameter="ExportLogs">
-                        <ContentControl Content="导出诊断包" Tag="Download" Style="{StaticResource IconLabel}"/>
+                    <ui:Button x:Name="ExportLogsButton" Padding="10,0" Height="26" VerticalContentAlignment="Center" Margin="4,0" Command="{Binding RunCommand}" CommandParameter="ExportLogs">
+                        <ContentControl Content="{snet:Loc IecExportDiagnostics}" Tag="Download" Style="{StaticResource IconLabel}"/>
                     </ui:Button>
                 </StackPanel>
                 <snet:TextBlockEx x:Name="HistoryLabel" Text="{Binding HistoryText}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" FontSize="12" VerticalAlignment="Center" Margin="8,0"/>
@@ -139,60 +140,60 @@
                         </Style>
                     </snet:TextBlockEx.Style>
                 </snet:TextBlockEx>
-                <snet:TextBoxEx Grid.Row="1" x:Name="ResultTextBox" Text="{Binding ResultText, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="Consolas, Microsoft YaHei UI" FontSize="12"/>
+                <snet:TextBoxEx Grid.Row="1" x:Name="ResultTextBox" Margin="4,4,4,0" Text="{Binding ResultText, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FontFamily="Consolas, Microsoft YaHei UI" FontSize="12"/>
             </Grid>
             <snet:DockPanelSplitter DockPanel.Dock="Bottom" Thickness="5"/>
             <ui:TabView x:Name="WorkspaceTabs" SelectedIndex="3" Margin="10,4,10,0">
-                <ui:TabViewItem AutomationProperties.Name="设备信息">
+                <ui:TabViewItem AutomationProperties.Name="{snet:Loc IecDeviceInformation}">
                     <ui:TabViewItem.Header>
-                        <ContentControl Content="设备信息" Style="{StaticResource IconLabel}" Tag="ServerNetwork"/>
+                        <ContentControl Content="{snet:Loc IecDeviceInformation}" Style="{StaticResource IconLabel}" Tag="ServerNetwork"/>
                     </ui:TabViewItem.Header>
                     <ui:DynamicScrollViewer VerticalScrollBarVisibility="Auto">
                         <StackPanel Margin="24">
-                            <ContentControl Style="{StaticResource Section}" Content="IEC61850 客户端" Tag="Server"/>
-                            <snet:TextBlockEx Text="在调试页配置 IPv4、端口和超时并连接。在线模型浏览后可以选择节点、数据集和控制块，也可直接输入引用。" Style="{StaticResource Hint}"/>
+                            <ContentControl Style="{StaticResource Section}" Content="{snet:Loc Iec61850Client}" Tag="Server"/>
+                            <snet:TextBlockEx Text="{snet:Loc IecModelBrowserHelp}" Style="{StaticResource Hint}"/>
                             <snet:TextBlockEx Text="{Binding ModelSummary}" Style="{StaticResource Hint}"/>
-                            <snet:TextBlockEx Text="当前实现不支持 TLS。GOOSE 与二层抓包需要 Npcap 和明确选择的网卡。设备返回的拒绝、未支持服务和部分发现结果均原样保留。" Style="{StaticResource Hint}"/>
+                            <snet:TextBlockEx Text="{snet:Loc IecProtocolSupportHelp}" Style="{StaticResource Hint}"/>
                         </StackPanel>
                     </ui:DynamicScrollViewer>
                 </ui:TabViewItem>
-                <ui:TabViewItem AutomationProperties.Name="操作日志">
+                <ui:TabViewItem AutomationProperties.Name="{snet:Loc IecOperationLog}">
                     <ui:TabViewItem.Header>
-                        <ContentControl Content="操作日志" Style="{StaticResource IconLabel}" Tag="BookOpenOutline"/>
+                        <ContentControl Content="{snet:Loc IecOperationLog}" Style="{StaticResource IconLabel}" Tag="BookOpenOutline"/>
                     </ui:TabViewItem.Header>
                     <ui:DataGrid x:Name="OperationsGrid" ItemsSource="{Binding Operations}">
                         <ui:DataGrid.Columns>
                             <DataGridTextColumn Width="140" IsReadOnly="True" Binding="{Binding Time, Mode=OneWay}">
                                 <DataGridTextColumn.Header>
-                                    <ContentControl Content="本地时间" Style="{StaticResource IconLabel}" Tag="ClockOutline"/>
+                                    <ContentControl Content="{snet:Loc IecLocalTime}" Style="{StaticResource IconLabel}" Tag="ClockOutline"/>
                                 </DataGridTextColumn.Header>
                             </DataGridTextColumn>
                             <DataGridTextColumn Width="180" IsReadOnly="True" Binding="{Binding Operation, Mode=OneWay}">
                                 <DataGridTextColumn.Header>
-                                    <ContentControl Content="操作" Style="{StaticResource IconLabel}" Tag="FlashOutline"/>
+                                    <ContentControl Content="{snet:Loc IecOperation}" Style="{StaticResource IconLabel}" Tag="FlashOutline"/>
                                 </DataGridTextColumn.Header>
                             </DataGridTextColumn>
                             <DataGridTextColumn Width="90" IsReadOnly="True" Binding="{Binding Status, Mode=OneWay}">
                                 <DataGridTextColumn.Header>
-                                    <ContentControl Content="结果" Style="{StaticResource IconLabel}" Tag="CheckCircleOutline"/>
+                                    <ContentControl Content="{snet:Loc IecResult}" Style="{StaticResource IconLabel}" Tag="CheckCircleOutline"/>
                                 </DataGridTextColumn.Header>
                             </DataGridTextColumn>
                             <DataGridTextColumn Width="150" IsReadOnly="True" Binding="{Binding Milliseconds, Mode=OneWay}">
                                 <DataGridTextColumn.Header>
-                                    <ContentControl Content="实际用时（ms）" Style="{StaticResource IconLabel}" Tag="ClockOutline"/>
+                                    <ContentControl Content="{snet:Loc IecElapsedTimeMs}" Style="{StaticResource IconLabel}" Tag="ClockOutline"/>
                                 </DataGridTextColumn.Header>
                             </DataGridTextColumn>
                             <DataGridTextColumn Width="*" IsReadOnly="True" Binding="{Binding Message, Mode=OneWay}">
                                 <DataGridTextColumn.Header>
-                                    <ContentControl Content="诊断" Style="{StaticResource IconLabel}" Tag="CheckCircleOutline"/>
+                                    <ContentControl Content="{snet:Loc IecDiagnostics}" Style="{StaticResource IconLabel}" Tag="CheckCircleOutline"/>
                                 </DataGridTextColumn.Header>
                             </DataGridTextColumn>
                         </ui:DataGrid.Columns>
                     </ui:DataGrid>
                 </ui:TabViewItem>
-                <ui:TabViewItem AutomationProperties.Name="数据事件">
+                <ui:TabViewItem AutomationProperties.Name="{snet:Loc IecDataEvents}">
                     <ui:TabViewItem.Header>
-                        <ContentControl Content="数据事件" Style="{StaticResource IconLabel}" Tag="MessageAlertOutline"/>
+                        <ContentControl Content="{snet:Loc IecDataEvents}" Style="{StaticResource IconLabel}" Tag="MessageAlertOutline"/>
                     </ui:TabViewItem.Header>
                     <Grid>
                         <Grid.RowDefinitions>
@@ -200,9 +201,9 @@
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
                         <StackPanel Orientation="Horizontal">
-                            <ContentControl Style="{StaticResource Section}" Content="本客户端收到的数据事件" Tag="Server"/>
+                            <ContentControl Style="{StaticResource Section}" Content="{snet:Loc IecEventsReceivedByThisClient}" Tag="Server"/>
                             <ui:Button Command="{Binding RunCommand}" CommandParameter="ClearEvents">
-                                <ContentControl Content="清空本地历史" Tag="DeleteOutline" Style="{StaticResource IconLabel}"/>
+                                <ContentControl Content="{snet:Loc IecClearLocalHistory}" Tag="DeleteOutline" Style="{StaticResource IconLabel}"/>
                             </ui:Button>
                         </StackPanel>
                         <Grid Grid.Row="1">
@@ -211,27 +212,27 @@
                                 <ui:DataGrid.Columns>
                                     <DataGridTextColumn Binding="{Binding ReceivedAt}" Width="180">
                                         <DataGridTextColumn.Header>
-                                            <ContentControl Content="接收时间" Style="{StaticResource IconLabel}" Tag="ClockOutline"/>
+                                            <ContentControl Content="{snet:Loc IecReceiveTime}" Style="{StaticResource IconLabel}" Tag="ClockOutline"/>
                                         </DataGridTextColumn.Header>
                                     </DataGridTextColumn>
                                     <DataGridTextColumn Binding="{Binding Kind}" Width="100">
                                         <DataGridTextColumn.Header>
-                                            <ContentControl Content="类别" Style="{StaticResource IconLabel}" Tag="Details"/>
+                                            <ContentControl Content="{snet:Loc IecCategory}" Style="{StaticResource IconLabel}" Tag="Details"/>
                                         </DataGridTextColumn.Header>
                                     </DataGridTextColumn>
                                     <DataGridTextColumn Binding="{Binding Address}" Width="150">
                                         <DataGridTextColumn.Header>
-                                            <ContentControl Content="地址" Style="{StaticResource IconLabel}" Tag="Numeric"/>
+                                            <ContentControl Content="{snet:Loc IecAddress}" Style="{StaticResource IconLabel}" Tag="Numeric"/>
                                         </DataGridTextColumn.Header>
                                     </DataGridTextColumn>
                                     <DataGridTextColumn Binding="{Binding Type}" Width="180">
                                         <DataGridTextColumn.Header>
-                                            <ContentControl Content="类型" Style="{StaticResource IconLabel}" Tag="Tune"/>
+                                            <ContentControl Content="{snet:Loc IecType}" Style="{StaticResource IconLabel}" Tag="Tune"/>
                                         </DataGridTextColumn.Header>
                                     </DataGridTextColumn>
                                     <DataGridTextColumn Binding="{Binding Summary}" Width="*">
                                         <DataGridTextColumn.Header>
-                                            <ContentControl Content="摘要" Style="{StaticResource IconLabel}" Tag="FileDocumentOutline"/>
+                                            <ContentControl Content="{snet:Loc IecSummary}" Style="{StaticResource IconLabel}" Tag="FileDocumentOutline"/>
                                         </DataGridTextColumn.Header>
                                     </DataGridTextColumn>
                                 </ui:DataGrid.Columns>
@@ -239,9 +240,9 @@
                         </Grid>
                     </Grid>
                 </ui:TabViewItem>
-                <ui:TabViewItem AutomationProperties.Name="协议调试">
+                <ui:TabViewItem AutomationProperties.Name="{snet:Loc IecProtocolDiagnostics}">
                     <ui:TabViewItem.Header>
-                        <ContentControl Content="协议调试" Style="{StaticResource IconLabel}" Tag="Lan"/>
+                        <ContentControl Content="{snet:Loc IecProtocolDiagnostics}" Style="{StaticResource IconLabel}" Tag="Lan"/>
                     </ui:TabViewItem.Header>
                     <Grid>
                         <Grid.RowDefinitions>
@@ -249,14 +250,14 @@
                             <RowDefinition Height="*"/>
                         </Grid.RowDefinitions>
                         <WrapPanel IsEnabled="{Binding CanEdit}">
-                            <ContentControl Margin="6,2" VerticalAlignment="Center" Content="协议类型" Tag="Lan" Style="{StaticResource IconLabel}"/>
+                            <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecProtocol}" Tag="Lan" Style="{StaticResource IconLabel}"/>
                             <snet:ComboBoxControl x:Name="ProtocolSelector" Width="190" ItemsSource="{x:Static local:IecWorkspaceModel.Protocols}" SelectedItem="{Binding SelectedProtocol}"/>
-                            <snet:TextBlockEx Text="配置更改后点击连接或通道重连生效" Style="{StaticResource Hint}"/>
+                            <snet:TextBlockEx Text="{snet:Loc IecConnectOrReconnectToApplyChanges}" Style="{StaticResource Hint}"/>
                         </WrapPanel>
                         <ui:TabView Grid.Row="1" Visibility="{Binding IsIec61850, Converter={StaticResource BoolVisibility}}" x:Name="ProtocolTabs" SelectedIndex="{Binding PageIndex}" Style="{StaticResource ProtocolTabs}">
-                            <ui:TabViewItem x:Name="ConnectionTab" AutomationProperties.Name="连接状态">
+                            <ui:TabViewItem x:Name="ConnectionTab" AutomationProperties.Name="{snet:Loc IecConnectionStatus}">
                                 <ui:TabViewItem.Header>
-                                    <ContentControl Content="连接状态" Style="{StaticResource IconLabel}" Tag="LanConnect"/>
+                                    <ContentControl Content="{snet:Loc IecConnectionStatus}" Style="{StaticResource IconLabel}" Tag="LanConnect"/>
                                 </ui:TabViewItem.Header>
                                 <Grid Margin="18,8">
                                     <Grid.RowDefinitions>
@@ -264,26 +265,26 @@
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="*"/>
                                     </Grid.RowDefinitions>
-                                    <ContentControl Style="{StaticResource Section}" Content="连接状态" Tag="LanConnect"/>
+                                    <ContentControl Style="{StaticResource Section}" Content="{snet:Loc IecConnectionStatus}" Tag="LanConnect"/>
                                     <WrapPanel Grid.Row="1" IsEnabled="{Binding CanEdit}">
-                                        <ContentControl x:Name="HostLabel" Margin="6,2" VerticalAlignment="Center" Content="主机地址" Tag="Server" Style="{StaticResource IconLabel}"/>
+                                        <ContentControl x:Name="HostLabel" Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecHostAddress}" Tag="Server" Style="{StaticResource IconLabel}"/>
                                         <snet:TextBoxControl x:Name="HostInput" AutomationProperties.LabeledBy="{Binding ElementName=HostLabel}" Width="165" Text="{Binding Host, UpdateSourceTrigger=PropertyChanged}"/>
-                                        <ContentControl x:Name="PortLabel" Margin="6,2" VerticalAlignment="Center" Content="端口" Tag="LanConnect" Style="{StaticResource IconLabel}"/>
+                                        <ContentControl x:Name="PortLabel" Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecPort}" Tag="LanConnect" Style="{StaticResource IconLabel}"/>
                                         <snet:TextBoxEx x:Name="PortInput" AutomationProperties.LabeledBy="{Binding ElementName=PortLabel}" Width="80" Text="{Binding Port, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}"/>
-                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="连接超时 ms" Tag="ClockOutline" Style="{StaticResource IconLabel}"/>
+                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecConnectTimeoutMs}" Tag="ClockOutline" Style="{StaticResource IconLabel}"/>
                                         <snet:TextBoxEx x:Name="ConnectTimeoutInput" Width="90" Text="{Binding ConnectTimeout, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}"/>
-                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="请求超时 ms" Tag="ClockOutline" Style="{StaticResource IconLabel}"/>
+                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecRequestTimeoutMs}" Tag="ClockOutline" Style="{StaticResource IconLabel}"/>
                                         <snet:TextBoxEx x:Name="RequestTimeoutInput" Width="100" Text="{Binding RequestTimeout, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}"/>
                                         <ui:Button x:Name="ConnectButton" Command="{Binding RunCommand}" CommandParameter="Connect">
-                                            <ContentControl Content="连接设备" Tag="LinkVariant" Style="{StaticResource IconLabel}"/>
+                                            <ContentControl Content="{snet:Loc IecConnect}" Tag="LinkVariant" Style="{StaticResource IconLabel}"/>
                                         </ui:Button>
                                     </WrapPanel>
                                     <snet:PropertyControl Grid.Row="2" x:Name="StatusGrid" BasicsData="{Binding MmsStatus, Mode=OneWay}" Margin="6,0"/>
                                 </Grid>
                             </ui:TabViewItem>
-                            <ui:TabViewItem x:Name="ModelTab" AutomationProperties.Name="模型浏览">
+                            <ui:TabViewItem x:Name="ModelTab" AutomationProperties.Name="{snet:Loc IecModelBrowser}">
                                 <ui:TabViewItem.Header>
-                                    <ContentControl Content="模型浏览" Style="{StaticResource IconLabel}" Tag="ResistorNodes"/>
+                                    <ContentControl Content="{snet:Loc IecModelBrowser}" Style="{StaticResource IconLabel}" Tag="ResistorNodes"/>
                                 </ui:TabViewItem.Header>
                                 <Grid Margin="18,8">
                                     <Grid.RowDefinitions>
@@ -292,19 +293,19 @@
                                         <RowDefinition Height="*"/>
                                     </Grid.RowDefinitions>
                                     <DockPanel>
-                                        <ContentControl Style="{StaticResource Section}" Content="模型浏览" Tag="ResistorNodes"/>
+                                        <ContentControl Style="{StaticResource Section}" Content="{snet:Loc IecModelBrowser}" Tag="ResistorNodes"/>
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                             <ui:Button x:Name="ImportModelButton" Command="{Binding RunCommand}" CommandParameter="ImportModel">
-                                                <ContentControl Content="导入 JSON" Tag="Upload" Style="{StaticResource IconLabel}"/>
+                                                <ContentControl Content="{snet:Loc IecImportJson}" Tag="Upload" Style="{StaticResource IconLabel}"/>
                                             </ui:Button>
                                             <ui:Button Command="{Binding RunCommand}" CommandParameter="ExportModel">
-                                                <ContentControl Content="导出 JSON" Tag="Download" Style="{StaticResource IconLabel}"/>
+                                                <ContentControl Content="{snet:Loc IecExportJson}" Tag="Download" Style="{StaticResource IconLabel}"/>
                                             </ui:Button>
                                             <ui:Button x:Name="UseNodeButton" Command="{Binding RunCommand}" CommandParameter="UseNode">
-                                                <ContentControl Content="送入节点读写" Tag="CursorDefaultClick" Style="{StaticResource IconLabel}"/>
+                                                <ContentControl Content="{snet:Loc IecUseForNodeAccess}" Tag="CursorDefaultClick" Style="{StaticResource IconLabel}"/>
                                             </ui:Button>
                                             <ui:Button x:Name="BrowseButton" Command="{Binding RunCommand}" CommandParameter="Browse">
-                                                <ContentControl Content="在线刷新" Tag="Magnify" Style="{StaticResource IconLabel}"/>
+                                                <ContentControl Content="{snet:Loc IecRefreshOnline}" Tag="Magnify" Style="{StaticResource IconLabel}"/>
                                             </ui:Button>
                                         </StackPanel>
                                     </DockPanel>
@@ -312,36 +313,36 @@
                                     <snet:TreeListBox Grid.Row="2" x:Name="ModelTree" Margin="6" HierarchySource="{Binding ModelNodes}" ChildrenPath="Children" IsExpandedPath="" IsSelectedPath="" SelectionMode="Single" ItemTemplate="{x:Null}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedNode, Mode=TwoWay}"/>
                                 </Grid>
                             </ui:TabViewItem>
-                            <ui:TabViewItem x:Name="ReadWriteTab" AutomationProperties.Name="节点读写">
+                            <ui:TabViewItem x:Name="ReadWriteTab" AutomationProperties.Name="{snet:Loc IecNodeAccess}">
                                 <ui:TabViewItem.Header>
-                                    <ContentControl Content="节点读写" Style="{StaticResource IconLabel}" Tag="ResistorNodes"/>
+                                    <ContentControl Content="{snet:Loc IecNodeAccess}" Style="{StaticResource IconLabel}" Tag="ResistorNodes"/>
                                 </ui:TabViewItem.Header>
                                 <StackPanel Margin="18,8" IsEnabled="{Binding CanEdit}">
-                                    <ContentControl Style="{StaticResource Section}" Content="节点读写" Tag="ResistorNodes"/>
+                                    <ContentControl Style="{StaticResource Section}" Content="{snet:Loc IecNodeAccess}" Tag="ResistorNodes"/>
                                     <WrapPanel>
-                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="对象引用" Tag="ResistorNodes" Style="{StaticResource IconLabel}"/>
+                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecObjectReference}" Tag="ResistorNodes" Style="{StaticResource IconLabel}"/>
                                         <snet:TextBoxControl x:Name="NodeReferenceInput" Width="560" Text="{Binding NodeReference, UpdateSourceTrigger=PropertyChanged}"/>
-                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="功能约束" Tag="Tune" Style="{StaticResource IconLabel}"/>
+                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecFunctionalConstraint}" Tag="Tune" Style="{StaticResource IconLabel}"/>
                                         <snet:ComboBoxControl x:Name="NodeFcInput" Width="110" ItemsSource="{x:Static local:DemoData.FunctionalConstraints}" SelectedItem="{Binding NodeFc}"/>
-                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="数据类型" Tag="Database" Style="{StaticResource IconLabel}"/>
+                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecDataType}" Tag="Database" Style="{StaticResource IconLabel}"/>
                                         <snet:ComboBoxControl x:Name="NodeTypeInput" Width="170" ItemsSource="{x:Static local:DemoData.ValueTypes}" DisplayMemberPath="Name" SelectedItem="{Binding NodeType}"/>
                                     </WrapPanel>
                                     <WrapPanel>
-                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="写入值" Tag="FlashOutline" Style="{StaticResource IconLabel}"/>
+                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecWriteValue}" Tag="FlashOutline" Style="{StaticResource IconLabel}"/>
                                         <snet:TextBoxControl x:Name="WriteValueInput" Width="560" Text="{Binding WriteValue, UpdateSourceTrigger=PropertyChanged}"/>
                                         <ui:Button x:Name="ReadButton" Command="{Binding RunCommand}" CommandParameter="Read">
-                                            <ContentControl Content="读取" Tag="BookOpenOutline" Style="{StaticResource IconLabel}"/>
+                                            <ContentControl Content="{snet:Loc IecRead}" Tag="BookOpenOutline" Style="{StaticResource IconLabel}"/>
                                         </ui:Button>
                                         <ui:Button x:Name="WriteButton" Command="{Binding RunCommand}" CommandParameter="Write">
-                                            <ContentControl Content="写入" Tag="PencilOutline" Style="{StaticResource IconLabel}"/>
+                                            <ContentControl Content="{snet:Loc IecWrite}" Tag="PencilOutline" Style="{StaticResource IconLabel}"/>
                                         </ui:Button>
                                     </WrapPanel>
-                                    <snet:TextBlockEx Text="读取通过 IRead，写入通过 IWrite。引用支持 LD/LN.DO.DA[FC]；数值使用小数点，布尔使用 true/false，字节串使用十六进制。完整结果在下方显示。" Style="{StaticResource Hint}"/>
+                                    <snet:TextBlockEx Text="{snet:Loc IecNodeAccessHelp}" Style="{StaticResource Hint}"/>
                                 </StackPanel>
                             </ui:TabViewItem>
-                            <ui:TabViewItem x:Name="RcbTab" AutomationProperties.Name="RCB订阅">
+                            <ui:TabViewItem x:Name="RcbTab" AutomationProperties.Name="{snet:Loc IecRcbSubscriptions}">
                                 <ui:TabViewItem.Header>
-                                    <ContentControl Content="RCB订阅" Style="{StaticResource IconLabel}" Tag="Lan"/>
+                                    <ContentControl Content="{snet:Loc IecRcbSubscriptions}" Style="{StaticResource IconLabel}" Tag="Lan"/>
                                 </ui:TabViewItem.Header>
                                 <Grid Margin="18,8">
                                     <Grid.RowDefinitions>
@@ -351,24 +352,24 @@
                                         <RowDefinition Height="*"/>
                                     </Grid.RowDefinitions>
                                     <WrapPanel>
-                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="RCB引用" Tag="ResistorNodes" Style="{StaticResource IconLabel}"/>
+                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecRcbReference}" Tag="ResistorNodes" Style="{StaticResource IconLabel}"/>
                                         <snet:TextBoxControl x:Name="RcbReferenceInput" Width="420" Text="{Binding RcbReference, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEdit}"/>
                                         <ui:Button x:Name="SubscribeRcbButton" Command="{Binding RunCommand}" CommandParameter="SubscribeRcb">
-                                            <ContentControl Content="订阅" Tag="BellOutline" Style="{StaticResource IconLabel}"/>
+                                            <ContentControl Content="{snet:Loc IecSubscribe}" Tag="BellOutline" Style="{StaticResource IconLabel}"/>
                                         </ui:Button>
                                         <ui:Button x:Name="UnsubscribeRcbButton" Command="{Binding RunCommand}" CommandParameter="UnsubscribeRcb">
-                                            <ContentControl Content="退订" Tag="BellOffOutline" Style="{StaticResource IconLabel}"/>
+                                            <ContentControl Content="{snet:Loc IecUnsubscribe}" Tag="BellOffOutline" Style="{StaticResource IconLabel}"/>
                                         </ui:Button>
-                                        <snet:TextBoxControl Width="170" Text="{Binding RcbFilter, UpdateSourceTrigger=PropertyChanged}" ToolTip="筛选 RCB 引用"/>
+                                        <snet:TextBoxControl Width="170" Text="{Binding RcbFilter, UpdateSourceTrigger=PropertyChanged}" ToolTip="{snet:Loc IecFilterRcbReferences}"/>
                                         <ui:Button Command="{Binding RunCommand}" CommandParameter="Browse">
-                                            <ContentControl Content="刷新清单" Tag="Magnify" Style="{StaticResource IconLabel}"/>
+                                            <ContentControl Content="{snet:Loc IecRefreshList}" Tag="Magnify" Style="{StaticResource IconLabel}"/>
                                         </ui:Button>
                                     </WrapPanel>
                                     <ui:DataGrid Grid.Row="1" x:Name="RcbGrid" ItemsSource="{Binding RcbView}" SelectionChanged="Rcb_SelectionChanged">
                                         <ui:DataGrid.Columns>
                                             <DataGridTextColumn Binding="{Binding Reference}" Width="3*">
                                                 <DataGridTextColumn.Header>
-                                                    <ContentControl Content="RCB引用" Style="{StaticResource IconLabel}" Tag="ResistorNodes"/>
+                                                    <ContentControl Content="{snet:Loc IecRcbReference}" Style="{StaticResource IconLabel}" Tag="ResistorNodes"/>
                                                 </DataGridTextColumn.Header>
                                             </DataGridTextColumn>
                                             <DataGridTextColumn Binding="{Binding ReportId}" Width="*">
@@ -378,17 +379,17 @@
                                             </DataGridTextColumn>
                                             <DataGridCheckBoxColumn Binding="{Binding Buffered, Mode=OneWay}" Width="70">
                                                 <DataGridCheckBoxColumn.Header>
-                                                    <ContentControl Content="缓冲型" Style="{StaticResource IconLabel}" Tag="CheckCircleOutline"/>
+                                                    <ContentControl Content="{snet:Loc IecBuffered}" Style="{StaticResource IconLabel}" Tag="CheckCircleOutline"/>
                                                 </DataGridCheckBoxColumn.Header>
                                             </DataGridCheckBoxColumn>
                                             <DataGridTextColumn Binding="{Binding Enabled}" Width="95">
                                                 <DataGridTextColumn.Header>
-                                                    <ContentControl Content="IED使能" Style="{StaticResource IconLabel}" Tag="CheckCircleOutline"/>
+                                                    <ContentControl Content="{snet:Loc IecIedEnabled}" Style="{StaticResource IconLabel}" Tag="CheckCircleOutline"/>
                                                 </DataGridTextColumn.Header>
                                             </DataGridTextColumn>
                                             <DataGridTextColumn Binding="{Binding LocalState}" Width="100">
                                                 <DataGridTextColumn.Header>
-                                                    <ContentControl Content="本地订阅" Style="{StaticResource IconLabel}" Tag="Lan"/>
+                                                    <ContentControl Content="{snet:Loc IecLocalSubscription}" Style="{StaticResource IconLabel}" Tag="Lan"/>
                                                 </DataGridTextColumn.Header>
                                             </DataGridTextColumn>
                                             <DataGridTextColumn Binding="{Binding Trigger}" Width="*">
@@ -408,13 +409,13 @@
                                             </DataGridTextColumn>
                                         </ui:DataGrid.Columns>
                                     </ui:DataGrid>
-                                    <snet:TextBlockEx Grid.Row="2" Text="收到的完整 RCB 报告 · 选中行查看原始数据" Style="{StaticResource Hint}"/>
+                                    <snet:TextBlockEx Grid.Row="2" Text="{snet:Loc IecReceivedRcbReportsSelectARowTo}" Style="{StaticResource Hint}"/>
                                     <ContentControl Grid.Row="3" Content="{Binding RcbEvents}" ContentTemplate="{StaticResource EventTable}"/>
                                 </Grid>
                             </ui:TabViewItem>
-                            <ui:TabViewItem x:Name="GooseTab" AutomationProperties.Name="GOOSE订阅">
+                            <ui:TabViewItem x:Name="GooseTab" AutomationProperties.Name="{snet:Loc IecGooseSubscriptions}">
                                 <ui:TabViewItem.Header>
-                                    <ContentControl Content="GOOSE订阅" Style="{StaticResource IconLabel}" Tag="Lan"/>
+                                    <ContentControl Content="{snet:Loc IecGooseSubscriptions}" Style="{StaticResource IconLabel}" Tag="Lan"/>
                                 </ui:TabViewItem.Header>
                                 <Grid Margin="18,8">
                                     <Grid.RowDefinitions>
@@ -424,51 +425,51 @@
                                         <RowDefinition Height="*"/>
                                     </Grid.RowDefinitions>
                                     <WrapPanel>
-                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="GoCB引用" Tag="ResistorNodes" Style="{StaticResource IconLabel}"/>
+                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecGocbReference}" Tag="ResistorNodes" Style="{StaticResource IconLabel}"/>
                                         <snet:TextBoxControl x:Name="GooseReferenceInput" Width="400" Text="{Binding GooseReference, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEdit}"/>
                                         <ui:Button Command="{Binding RunCommand}" CommandParameter="SubscribeGoose">
-                                            <ContentControl Content="订阅" Tag="BellOutline" Style="{StaticResource IconLabel}"/>
+                                            <ContentControl Content="{snet:Loc IecSubscribe}" Tag="BellOutline" Style="{StaticResource IconLabel}"/>
                                         </ui:Button>
                                         <ui:Button Command="{Binding RunCommand}" CommandParameter="UnsubscribeGoose">
-                                            <ContentControl Content="退订" Tag="BellOffOutline" Style="{StaticResource IconLabel}"/>
+                                            <ContentControl Content="{snet:Loc IecUnsubscribe}" Tag="BellOffOutline" Style="{StaticResource IconLabel}"/>
                                         </ui:Button>
-                                        <snet:TextBoxControl Width="160" Text="{Binding GooseFilter, UpdateSourceTrigger=PropertyChanged}" ToolTip="筛选 GoCB 引用"/>
+                                        <snet:TextBoxControl Width="160" Text="{Binding GooseFilter, UpdateSourceTrigger=PropertyChanged}" ToolTip="{snet:Loc IecFilterGocbReferences}"/>
                                         <ui:Button Command="{Binding RunCommand}" CommandParameter="Browse">
-                                            <ContentControl Content="刷新清单" Tag="Magnify" Style="{StaticResource IconLabel}"/>
+                                            <ContentControl Content="{snet:Loc IecRefreshList}" Tag="Magnify" Style="{StaticResource IconLabel}"/>
                                         </ui:Button>
                                     </WrapPanel>
                                     <WrapPanel Grid.Row="1">
-                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="抓包网卡" Tag="Details" Style="{StaticResource IconLabel}"/>
-                                        <snet:ComboBoxControl Width="650" Hint="请选择网卡" ItemsSource="{Binding Adapters}" DisplayMemberPath="Description" SelectedItem="{Binding SelectedAdapter}" IsEnabled="{Binding CanEdit}" ToolTip="{Binding SelectedAdapter.Name}"/>
+                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecCaptureAdapter}" Tag="Details" Style="{StaticResource IconLabel}"/>
+                                        <snet:ComboBoxControl Width="650" Hint="{snet:Loc IecSelectAnAdapter}" ItemsSource="{Binding Adapters}" DisplayMemberPath="Description" SelectedItem="{Binding SelectedAdapter}" IsEnabled="{Binding CanEdit}" ToolTip="{Binding SelectedAdapter.Name}"/>
                                         <ui:Button Command="{Binding RunCommand}" CommandParameter="Adapters">
-                                            <ContentControl Content="刷新网卡" Tag="Function" Style="{StaticResource IconLabel}"/>
+                                            <ContentControl Content="{snet:Loc IecRefreshAdapters}" Tag="Function" Style="{StaticResource IconLabel}"/>
                                         </ui:Button>
                                     </WrapPanel>
                                     <ui:DataGrid Grid.Row="2" x:Name="GooseGrid" ItemsSource="{Binding GooseView}" SelectionChanged="Goose_SelectionChanged">
                                         <ui:DataGrid.Columns>
                                             <DataGridTextColumn Binding="{Binding Reference}" Width="2*">
                                                 <DataGridTextColumn.Header>
-                                                    <ContentControl Content="GoCB引用" Style="{StaticResource IconLabel}" Tag="ResistorNodes"/>
+                                                    <ContentControl Content="{snet:Loc IecGocbReference}" Style="{StaticResource IconLabel}" Tag="ResistorNodes"/>
                                                 </DataGridTextColumn.Header>
                                             </DataGridTextColumn>
                                             <DataGridTextColumn Binding="{Binding Source}" Width="100">
                                                 <DataGridTextColumn.Header>
-                                                    <ContentControl Content="状态来源" Style="{StaticResource IconLabel}" Tag="CheckCircleOutline"/>
+                                                    <ContentControl Content="{snet:Loc IecStatusSource}" Style="{StaticResource IconLabel}" Tag="CheckCircleOutline"/>
                                                 </DataGridTextColumn.Header>
                                             </DataGridTextColumn>
                                             <DataGridTextColumn Binding="{Binding LocalState}" Width="95">
                                                 <DataGridTextColumn.Header>
-                                                    <ContentControl Content="本地订阅" Style="{StaticResource IconLabel}" Tag="Lan"/>
+                                                    <ContentControl Content="{snet:Loc IecLocalSubscription}" Style="{StaticResource IconLabel}" Tag="Lan"/>
                                                 </DataGridTextColumn.Header>
                                             </DataGridTextColumn>
                                             <DataGridTextColumn Binding="{Binding Observed}" Width="140">
                                                 <DataGridTextColumn.Header>
-                                                    <ContentControl Content="最近实际收帧" Style="{StaticResource IconLabel}" Tag="Details"/>
+                                                    <ContentControl Content="{snet:Loc IecLastFrameReceived}" Style="{StaticResource IconLabel}" Tag="Details"/>
                                                 </DataGridTextColumn.Header>
                                             </DataGridTextColumn>
                                             <DataGridTextColumn Binding="{Binding DataSet}" Width="2*">
                                                 <DataGridTextColumn.Header>
-                                                    <ContentControl Content="数据集引用" Style="{StaticResource IconLabel}" Tag="ResistorNodes"/>
+                                                    <ContentControl Content="{snet:Loc IecDataSetReference}" Style="{StaticResource IconLabel}" Tag="ResistorNodes"/>
                                                 </DataGridTextColumn.Header>
                                             </DataGridTextColumn>
                                             <DataGridTextColumn Binding="{Binding GooseId}" Width="*">
@@ -481,9 +482,9 @@
                                     <ContentControl Grid.Row="3" Content="{Binding GooseEvents}" ContentTemplate="{StaticResource EventTable}"/>
                                 </Grid>
                             </ui:TabViewItem>
-                            <ui:TabViewItem x:Name="CaptureTab" AutomationProperties.Name="二层报文">
+                            <ui:TabViewItem x:Name="CaptureTab" AutomationProperties.Name="{snet:Loc IecLayer2Frames}">
                                 <ui:TabViewItem.Header>
-                                    <ContentControl Content="二层报文" Style="{StaticResource IconLabel}" Tag="MessageAlertOutline"/>
+                                    <ContentControl Content="{snet:Loc IecLayer2Frames}" Style="{StaticResource IconLabel}" Tag="MessageAlertOutline"/>
                                 </ui:TabViewItem.Header>
                                 <Grid Margin="18,8">
                                     <Grid.RowDefinitions>
@@ -492,30 +493,30 @@
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="*"/>
                                     </Grid.RowDefinitions>
-                                    <ContentControl Style="{StaticResource Section}" Content="二层报文 · GOOSE / SV" Tag="MessageAlertOutline"/>
+                                    <ContentControl Style="{StaticResource Section}" Content="{snet:Loc IecLayer2FramesGooseSv}" Tag="MessageAlertOutline"/>
                                     <WrapPanel Grid.Row="1">
-                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="抓包网卡" Tag="Details" Style="{StaticResource IconLabel}"/>
-                                        <snet:ComboBoxControl x:Name="AdapterInput" Width="550" Hint="请选择网卡" ItemsSource="{Binding Adapters}" DisplayMemberPath="Description" SelectedItem="{Binding SelectedAdapter}" IsEnabled="{Binding CanEdit}" ToolTip="{Binding SelectedAdapter.Name}"/>
+                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecCaptureAdapter}" Tag="Details" Style="{StaticResource IconLabel}"/>
+                                        <snet:ComboBoxControl x:Name="AdapterInput" Width="550" Hint="{snet:Loc IecSelectAnAdapter}" ItemsSource="{Binding Adapters}" DisplayMemberPath="Description" SelectedItem="{Binding SelectedAdapter}" IsEnabled="{Binding CanEdit}" ToolTip="{Binding SelectedAdapter.Name}"/>
                                         <ui:Button x:Name="AdaptersButton" Command="{Binding RunCommand}" CommandParameter="Adapters">
-                                            <ContentControl Content="刷新网卡" Tag="Function" Style="{StaticResource IconLabel}"/>
+                                            <ContentControl Content="{snet:Loc IecRefreshAdapters}" Tag="Function" Style="{StaticResource IconLabel}"/>
                                         </ui:Button>
                                     </WrapPanel>
                                     <WrapPanel Grid.Row="2" IsEnabled="{Binding CanEdit}">
-                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="时长（毫秒）" Tag="Details" Style="{StaticResource IconLabel}"/>
+                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecDurationMs}" Tag="Details" Style="{StaticResource IconLabel}"/>
                                         <snet:TextBoxEx x:Name="CaptureDurationInput" Width="100" Text="{Binding CaptureMilliseconds, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}"/>
-                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="返回帧上限" Tag="Details" Style="{StaticResource IconLabel}"/>
+                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecFrameLimit}" Tag="Details" Style="{StaticResource IconLabel}"/>
                                         <snet:TextBoxEx Width="100" Text="{Binding CaptureLimit, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}"/>
                                         <ui:Button x:Name="CaptureButton" Command="{Binding RunCommand}" CommandParameter="Capture">
-                                            <ContentControl Content="开始抓包" Tag="AccessPoint" Style="{StaticResource IconLabel}"/>
+                                            <ContentControl Content="{snet:Loc IecStartCapture}" Tag="AccessPoint" Style="{StaticResource IconLabel}"/>
                                         </ui:Button>
-                                        <snet:TextBlockEx Text="需要 Npcap。未知帧保留原始数据；可随时取消。" Style="{StaticResource Hint}"/>
+                                        <snet:TextBlockEx Text="{snet:Loc IecCaptureHelp}" Style="{StaticResource Hint}"/>
                                     </WrapPanel>
                                     <ContentControl Grid.Row="3" Content="{Binding CaptureRows}" ContentTemplate="{StaticResource ResultTable}"/>
                                 </Grid>
                             </ui:TabViewItem>
-                            <ui:TabViewItem x:Name="DataSetTab" AutomationProperties.Name="数据集">
+                            <ui:TabViewItem x:Name="DataSetTab" AutomationProperties.Name="{snet:Loc IecDataSets}">
                                 <ui:TabViewItem.Header>
-                                    <ContentControl Content="数据集" Style="{StaticResource IconLabel}" Tag="Database"/>
+                                    <ContentControl Content="{snet:Loc IecDataSets}" Style="{StaticResource IconLabel}" Tag="Database"/>
                                 </ui:TabViewItem.Header>
                                 <Grid Margin="18,8">
                                     <Grid.RowDefinitions>
@@ -524,33 +525,33 @@
                                         <RowDefinition Height="Auto"/>
                                         <RowDefinition Height="*"/>
                                     </Grid.RowDefinitions>
-                                    <ContentControl Style="{StaticResource Section}" Content="数据集" Tag="Database"/>
+                                    <ContentControl Style="{StaticResource Section}" Content="{snet:Loc IecDataSets}" Tag="Database"/>
                                     <WrapPanel Grid.Row="1">
-                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="数据集引用" Tag="ResistorNodes" Style="{StaticResource IconLabel}"/>
+                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecDataSetReference}" Tag="ResistorNodes" Style="{StaticResource IconLabel}"/>
                                         <snet:TextBoxControl x:Name="DataSetReferenceInput" Width="640" Text="{Binding DataSetReference, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEdit}"/>
                                         <ui:Button x:Name="ReadDataSetButton" Command="{Binding RunCommand}" CommandParameter="DataSetRead">
-                                            <ContentControl Content="读取值" Tag="BookOpenOutline" Style="{StaticResource IconLabel}"/>
+                                            <ContentControl Content="{snet:Loc IecReadValues}" Tag="BookOpenOutline" Style="{StaticResource IconLabel}"/>
                                         </ui:Button>
                                         <ui:Button x:Name="DataSetDirectoryButton" Command="{Binding RunCommand}" CommandParameter="DataSetDirectory">
-                                            <ContentControl Content="目录" Tag="FolderOpenOutline" Style="{StaticResource IconLabel}"/>
+                                            <ContentControl Content="{snet:Loc IecDirectory}" Tag="FolderOpenOutline" Style="{StaticResource IconLabel}"/>
                                         </ui:Button>
                                     </WrapPanel>
                                     <WrapPanel Grid.Row="2">
-                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="成员（每行一个）" Tag="Details" Style="{StaticResource IconLabel}"/>
+                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecMembersOnePerLine}" Tag="Details" Style="{StaticResource IconLabel}"/>
                                         <snet:TextBoxEx x:Name="DataSetMembersInput" Width="610" Height="80" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" Text="{Binding DataSetMembers, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEdit}"/>
                                         <ui:Button Command="{Binding RunCommand}" CommandParameter="DataSetCreate">
-                                            <ContentControl Content="新增" Tag="Database" Style="{StaticResource IconLabel}"/>
+                                            <ContentControl Content="{snet:Loc IecAdd}" Tag="Database" Style="{StaticResource IconLabel}"/>
                                         </ui:Button>
                                         <ui:Button Command="{Binding RunCommand}" CommandParameter="DataSetDelete">
-                                            <ContentControl Content="删除" Tag="DeleteOutline" Style="{StaticResource IconLabel}"/>
+                                            <ContentControl Content="{snet:Loc IecDelete}" Tag="DeleteOutline" Style="{StaticResource IconLabel}"/>
                                         </ui:Button>
                                     </WrapPanel>
                                     <ContentControl Grid.Row="3" Content="{Binding DataSetRows}" ContentTemplate="{StaticResource ResultTable}"/>
                                 </Grid>
                             </ui:TabViewItem>
-                            <ui:TabViewItem x:Name="FileTab" AutomationProperties.Name="文件服务">
+                            <ui:TabViewItem x:Name="FileTab" AutomationProperties.Name="{snet:Loc IecFileServices}">
                                 <ui:TabViewItem.Header>
-                                    <ContentControl Content="文件服务" Style="{StaticResource IconLabel}" Tag="FolderOutline"/>
+                                    <ContentControl Content="{snet:Loc IecFileServices}" Style="{StaticResource IconLabel}" Tag="FolderOutline"/>
                                 </ui:TabViewItem.Header>
                                 <Grid Margin="18,8">
                                     <Grid.RowDefinitions>
@@ -561,52 +562,52 @@
                                         <RowDefinition Height="*"/>
                                     </Grid.RowDefinitions>
                                     <WrapPanel>
-                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="文件规范" Tag="FolderOutline" Style="{StaticResource IconLabel}"/>
+                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecFileSpecification}" Tag="FolderOutline" Style="{StaticResource IconLabel}"/>
                                         <snet:TextBoxControl x:Name="FilePathInput" Width="780" Text="{Binding FilePath, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEdit}"/>
                                         <ui:Button x:Name="FileDirectoryButton" Command="{Binding RunCommand}" CommandParameter="FileDirectory">
-                                            <ContentControl Content="目录" Tag="FolderOpenOutline" Style="{StaticResource IconLabel}"/>
+                                            <ContentControl Content="{snet:Loc IecDirectory}" Tag="FolderOpenOutline" Style="{StaticResource IconLabel}"/>
                                         </ui:Button>
                                     </WrapPanel>
                                     <WrapPanel Grid.Row="1">
-                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="当前文件" Tag="FolderOutline" Style="{StaticResource IconLabel}"/>
+                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecCurrentFile}" Tag="FolderOutline" Style="{StaticResource IconLabel}"/>
                                         <snet:TextBoxControl x:Name="CurrentFileInput" Width="420" Text="{Binding CurrentFileName, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEdit}"/>
-                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="新文件名" Tag="FolderOutline" Style="{StaticResource IconLabel}"/>
+                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecNewFilename}" Tag="FolderOutline" Style="{StaticResource IconLabel}"/>
                                         <snet:TextBoxControl Width="300" Text="{Binding NewFileName, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEdit}"/>
                                         <ui:Button Command="{Binding RunCommand}" CommandParameter="Rename">
-                                            <ContentControl Content="重命名" Tag="PencilOutline" Style="{StaticResource IconLabel}"/>
+                                            <ContentControl Content="{snet:Loc IecRename}" Tag="PencilOutline" Style="{StaticResource IconLabel}"/>
                                         </ui:Button>
                                     </WrapPanel>
                                     <WrapPanel Grid.Row="2">
-                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="远端目标文件名" Tag="FolderOutline" Style="{StaticResource IconLabel}"/>
+                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecRemoteDestinationFilename}" Tag="FolderOutline" Style="{StaticResource IconLabel}"/>
                                         <snet:TextBoxControl Width="720" Text="{Binding ObtainDestination, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEdit}"/>
                                         <ui:Button Command="{Binding RunCommand}" CommandParameter="Obtain">
-                                            <ContentControl Content="选择本地文件并 ObtainFile" Tag="Upload" Style="{StaticResource IconLabel}"/>
+                                            <ContentControl Content="{snet:Loc IecSelectALocalFileForObtainfile}" Tag="Upload" Style="{StaticResource IconLabel}"/>
                                         </ui:Button>
                                     </WrapPanel>
                                     <WrapPanel Grid.Row="3">
                                         <ui:Button Command="{Binding RunCommand}" CommandParameter="Download">
-                                            <ContentControl Content="下载当前文件" Tag="Download" Style="{StaticResource IconLabel}"/>
+                                            <ContentControl Content="{snet:Loc IecDownloadCurrentFile}" Tag="Download" Style="{StaticResource IconLabel}"/>
                                         </ui:Button>
                                         <ui:Button Command="{Binding RunCommand}" CommandParameter="DeleteFile">
-                                            <ContentControl Content="删除当前文件" Tag="DeleteOutline" Style="{StaticResource IconLabel}"/>
+                                            <ContentControl Content="{snet:Loc IecDeleteCurrentFile}" Tag="DeleteOutline" Style="{StaticResource IconLabel}"/>
                                         </ui:Button>
-                                        <snet:TextBlockEx Text="选中目录行填入当前文件；修改时间保留设备返回的原始编码。" Style="{StaticResource Hint}"/>
+                                        <snet:TextBlockEx Text="{snet:Loc IecFileSelectionHint}" Style="{StaticResource Hint}"/>
                                     </WrapPanel>
                                     <ui:DataGrid Grid.Row="4" x:Name="FilesGrid" ItemsSource="{Binding Files}" SelectionChanged="File_SelectionChanged">
                                         <ui:DataGrid.Columns>
                                             <DataGridTextColumn Binding="{Binding Path}" Width="3*">
                                                 <DataGridTextColumn.Header>
-                                                    <ContentControl Content="文件名 / 路径" Style="{StaticResource IconLabel}" Tag="FolderOutline"/>
+                                                    <ContentControl Content="{snet:Loc IecFilenamePath}" Style="{StaticResource IconLabel}" Tag="FolderOutline"/>
                                                 </DataGridTextColumn.Header>
                                             </DataGridTextColumn>
                                             <DataGridTextColumn Binding="{Binding SizeBytes}" Width="150">
                                                 <DataGridTextColumn.Header>
-                                                    <ContentControl Content="大小（字节）" Style="{StaticResource IconLabel}" Tag="Details"/>
+                                                    <ContentControl Content="{snet:Loc IecSizeBytes}" Style="{StaticResource IconLabel}" Tag="Details"/>
                                                 </DataGridTextColumn.Header>
                                             </DataGridTextColumn>
                                             <DataGridTextColumn Binding="{Binding LastModifiedDisplay}" Width="2*">
                                                 <DataGridTextColumn.Header>
-                                                    <ContentControl Content="修改时间原始编码" Style="{StaticResource IconLabel}" Tag="ClockOutline"/>
+                                                    <ContentControl Content="{snet:Loc IecEncodedModificationTime}" Style="{StaticResource IconLabel}" Tag="ClockOutline"/>
                                                 </DataGridTextColumn.Header>
                                             </DataGridTextColumn>
                                         </ui:DataGrid.Columns>
@@ -626,78 +627,78 @@
                                     </Grid.RowDefinitions>
                                     <ContentControl Style="{StaticResource Section}" Content="Journal" Tag="BookOpenOutline"/>
                                     <WrapPanel Grid.Row="1">
-                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="逻辑设备" Tag="ResistorNodes" Style="{StaticResource IconLabel}"/>
-                                        <snet:ComboBoxControl x:Name="JournalDeviceInput" Width="240" Hint="在线设备" ItemsSource="{Binding LogicalDevices}" SelectedItem="{Binding JournalDevice}"/>
-                                        <snet:TextBoxControl Width="180" Text="{Binding JournalDevice, UpdateSourceTrigger=PropertyChanged}" ToolTip="也可手填逻辑设备"/>
+                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecLogicalDevice}" Tag="ResistorNodes" Style="{StaticResource IconLabel}"/>
+                                        <snet:ComboBoxControl x:Name="JournalDeviceInput" Width="240" Hint="{snet:Loc IecOnlineDevice}" ItemsSource="{Binding LogicalDevices}" SelectedItem="{Binding JournalDevice}"/>
+                                        <snet:TextBoxControl Width="180" Text="{Binding JournalDevice, UpdateSourceTrigger=PropertyChanged}" ToolTip="{snet:Loc IecYouCanAlsoEnterALogicalDevice}"/>
                                         <ui:Button x:Name="JournalNamesButton" Command="{Binding RunCommand}" CommandParameter="JournalNames">
-                                            <ContentControl Content="查询日志名称" Tag="BookOpenOutline" Style="{StaticResource IconLabel}"/>
+                                            <ContentControl Content="{snet:Loc IecListJournalNames}" Tag="BookOpenOutline" Style="{StaticResource IconLabel}"/>
                                         </ui:Button>
-                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="Journal名称" Tag="BookOpenOutline" Style="{StaticResource IconLabel}"/>
-                                        <snet:ComboBoxControl x:Name="JournalNameInput" Width="210" Hint="选择日志" ItemsSource="{Binding JournalNames}" SelectedItem="{Binding JournalName}"/>
-                                        <snet:TextBoxControl Width="200" Text="{Binding JournalName, UpdateSourceTrigger=PropertyChanged}" ToolTip="也可手填完整 Journal 引用"/>
+                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecJournalName}" Tag="BookOpenOutline" Style="{StaticResource IconLabel}"/>
+                                        <snet:ComboBoxControl x:Name="JournalNameInput" Width="210" Hint="{snet:Loc IecSelectAJournal}" ItemsSource="{Binding JournalNames}" SelectedItem="{Binding JournalName}"/>
+                                        <snet:TextBoxControl Width="200" Text="{Binding JournalName, UpdateSourceTrigger=PropertyChanged}" ToolTip="{snet:Loc IecYouCanAlsoEnterACompleteJournal}"/>
                                     </WrapPanel>
                                     <WrapPanel Grid.Row="2">
-                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="本地时间范围" Tag="ClockOutline" Style="{StaticResource IconLabel}"/>
+                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecLocalTimeRange}" Tag="ClockOutline" Style="{StaticResource IconLabel}"/>
                                         <snet:TextBoxControl Width="225" Text="{Binding JournalStart, UpdateSourceTrigger=PropertyChanged}" ToolTip="yyyy-MM-dd HH:mm:ss"/>
-                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="至" Tag="Details" Style="{StaticResource IconLabel}"/>
+                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecTo}" Tag="Details" Style="{StaticResource IconLabel}"/>
                                         <snet:TextBoxControl Width="225" Text="{Binding JournalEnd, UpdateSourceTrigger=PropertyChanged}" ToolTip="yyyy-MM-dd HH:mm:ss"/>
                                         <ui:Button x:Name="ReadJournalButton" Command="{Binding RunCommand}" CommandParameter="JournalRead">
-                                            <ContentControl Content="查询 Journal" Tag="BookOpenOutline" Style="{StaticResource IconLabel}"/>
+                                            <ContentControl Content="{snet:Loc IecQueryJournal}" Tag="BookOpenOutline" Style="{StaticResource IconLabel}"/>
                                         </ui:Button>
                                         <ui:Button Command="{Binding RunCommand}" CommandParameter="JournalNext">
-                                            <ContentControl Content="续查下一页" Tag="BookOpenOutline" Style="{StaticResource IconLabel}"/>
+                                            <ContentControl Content="{snet:Loc IecNextPage}" Tag="BookOpenOutline" Style="{StaticResource IconLabel}"/>
                                         </ui:Button>
                                         <ui:ToggleSwitch IsChecked="{Binding JournalHasMore, Mode=OneWay}" IsHitTestVisible="False" VerticalAlignment="Center">
                                             <ui:ToggleSwitch.Content>
-                                                <ContentControl Content="有有效续查游标" Style="{StaticResource IconLabel}" Tag="CheckCircleOutline"/>
+                                                <ContentControl Content="{snet:Loc IecContinuationCursorAvailable}" Style="{StaticResource IconLabel}" Tag="CheckCircleOutline"/>
                                             </ui:ToggleSwitch.Content>
                                         </ui:ToggleSwitch>
                                     </WrapPanel>
                                     <ContentControl Grid.Row="3" Content="{Binding JournalRows}" ContentTemplate="{StaticResource ResultTable}"/>
                                 </Grid>
                             </ui:TabViewItem>
-                            <ui:TabViewItem x:Name="BlockTab" AutomationProperties.Name="控制块">
+                            <ui:TabViewItem x:Name="BlockTab" AutomationProperties.Name="{snet:Loc IecControlBlocks}">
                                 <ui:TabViewItem.Header>
-                                    <ContentControl Content="控制块" Style="{StaticResource IconLabel}" Tag="FlashOutline"/>
+                                    <ContentControl Content="{snet:Loc IecControlBlocks}" Style="{StaticResource IconLabel}" Tag="FlashOutline"/>
                                 </ui:TabViewItem.Header>
                                 <StackPanel Margin="18,8" IsEnabled="{Binding CanEdit}">
-                                    <ContentControl Style="{StaticResource Section}" Content="控制块" Tag="FlashOutline"/>
+                                    <ContentControl Style="{StaticResource Section}" Content="{snet:Loc IecControlBlocks}" Tag="FlashOutline"/>
                                     <WrapPanel>
-                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="逻辑设备" Tag="ResistorNodes" Style="{StaticResource IconLabel}"/>
+                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecLogicalDevice}" Tag="ResistorNodes" Style="{StaticResource IconLabel}"/>
                                         <snet:TextBoxControl Width="220" Text="{Binding BlockDevice, UpdateSourceTrigger=PropertyChanged}"/>
-                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="逻辑节点" Tag="ResistorNodes" Style="{StaticResource IconLabel}"/>
+                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecLogicalNode}" Tag="ResistorNodes" Style="{StaticResource IconLabel}"/>
                                         <snet:TextBoxControl Width="140" Text="{Binding BlockNode, UpdateSourceTrigger=PropertyChanged}"/>
-                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="控制块种类" Tag="FlashOutline" Style="{StaticResource IconLabel}"/>
+                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecControlBlockType}" Tag="FlashOutline" Style="{StaticResource IconLabel}"/>
                                         <snet:ComboBoxControl Width="110" ItemsSource="{x:Static local:DemoData.FunctionalConstraints}" SelectedItem="{Binding BlockFc}"/>
-                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="控制块名称" Tag="FlashOutline" Style="{StaticResource IconLabel}"/>
+                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecControlBlockName}" Tag="FlashOutline" Style="{StaticResource IconLabel}"/>
                                         <snet:TextBoxControl Width="200" Text="{Binding BlockName, UpdateSourceTrigger=PropertyChanged}"/>
                                     </WrapPanel>
                                     <ui:Button x:Name="ReadBlockButton" HorizontalAlignment="Left" Command="{Binding RunCommand}" CommandParameter="ReadBlock">
-                                        <ContentControl Content="读取控制块" Tag="BookOpenOutline" Style="{StaticResource IconLabel}"/>
+                                        <ContentControl Content="{snet:Loc IecReadControlBlock}" Tag="BookOpenOutline" Style="{StaticResource IconLabel}"/>
                                     </ui:Button>
-                                    <snet:TextBlockEx Text="BR / RP / GO / GS / SV 等控制块按设备实际模型填写。下方保留完整结构化 MMS 结果。" Style="{StaticResource Hint}"/>
+                                    <snet:TextBlockEx Text="{snet:Loc IecControlBlockHelp}" Style="{StaticResource Hint}"/>
                                 </StackPanel>
                             </ui:TabViewItem>
-                            <ui:TabViewItem x:Name="ControlTab" AutomationProperties.Name="控制操作">
+                            <ui:TabViewItem x:Name="ControlTab" AutomationProperties.Name="{snet:Loc IecControlOperations}">
                                 <ui:TabViewItem.Header>
-                                    <ContentControl Content="控制操作" Style="{StaticResource IconLabel}" Tag="FlashOutline"/>
+                                    <ContentControl Content="{snet:Loc IecControlOperations}" Style="{StaticResource IconLabel}" Tag="FlashOutline"/>
                                 </ui:TabViewItem.Header>
                                 <StackPanel Margin="18,8">
-                                    <ContentControl Style="{StaticResource Section}" Content="控制操作" Tag="FlashOutline"/>
+                                    <ContentControl Style="{StaticResource Section}" Content="{snet:Loc IecControlOperations}" Tag="FlashOutline"/>
                                     <WrapPanel>
-                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="控制对象引用" Tag="ResistorNodes" Style="{StaticResource IconLabel}"/>
+                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecControlObjectReference}" Tag="ResistorNodes" Style="{StaticResource IconLabel}"/>
                                         <snet:TextBoxControl x:Name="ControlReferenceInput" Width="650" Text="{Binding ControlReference, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEdit}"/>
                                         <ui:Button x:Name="OpenControlButton" Command="{Binding RunCommand}" CommandParameter="OpenControl">
-                                            <ContentControl Content="查看模型" Tag="FlashOutline" Style="{StaticResource IconLabel}"/>
+                                            <ContentControl Content="{snet:Loc IecViewModel}" Tag="FlashOutline" Style="{StaticResource IconLabel}"/>
                                         </ui:Button>
                                         <ui:Button Command="{Binding RunCommand}" CommandParameter="ControlStatus">
-                                            <ContentControl Content="读取状态" Tag="Refresh" Style="{StaticResource IconLabel}"/>
+                                            <ContentControl Content="{snet:Loc IecReadStatus}" Tag="Refresh" Style="{StaticResource IconLabel}"/>
                                         </ui:Button>
                                     </WrapPanel>
                                     <WrapPanel IsEnabled="{Binding CanEdit}">
-                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="控制值类型" Tag="FlashOutline" Style="{StaticResource IconLabel}"/>
+                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecControlValueType}" Tag="FlashOutline" Style="{StaticResource IconLabel}"/>
                                         <snet:ComboBoxControl Width="170" ItemsSource="{x:Static local:DemoData.ControlKinds}" SelectedItem="{Binding ControlKind}"/>
-                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="控制值" Tag="FlashOutline" Style="{StaticResource IconLabel}"/>
+                                        <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecControlValue}" Tag="FlashOutline" Style="{StaticResource IconLabel}"/>
                                         <snet:TextBoxControl Width="190" Text="{Binding ControlValue, UpdateSourceTrigger=PropertyChanged}"/>
                                         <ui:ToggleSwitch IsChecked="{Binding ControlTest}" VerticalAlignment="Center" Margin="12,4">
                                             <ui:ToggleSwitch.Content>
@@ -706,33 +707,33 @@
                                         </ui:ToggleSwitch>
                                         <ui:ToggleSwitch IsChecked="{Binding InterlockCheck}" VerticalAlignment="Center" Margin="12,4">
                                             <ui:ToggleSwitch.Content>
-                                                <ContentControl Content="联锁检查" Style="{StaticResource IconLabel}" Tag="Details"/>
+                                                <ContentControl Content="{snet:Loc IecInterlockCheck}" Style="{StaticResource IconLabel}" Tag="Details"/>
                                             </ui:ToggleSwitch.Content>
                                         </ui:ToggleSwitch>
                                         <ui:ToggleSwitch IsChecked="{Binding SynchroCheck}" VerticalAlignment="Center" Margin="12,4">
                                             <ui:ToggleSwitch.Content>
-                                                <ContentControl Content="同期检查" Style="{StaticResource IconLabel}" Tag="Details"/>
+                                                <ContentControl Content="{snet:Loc IecSynchrocheck}" Style="{StaticResource IconLabel}" Tag="Details"/>
                                             </ui:ToggleSwitch.Content>
                                         </ui:ToggleSwitch>
                                     </WrapPanel>
                                     <WrapPanel>
                                         <ui:Button Command="{Binding RunCommand}" CommandParameter="SelectControl">
-                                            <ContentControl Content="选择 / Select" Tag="FlashOutline" Style="{StaticResource IconLabel}"/>
+                                            <ContentControl Content="{snet:Loc IecSelect}" Tag="FlashOutline" Style="{StaticResource IconLabel}"/>
                                         </ui:Button>
                                         <ui:Button Command="{Binding RunCommand}" CommandParameter="CancelControl">
-                                            <ContentControl Content="取消选择" Tag="Cancel" Style="{StaticResource IconLabel}"/>
+                                            <ContentControl Content="{snet:Loc IecCancelSelection}" Tag="Cancel" Style="{StaticResource IconLabel}"/>
                                         </ui:Button>
                                         <ui:Button x:Name="OperateControlButton" Command="{Binding RunCommand}" CommandParameter="OperateControl">
-                                            <ContentControl Content="执行控制" Tag="FlashOutline" Style="{StaticResource IconLabel}"/>
+                                            <ContentControl Content="{snet:Loc IecOperate}" Tag="FlashOutline" Style="{StaticResource IconLabel}"/>
                                         </ui:Button>
                                     </WrapPanel>
                                     <snet:TextBlockEx Text="{Binding ControlSummary}" Style="{StaticResource Hint}"/>
-                                    <snet:TextBlockEx Text="Boolean：true/false；DoublePoint：Off/On。SBO 模型执行时可自动选控。请求被接受与命令正终结分别显示，不能用单个成功标志判断现场设备动作。" Style="{StaticResource Hint}"/>
+                                    <snet:TextBlockEx Text="{snet:Loc IecControlExecutionHelp}" Style="{StaticResource Hint}"/>
                                 </StackPanel>
                             </ui:TabViewItem>
-                            <ui:TabViewItem x:Name="SoeTab" AutomationProperties.Name="SOE事件">
+                            <ui:TabViewItem x:Name="SoeTab" AutomationProperties.Name="{snet:Loc IecSoeEvents}">
                                 <ui:TabViewItem.Header>
-                                    <ContentControl Content="SOE事件" Style="{StaticResource IconLabel}" Tag="MessageAlertOutline"/>
+                                    <ContentControl Content="{snet:Loc IecSoeEvents}" Style="{StaticResource IconLabel}" Tag="MessageAlertOutline"/>
                                 </ui:TabViewItem.Header>
                                 <Grid Margin="18,8">
                                     <Grid.RowDefinitions>
@@ -741,18 +742,18 @@
                                         <RowDefinition Height="*"/>
                                     </Grid.RowDefinitions>
                                     <DockPanel>
-                                        <ContentControl Style="{StaticResource Section}" Content="SOE 事件查询" Tag="MessageAlertOutline"/>
+                                        <ContentControl Style="{StaticResource Section}" Content="{snet:Loc IecSearchSoeEvents}" Tag="MessageAlertOutline"/>
                                         <WrapPanel HorizontalAlignment="Right">
-                                            <snet:TextBoxControl x:Name="SoeFilterInput" Width="280" Text="{Binding SoeFilter, UpdateSourceTrigger=PropertyChanged}" ToolTip="筛选本地收到的 SOE"/>
+                                            <snet:TextBoxControl x:Name="SoeFilterInput" Width="280" Text="{Binding SoeFilter, UpdateSourceTrigger=PropertyChanged}" ToolTip="{snet:Loc IecFilterLocallyReceivedSoeEvents}"/>
                                             <ui:Button x:Name="SearchSoeButton" Command="{Binding RunCommand}" CommandParameter="SearchSoe">
-                                                <ContentControl Content="查询" Tag="Magnify" Style="{StaticResource IconLabel}"/>
+                                                <ContentControl Content="{snet:Loc IecSearch}" Tag="Magnify" Style="{StaticResource IconLabel}"/>
                                             </ui:Button>
                                             <ui:Button Command="{Binding RunCommand}" CommandParameter="ExportSoe">
-                                                <ContentControl Content="导出 CSV" Tag="Download" Style="{StaticResource IconLabel}"/>
+                                                <ContentControl Content="{snet:Loc IecExportCsv}" Tag="Download" Style="{StaticResource IconLabel}"/>
                                             </ui:Button>
                                         </WrapPanel>
                                     </DockPanel>
-                                    <snet:TextBlockEx Grid.Row="1" Text="由 RCB 数据变化报告派生。设备未提供发生时间时明确显示“未提供”；接收时间单独展示。查询范围为本客户端当前保留的历史。" Style="{StaticResource Hint}"/>
+                                    <snet:TextBlockEx Grid.Row="1" Text="{snet:Loc IecSoeHistoryHelp}" Style="{StaticResource Hint}"/>
                                     <ContentControl Grid.Row="2" Content="{Binding SoeEvents}" ContentTemplate="{StaticResource EventTable}"/>
                                 </Grid>
                             </ui:TabViewItem>

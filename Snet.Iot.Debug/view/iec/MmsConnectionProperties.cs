@@ -22,7 +22,7 @@ public sealed class MmsConnectionProperties : ObservableObject
     public int RequestTimeoutMilliseconds => status.RequestTimeoutMilliseconds;
 
     [Description("TLS 加密")]
-    public string TlsSupport => "当前协议实现未支持";
+    public string TlsSupport => IecText.Get("IecUnsupportedByThisImplementation");
 
     [Description("Association 状态")]
     public string AssociationState => status.AssociationState.ToString();
@@ -49,10 +49,10 @@ public sealed class MmsConnectionProperties : ObservableObject
     public long ConnectionGeneration => status.ConnectionGeneration;
 
     [Description("最大 MMS PDU")]
-    public string MaxMmsPduSize => status.MaxMmsPduSize?.ToString() ?? "未协商";
+    public string MaxMmsPduSize => status.MaxMmsPduSize?.ToString() ?? IecText.Get("IecNotNegotiated");
 
     [Description("最大并发请求")]
-    public string MaxOutstandingRequests => status.MaxOutstandingRequests?.ToString() ?? "未协商";
+    public string MaxOutstandingRequests => status.MaxOutstandingRequests?.ToString() ?? IecText.Get("IecNotNegotiated");
 
     [Description("待响应请求")]
     public int PendingRequests => status.PendingRequests;
@@ -68,6 +68,8 @@ public sealed class MmsConnectionProperties : ObservableObject
 
     [Description("最近诊断")]
     public string LastMessage => status.LastMessage;
+
+    internal void RefreshLanguage() => OnPropertyChanged(string.Empty);
 
     /// <summary>快照变更时通知现有属性绑定，保留面板的滚动和分组状态。</summary>
     internal void Update(Iec61850ConnectionStatus value)

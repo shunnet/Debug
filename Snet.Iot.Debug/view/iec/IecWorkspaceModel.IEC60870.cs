@@ -35,7 +35,7 @@ public partial class IecWorkspaceModel
     /// <summary>101/103 使用串口连接。</summary>
     public bool IsSerial => SelectedProtocol is PQDIFData.ProtocolType.IEC101 or PQDIFData.ProtocolType.IEC103;
     /// <summary>当前选择的调试标题。</summary>
-    public string ProtocolTitle => $"{SelectedProtocol} · 设备调试";
+    public string ProtocolTitle => IecText.Get("IecDeviceDiagnostics", SelectedProtocol);
     /// <summary>60870 配置直接使用库的 Basics，串口格式和通用参数只有一份。</summary>
     public PQDIFData.Basics IecSettings { get; } = new() { HandleInterval = 100, CommonAddress = 1 };
     /// <summary>缓存点值。</summary>
@@ -86,7 +86,7 @@ public partial class IecWorkspaceModel
     {
         Port = value == PQDIFData.ProtocolType.IEC61850 ? 102 : 2404;
         IecEvents.Clear(); IecPoints.Clear();
-        LastResult = "已更改配置，请连接或重连使所选协议生效。";
+        SetLastResult("IecReconnectAfterChange");
     }
 
     private void InitializeIecViews()
@@ -118,16 +118,16 @@ public partial class IecWorkspaceModel
     private void ApplyIecStatus(Iec60870ConnectionStatus status)
     {
         IsConnected = status.IsConnected;
-        ConnectionText = $"{status.Protocol} · {(status.IsConnected ? "链路就绪" : status.State)}";
+        SetConnection(status.IsConnected ? "IecProtocolLinkReady" : "IecProtocolState", status.IsConnected ? "" : status.State.ToString());
         LinkStatus.Update(status);
     }
 
     private async Task<bool> ExecuteIec60870Async(string action, CancellationToken token)
     {
         if (!action.StartsWith("Iec", StringComparison.Ordinal)) return false;
-        if (_activeProtocol != SelectedProtocol) throw new InvalidOperationException("协议配置已改变，请先重连。");
-        if (action == "IecSearchSoe") { IecSoe.Refresh(); ShowResult("查询 SOE", new(true, "已筛选本地历史", 0, IecSoe.Cast<object>().ToArray())); return true; }
-        if (action == "IecClearMessages") { IecEvents.Clear(); ShowResult("清空显示", new(true, "已清空本地历史，文件日志保留。", 0)); return true; }
+        if (_activeProtocol != SelectedProtocol) throw new InvalidOperationException(IecText.Get("IecProtocolSettingsChangedReconnectFirst"));
+        if (action == "IecSearchSoe") { IecSoe.Refresh(); ShowResult(IecText.Get("IecSearchSoe"), new(true, IecText.Get("IecLocalHistoryFiltered"), 0, IecSoe.Cast<object>().ToArray())); return true; }
+        if (action == "IecClearMessages") { IecEvents.Clear(); ShowResult(IecText.Get("IecClearDisplay"), new(true, IecText.Get("IecLocalHistoryClearedFileLogsAreRetained"), 0)); return true; }
         if (action == "IecExportSoe")
         {
             var dialog = new SaveFileDialog { Filter = "JSON|*.json", FileName = $"{SelectedProtocol}-soe.json" };
@@ -139,7 +139,7 @@ public partial class IecWorkspaceModel
             var result = await _client.GetIec60870PointsAsync(token);
             if (result.ResultData is IReadOnlyList<Iec60870Point> points)
             { IecPoints.Clear(); foreach (var p in points) IecPoints.Add(p); }
-            ShowResult("刷新缓存点值", result); return true;
+            ShowResult(IecText.Get("IecRefreshCachedPoints"), result); return true;
         }
         var kind = action switch
         {
@@ -152,13 +152,13 @@ public partial class IecWorkspaceModel
             "IecDelay" => DelayAcquisition,
             "IecLink" => LinkTest,
             "IecSelect" or "IecExecute" => IsIec103 ? GeneralCommand103 : IecCommandKind,
-            _ => throw new InvalidOperationException("未知遥控操作。")
+            _ => throw new InvalidOperationException(IecText.Get("IecUnknownControlOperation"))
         };
-        if (IsIec103 && action == "IecSelect") throw new InvalidOperationException("103 通用命令不使用 101/104 的 S/E 位；请配置 CQ 后执行。");
+        if (IsIec103 && action == "IecSelect") throw new InvalidOperationException(IecText.Get("Iec103SelectUnsupported"));
         var numeric = kind is SingleCommand or DoubleCommand or RegulatingStepCommand or SetpointNormalizedCommand
             ? double.Parse(IecCommandValue, CultureInfo.InvariantCulture) : 0;
         if ((kind is SingleCommand or DoubleCommand or RegulatingStepCommand) && numeric != Math.Truncate(numeric))
-            throw new FormatException("该控制类型必须使用整数值。");
+            throw new FormatException(IecText.Get("IecThisControlTypeRequiresAnInteger"));
         var request = new Iec60870ControlCommandRequest
         {
             Kind = kind,
@@ -176,7 +176,7 @@ public partial class IecWorkspaceModel
                 : DateTime.UtcNow
         };
         if (action is "IecSelect" or "IecExecute" or "IecReset")
-            if (!await ConfirmAsync($"将向 {SelectedProtocol} 发送：\n{request.Summary}\nCA={request.CommonAddress}, IOA={Ioa}, FUN={FunctionType}, INF={InformationNumber}, Q={request.Qualifier}\n确认仅表示协议应答，现场动作须另行核验。")) return true;
+            if (!await ConfirmAsync(IecText.Get("IecConfirmTelecontrol", SelectedProtocol, request.Summary, request.CommonAddress, Ioa, FunctionType, InformationNumber, request.Qualifier))) return true;
         ShowResult(request.Summary, await _client.SendIec60870CommandAsync(request, token));
         await RefreshIecPointsAsync();
         return true;
