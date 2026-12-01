@@ -130,12 +130,22 @@ namespace Snet.Iot.Debug
                             }
                             break;
                         case "通信":
+                            if (sTag == "DaHttpClient")
+                            {
+                                App.tabDeviceModel.AddDevice(sTag, InjectionWpf.GetService<DaHttpClient>());
+                                break;
+                            }
                             Communication communication = InjectionWpf.GetService<Communication>();
                             CommunicationModel communicationModel = communication.DataContext.GetSource<CommunicationModel>();
                             await communicationModel.SetObjectAsync(sTag);
                             App.tabDeviceModel.AddDevice(sTag, communication);
                             break;
                         case "通信服务端":
+                            if (sTag == "DaHttpService")
+                            {
+                                App.tabDeviceModel.AddDevice(sTag, InjectionWpf.GetService<DaHttpService>());
+                                break;
+                            }
                             CommunicationService communicationService = InjectionWpf.GetService<CommunicationService>();
                             CommunicationServiceModel communicationServiceModel = communicationService.DataContext.GetSource<CommunicationServiceModel>();
                             // 必须等待 SetObjectAsync（初始化 communication 对象），否则用户可先点"打开"导致 NRE
@@ -143,7 +153,11 @@ namespace Snet.Iot.Debug
                             App.tabDeviceModel.AddDevice(sTag, communicationService);
                             break;
                         case "工具":
-                            if (sTag == "Svg")
+                            if (sTag == "IecWorkspace")
+                            {
+                                App.tabDeviceModel.AddDevice(sTag, InjectionWpf.GetService<view.iec.IecWorkspace>());
+                            }
+                            else if (sTag == "Svg")
                             {
                                 Svg svg = InjectionWpf.GetService<Svg>();
                                 App.tabDeviceModel.AddDevice(sTag, svg);
@@ -233,7 +247,7 @@ namespace Snet.Iot.Debug
                     ContentStringFormat ="通信",
                     Icon = SymbolRegular.Communication16,
                     SubIcon = SymbolRegular.ArrowTrendingSparkle24,
-                    SubNames = new[] { "Tcp", "Ws", "UdpClient", "UdpBroadcast", "UdpMulticast", "Serial" }
+                    SubNames = new[] { "Tcp", "Ws", "UdpClient", "UdpBroadcast", "UdpMulticast", "Serial", "DaHttpClient" }
                 },
                 new
                 {
@@ -241,7 +255,7 @@ namespace Snet.Iot.Debug
                     ContentStringFormat ="通信服务端",
                     Icon = SymbolRegular.Communication16,
                     SubIcon = SymbolRegular.ArrowTrendingSparkle24,
-                    SubNames = new[] { "TcpService", "WsService", "UdpService" }
+                    SubNames = new[] { "TcpService", "WsService", "UdpService", "DaHttpService" }
                 },
                 new
                 {
@@ -249,7 +263,7 @@ namespace Snet.Iot.Debug
                     ContentStringFormat ="工具",
                     Icon = SymbolRegular.Toolbox28,
                     SubIcon = SymbolRegular.SplitVertical20,
-                    SubNames = new[] { "OpcUaNodeBrowsing", "Svg", "Gif" }
+                    SubNames = new[] { "OpcUaNodeBrowsing", "IecWorkspace", "Svg", "Gif" }
                 }
             };
 

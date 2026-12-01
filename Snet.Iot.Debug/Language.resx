@@ -806,4 +806,13 @@
   <data name="RocketMQ" xml:space="preserve">
     <value>[ RocketMQ ]</value>
   </data>
+  <data name="IecWorkspace" xml:space="preserve">
+    <value>PQDIF IEC 协议调试</value>
+  </data>
+  <data name="DaHttpClient" xml:space="preserve">
+    <value>OPC DA HTTP 客户端</value>
+  </data>
+  <data name="DaHttpService" xml:space="preserve">
+    <value>OPC DA HTTP 服务端</value>
+  </data>
 </root>

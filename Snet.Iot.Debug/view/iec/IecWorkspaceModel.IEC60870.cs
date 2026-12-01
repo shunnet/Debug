@@ -1,0 +1,184 @@
+using Snet.PQDIF;
+using CommunityToolkit.Mvvm.ComponentModel;
+using Microsoft.Win32;
+using Snet.PQDIF.iec60870;
+using Snet.PQDIF.iec60870.Master.Model;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Globalization;
+using System.Windows.Data;
+using static Snet.PQDIF.iec60870.Master.Model.Iec60870ControlCommandKind;
+
+namespace Snet.Iot.Debug.view.iec;
+
+public partial class IecWorkspaceModel
+{
+    /// <summary>属性面板的稳定数据源，轮询仅更新值。</summary>
+    public IecLinkProperties LinkStatus { get; } = new();
+
+    private PQDIFData.ProtocolType _activeProtocol;
+    /// <summary>可选择的协议；配置改变后通过连接或重连生效。</summary>
+    public static IReadOnlyList<PQDIFData.ProtocolType> Protocols { get; } =
+        [PQDIFData.ProtocolType.IEC61850, PQDIFData.ProtocolType.IEC101, PQDIFData.ProtocolType.IEC103, PQDIFData.ProtocolType.IEC104];
+    /// <summary>下一次连接使用的协议。</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsIec61850), nameof(IsIec60870), nameof(IsIec103), nameof(IsIec10x), nameof(IsSerial), nameof(ProtocolTitle))]
+    private PQDIFData.ProtocolType _selectedProtocol = PQDIFData.ProtocolType.IEC61850;
+    /// <summary>是否显示 IEC61850 页面。</summary>
+    public bool IsIec61850 => SelectedProtocol == PQDIFData.ProtocolType.IEC61850;
+    /// <summary>是否显示 IEC60870 页面。</summary>
+    public bool IsIec60870 => !IsIec61850;
+    /// <summary>103 使用 FUN/INF 与通用命令。</summary>
+    public bool IsIec103 => SelectedProtocol == PQDIFData.ProtocolType.IEC103;
+    /// <summary>101/104 的应用服务。</summary>
+    public bool IsIec10x => SelectedProtocol is PQDIFData.ProtocolType.IEC101 or PQDIFData.ProtocolType.IEC104;
+    /// <summary>101/103 使用串口连接。</summary>
+    public bool IsSerial => SelectedProtocol is PQDIFData.ProtocolType.IEC101 or PQDIFData.ProtocolType.IEC103;
+    /// <summary>当前选择的调试标题。</summary>
+    public string ProtocolTitle => $"{SelectedProtocol} · 设备调试";
+    /// <summary>60870 配置直接使用库的 Basics，串口格式和通用参数只有一份。</summary>
+    public PQDIFData.Basics IecSettings { get; } = new() { HandleInterval = 100, CommonAddress = 1 };
+    /// <summary>缓存点值。</summary>
+    public ObservableCollection<Iec60870Point> IecPoints { get; } = [];
+    /// <summary>最近 2000 条遥控协议事件，原始证据同时写入 Snet.Log。</summary>
+    public ObservableCollection<Iec60870EventRow> IecEvents { get; } = [];
+    /// <summary>接收报告视图。</summary>
+    public ICollectionView IecReports { get; private set; } = null!;
+    /// <summary>SOE 筛选视图。</summary>
+    public ICollectionView IecSoe { get; private set; } = null!;
+    /// <summary>原始消息与状态视图。</summary>
+    public ICollectionView IecMessages { get; private set; } = null!;
+    /// <summary>召唤限定词 QOI，20 为站召唤。</summary>
+    [ObservableProperty] private int _interrogationQualifier = 20;
+    /// <summary>累计量限定词 QCC，含请求组与冻结位。</summary>
+    [ObservableProperty] private int _counterQualifier = 1;
+    /// <summary>读取与控制的信息对象地址。</summary>
+    [ObservableProperty] private int _ioa = 1001;
+    /// <summary>103 功能类型 FUN。</summary>
+    [ObservableProperty] private byte _functionType = 255;
+    /// <summary>103 信息序号 INF。</summary>
+    [ObservableProperty] private byte _informationNumber = 19;
+    /// <summary>控制命令类型。</summary>
+    [ObservableProperty] private Iec60870ControlCommandKind _iecCommandKind = SingleCommand;
+    /// <summary>103 通用命令以外支持的遥控类型。</summary>
+    public static IReadOnlyList<Iec60870ControlCommandKind> IecCommandKinds { get; } =
+        [SingleCommand, DoubleCommand, RegulatingStepCommand, SetpointNormalizedCommand];
+    /// <summary>控制值；单点 0/1，双点和步调 1/2，归一化设点 [-1,1)。</summary>
+    [ObservableProperty] private string _iecCommandValue = "0";
+    /// <summary>控制限定词或 103 CQ 字节。</summary>
+    [ObservableProperty] private int _iecQualifier;
+    /// <summary>时钟同步和测试使用的本地时间。</summary>
+    [ObservableProperty] private string _iecTime = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+    /// <summary>应用测试序号。</summary>
+    [ObservableProperty] private int _testCounter = 1;
+    /// <summary>复位进程限定词。</summary>
+    [ObservableProperty] private int _resetQualifier = 1;
+    /// <summary>延时获得的毫秒值。</summary>
+    [ObservableProperty] private int _delayMilliseconds;
+    /// <summary>SOE 本地历史筛选文字。</summary>
+    [ObservableProperty] private string _iecSoeFilter = "";
+    /// <summary>暂停消息显示；底层接收与文件日志仍继续。</summary>
+    [ObservableProperty] private bool _pauseMessages;
+    private long _pausedMessages;
+
+    partial void OnIecSoeFilterChanged(string value) => IecSoe.Refresh();
+    partial void OnSelectedProtocolChanged(PQDIFData.ProtocolType value)
+    {
+        Port = value == PQDIFData.ProtocolType.IEC61850 ? 102 : 2404;
+        IecEvents.Clear(); IecPoints.Clear();
+        LastResult = "已更改配置，请连接或重连使所选协议生效。";
+    }
+
+    private void InitializeIecViews()
+    {
+        IecReports = new ListCollectionView(IecEvents) { Filter = x => ((Iec60870EventRow)x).Kind == "Report" };
+        IecMessages = new ListCollectionView(IecEvents) { Filter = x => ((Iec60870EventRow)x).Kind is "Message" or "Status" };
+        IecSoe = new ListCollectionView(IecEvents)
+        {
+            Filter = x => x is Iec60870EventRow { Kind: "SOE" } row &&
+            Matches($"{row.Address} {row.Value} {row.Type} {row.Cause}", IecSoeFilter)
+        };
+    }
+
+    private void AddIecEvent(Iec60870EventData data)
+    {
+        if (PauseMessages && data.EventType is Iec60870EventType.Message or Iec60870EventType.Status)
+        { _pausedMessages++; return; }
+        IecEvents.Add(new(data));
+        if (IecEvents.Count > 2000) { IecEvents.RemoveAt(0); _trimmedHistory++; }
+    }
+
+    private async Task RefreshIecPointsAsync()
+    {
+        var result = await _client.GetIec60870PointsAsync();
+        if (result.ResultData is IReadOnlyList<Iec60870Point> points)
+        { IecPoints.Clear(); foreach (var p in points) IecPoints.Add(p); }
+    }
+
+    private void ApplyIecStatus(Iec60870ConnectionStatus status)
+    {
+        IsConnected = status.IsConnected;
+        ConnectionText = $"{status.Protocol} · {(status.IsConnected ? "链路就绪" : status.State)}";
+        LinkStatus.Update(status);
+    }
+
+    private async Task<bool> ExecuteIec60870Async(string action, CancellationToken token)
+    {
+        if (!action.StartsWith("Iec", StringComparison.Ordinal)) return false;
+        if (_activeProtocol != SelectedProtocol) throw new InvalidOperationException("协议配置已改变，请先重连。");
+        if (action == "IecSearchSoe") { IecSoe.Refresh(); ShowResult("查询 SOE", new(true, "已筛选本地历史", 0, IecSoe.Cast<object>().ToArray())); return true; }
+        if (action == "IecClearMessages") { IecEvents.Clear(); ShowResult("清空显示", new(true, "已清空本地历史，文件日志保留。", 0)); return true; }
+        if (action == "IecExportSoe")
+        {
+            var dialog = new SaveFileDialog { Filter = "JSON|*.json", FileName = $"{SelectedProtocol}-soe.json" };
+            if (dialog.ShowDialog() == true) await System.IO.File.WriteAllTextAsync(dialog.FileName, DemoData.Format(IecSoe.Cast<object>().ToArray()), token);
+            return true;
+        }
+        if (action == "IecPoints")
+        {
+            var result = await _client.GetIec60870PointsAsync(token);
+            if (result.ResultData is IReadOnlyList<Iec60870Point> points)
+            { IecPoints.Clear(); foreach (var p in points) IecPoints.Add(p); }
+            ShowResult("刷新缓存点值", result); return true;
+        }
+        var kind = action switch
+        {
+            "IecGi" => GeneralInterrogation,
+            "IecCounter" => CounterInterrogation,
+            "IecRead" => Read,
+            "IecClock" => ClockSync,
+            "IecTest" => Test,
+            "IecReset" => ResetProcess,
+            "IecDelay" => DelayAcquisition,
+            "IecLink" => LinkTest,
+            "IecSelect" or "IecExecute" => IsIec103 ? GeneralCommand103 : IecCommandKind,
+            _ => throw new InvalidOperationException("未知遥控操作。")
+        };
+        if (IsIec103 && action == "IecSelect") throw new InvalidOperationException("103 通用命令不使用 101/104 的 S/E 位；请配置 CQ 后执行。");
+        var numeric = kind is SingleCommand or DoubleCommand or RegulatingStepCommand or SetpointNormalizedCommand
+            ? double.Parse(IecCommandValue, CultureInfo.InvariantCulture) : 0;
+        if ((kind is SingleCommand or DoubleCommand or RegulatingStepCommand) && numeric != Math.Truncate(numeric))
+            throw new FormatException("该控制类型必须使用整数值。");
+        var request = new Iec60870ControlCommandRequest
+        {
+            Kind = kind,
+            CommonAddress = IecSettings.CommonAddress,
+            InformationObjectAddress = Ioa,
+            FunctionType = FunctionType,
+            InformationNumber = InformationNumber,
+            Value = kind == Test ? TestCounter : kind == DelayAcquisition ? DelayMilliseconds : checked((int)numeric),
+            NumericValue = numeric,
+            SelectBeforeOperate = action == "IecSelect",
+            Qualifier = kind == GeneralInterrogation ? InterrogationQualifier : kind == CounterInterrogation ? CounterQualifier :
+                kind == ResetProcess ? ResetQualifier : IecQualifier,
+            RequestedUtc = kind is ClockSync or Test
+                ? DateTime.ParseExact(IecTime, "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.AssumeLocal).ToUniversalTime()
+                : DateTime.UtcNow
+        };
+        if (action is "IecSelect" or "IecExecute" or "IecReset")
+            if (!await ConfirmAsync($"将向 {SelectedProtocol} 发送：\n{request.Summary}\nCA={request.CommonAddress}, IOA={Ioa}, FUN={FunctionType}, INF={InformationNumber}, Q={request.Qualifier}\n确认仅表示协议应答，现场动作须另行核验。")) return true;
+        ShowResult(request.Summary, await _client.SendIec60870CommandAsync(request, token));
+        await RefreshIecPointsAsync();
+        return true;
+    }
+}

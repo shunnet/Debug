@@ -1,0 +1,99 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+    xmlns:snet="https://snet.cn"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="pack://application:,,,/Snet.Windows.Controls;component/property/wpf/Controls/TextBlockEx/Generic.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Snet.Windows.Controls;component/property/wpf/Controls/DockPanelSplitter/Generic.xaml" />
+        <ResourceDictionary Source="pack://application:,,,/Snet.Windows.Controls;component/property/wpf/TreeListBox/Generic.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!-- 与 Daq 和 CommunicationService 使用相同的卡片、标题栏和主题画刷。 -->
+    <Style x:Key="DebugPageCard" TargetType="GroupBox" BasedOn="{StaticResource MaterialDesignCardGroupBox}">
+        <Setter Property="Margin" Value="30" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="md:GroupBoxAssist.HeaderPadding" Value="7" />
+        <Setter Property="md:ElevationAssist.Elevation" Value="Dp5" />
+    </Style>
+    <Style x:Key="DebugSectionCard" TargetType="GroupBox" BasedOn="{StaticResource DebugPageCard}">
+        <Setter Property="md:ElevationAssist.Elevation" Value="Dp2" />
+    </Style>
+    <Style x:Key="PageAction" TargetType="ui:Button" BasedOn="{StaticResource MaterialDesignFlatSecondaryButton}">
+        <Setter Property="MinWidth" Value="74" />
+        <Setter Property="Height" Value="30" />
+        <Setter Property="Padding" Value="6,0" />
+        <Setter Property="md:ButtonAssist.CornerRadius" Value="0" />
+    </Style>
+    <Style x:Key="IconLabel" TargetType="ContentControl">
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <DockPanel LastChildFill="True" VerticalAlignment="{TemplateBinding VerticalContentAlignment}">
+                        <md:PackIcon Foreground="{TemplateBinding Foreground}" Kind="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+                                       Width="16" Height="16" Margin="0,0,5,0" VerticalAlignment="Center" />
+                        <snet:TextBlockEx Foreground="{TemplateBinding Foreground}" Text="{TemplateBinding Content}" VerticalAlignment="Center" />
+                    </DockPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.45" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="Section" TargetType="ContentControl" BasedOn="{StaticResource IconLabel}">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Margin" Value="6,8" />
+    </Style>
+    <Style x:Key="Hint" TargetType="snet:TextBlockEx" BasedOn="{StaticResource {x:Type snet:TextBlockEx}}">
+        <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Margin" Value="6,4" />
+    </Style>
+    <Style TargetType="snet:TextBoxEx" BasedOn="{StaticResource DefaultTextBoxStyle}">
+        <Setter Property="Margin" Value="4" />
+        <Setter Property="MoveFocusOnEnter" Value="False" />
+        <Setter Property="UpdateBindingOnEnter" Value="False" />
+    </Style>
+    <Style TargetType="snet:TextBoxControl"><Setter Property="Margin" Value="4" /></Style>
+    <Style TargetType="snet:ComboBoxControl"><Setter Property="Margin" Value="4" /></Style>
+    <Style TargetType="ui:Button" BasedOn="{StaticResource DefaultButtonStyle}">
+        <Setter Property="Margin" Value="4" />
+    </Style>
+    <Style TargetType="ui:TabView" BasedOn="{StaticResource MaterialDesignFilledTabControl}" />
+    <Style TargetType="ui:TabViewItem" BasedOn="{StaticResource MaterialDesignTabItem}">
+        <Setter Property="Padding" Value="8,4" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="Height" Value="34" />
+    </Style>
+    <!-- 协议子页较多，窄窗口中允许标题换行，保留所有入口。 -->
+    <Style x:Key="ProtocolTabs" TargetType="ui:TabView">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ui:TabView">
+                    <DockPanel>
+                        <WrapPanel DockPanel.Dock="Top" IsItemsHost="True" KeyboardNavigation.TabIndex="1"
+                                   Background="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+                        <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" />
+                    </DockPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="ui:DataGrid" BasedOn="{StaticResource MaterialDesignDataGrid}">
+        <Setter Property="RowHeight" Value="30" />
+        <Setter Property="HeadersVisibility" Value="Column" />
+        <Setter Property="AutoGenerateColumns" Value="False" />
+        <Setter Property="IsReadOnly" Value="True" />
+        <Setter Property="CanUserAddRows" Value="False" />
+        <Setter Property="CanUserDeleteRows" Value="False" />
+        <Setter Property="SelectionMode" Value="Single" />
+        <Setter Property="EnableColumnVirtualization" Value="True" />
+    </Style>
+</ResourceDictionary>

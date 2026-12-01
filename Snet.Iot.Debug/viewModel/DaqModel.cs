@@ -25,7 +25,7 @@ using Snet.Model.@enum;
 using Snet.Model.@interface;
 using Snet.Omron;
 using Snet.Opc.da.client;
-using Snet.Opc.da.http;
+using Snet.Opc.da.http.client;
 using Snet.Opc.ua.client;
 using Snet.OrientalMotor;
 using Snet.Panasonic;
@@ -658,8 +658,8 @@ namespace Snet.Iot.Debug.viewModel
                 case "OpcDaHttp":
                     {
                         InteractionVisibility = Visibility.Collapsed;
-                        var obj = new OpcDaHttpData.Basics();
-                        daq = new OpcDaHttpOperate(obj);
+                        var obj = new OpcDaHttpClientData.Basics();
+                        daq = new OpcDaHttpClientOperate(obj);
                         BasicsData = obj;
                         break;
                     }

@@ -1,6 +1,12 @@
 using Microsoft.Extensions.DependencyInjection;
 using Snet.Iot.Debug.model;
 using Snet.Iot.Debug.view;
+using Snet.Iot.Debug.view.iec;
+using Snet.Iot.Debug.viewModel;
+using Snet.PQDIF;
+using System.Net;
+using System.Net.Sockets;
+using System.Text.Json;
 using Snet.Windows.Core.handler;
 using System.Reflection;
 using System.Windows;
@@ -84,6 +90,9 @@ public sealed class NavigationLoadedTests
         {
             services.AddTransient<Daq>();
             services.AddTransient<Svg>();
+            services.AddTransient<IecWorkspace>();
+            services.AddTransient<DaHttpClient>();
+            services.AddTransient<DaHttpService>();
         });
         App.tabDeviceModel = null;
 
@@ -160,6 +169,7 @@ public sealed class NavigationLoadedTests
             DrainDispatcher();
             AssertShowing(navigation, "关于");
             Assert.AreEqual(1, App.tabDeviceModel!.Devices.Count(tab => tab.NameKey == "关于"));
+            VerifyProtocolPages(navigation, model);
         }
         finally
         {
@@ -168,6 +178,90 @@ public sealed class NavigationLoadedTests
             window.Close();
             SkinHandler.SetSkin(initialSkin);
         }
+    }
+
+    /// <summary>从三个菜单进入真实工作区，验证四种 IEC 协议、HTTP 请求及关闭服务后的端口复用。</summary>
+    private static void VerifyProtocolPages(NavigationView navigation, MainWindowModel model)
+    {
+        TabControlDeviceModel Open(string groupName, string tag)
+        {
+            var group = navigation.MenuItems.OfType<NavigationViewItem>().Single(g => g.ContentStringFormat == groupName);
+            if (!group.IsExpanded) Click(group);
+            DrainDispatcher();
+            Click(group.MenuItems.OfType<NavigationViewItem>().Single(item => item.TargetPageTag == tag));
+            WaitFor(model.NavigationView_SelectionChanged.ExecutionTask!);
+            DrainDispatcher();
+            return AssertShowing(navigation, tag);
+        }
+
+        var iecTab = Open("工具", "IecWorkspace");
+        var workspace = (IecWorkspaceModel)iecTab.Content.DataContext;
+        var selector = (Snet.Windows.Controls.combobox.ComboBoxControl)iecTab.Content.FindName("ProtocolSelector");
+        var badge = (Snet.Windows.Controls.property.wpf.TextBlockEx)iecTab.Content.FindName("ConnectionBadge");
+        var connectionIcon = (MaterialDesignThemes.Wpf.PackIcon)iecTab.Content.FindName("ConnectionIcon");
+        Assert.AreEqual(MaterialDesignThemes.Wpf.PackIconKind.LinkVariantOff, connectionIcon.Kind);
+        var window = (MainWindow)Window.GetWindow(navigation);
+        var originalTextColor = ((System.Windows.Media.SolidColorBrush)badge.Foreground).Color;
+        WaitFor(window.SkinCommand.ExecuteAsync(null));
+        DrainDispatcher();
+        Assert.AreSame(iecTab, AssertShowing(navigation, "IecWorkspace"));
+        Assert.AreNotEqual(originalTextColor, ((System.Windows.Media.SolidColorBrush)badge.Foreground).Color);
+        WaitFor(window.SkinCommand.ExecuteAsync(null));
+        DrainDispatcher();
+        Assert.IsTrue(selector.IsVisible);
+        var portInput = (Snet.Windows.Controls.property.wpf.TextBoxEx)iecTab.Content.FindName("PortInput");
+        portInput.SetCurrentValue(System.Windows.Controls.TextBox.TextProperty, "abc");
+        Assert.IsTrue(workspace.HasInputErrors);
+        portInput.SetCurrentValue(System.Windows.Controls.TextBox.TextProperty, "102");
+        Assert.IsFalse(workspace.HasInputErrors);
+        void RunIec(string action)
+        {
+            WaitFor(workspace.RunCommand.ExecuteAsync(action));
+            Assert.AreEqual("成功", workspace.Operations[0].Status, workspace.Operations[0].Message);
+        }
+        Assert.IsTrue(workspace.IsIec61850);
+        var properties = (Snet.Windows.Controls.property.PropertyControl)iecTab.Content.FindName("StatusGrid");
+        Assert.AreSame(workspace.MmsStatus, properties.BasicsData);
+        Assert.AreEqual(workspace.Host, workspace.MmsStatus.Host);
+        Assert.AreEqual(workspace.Port, workspace.MmsStatus.Port);
+        Assert.IsTrue(System.ComponentModel.TypeDescriptor.GetProperties(properties.BasicsData).Cast<System.ComponentModel.PropertyDescriptor>().All(p => p.IsReadOnly));
+        foreach (var protocol in IecWorkspaceModel.Protocols.Where(p => p != PQDIFData.ProtocolType.IEC61850))
+        {
+            selector.SetCurrentValue(Snet.Windows.Controls.combobox.ComboBoxControl.SelectedItemProperty, protocol);
+            DrainDispatcher();
+            Assert.AreEqual(protocol, workspace.SelectedProtocol);
+            workspace.IecSettings.UseSimulator = true;
+            RunIec("Connect");
+            DrainDispatcher();
+            Assert.AreEqual(MaterialDesignThemes.Wpf.PackIconKind.LinkVariant, connectionIcon.Kind);
+            RunIec("IecGi");
+            RunIec("IecPoints");
+            Assert.IsNotEmpty(workspace.IecPoints);
+            RunIec("Disconnect");
+            DrainDispatcher();
+            Assert.AreEqual(MaterialDesignThemes.Wpf.PackIconKind.LinkVariantOff, connectionIcon.Kind);
+        }
+
+        using var reservation = new TcpListener(IPAddress.Loopback, 0);
+        reservation.Start();
+        var port = ((IPEndPoint)reservation.LocalEndpoint).Port.ToString();
+        reservation.Stop();
+        var serviceTab = Open("通信服务端", "DaHttpService");
+        var service = (DaHttpServiceModel)serviceTab.Content.DataContext;
+        service.Port = port;
+        WaitFor(service.RunCommand.ExecuteAsync("Start"));
+        Assert.IsFalse(service.CanConfigure, service.Result);
+        var client = (DaHttpClientModel)Open("通信", "DaHttpClient").Content.DataContext;
+        client.Port = port;
+        client.Method = Snet.Opc.da.http.client.OpcDaHttpClientData.RequestMethod.ReqGetConnectStatusOfOPC;
+        WaitFor(client.SendCommand.ExecuteAsync(null));
+        using var response = JsonDocument.Parse(client.Result);
+        Assert.AreEqual("disconnected", response.RootElement.GetProperty("connectstatus").GetString());
+        WaitFor(App.tabDeviceModel!.CloseTabCommand.ExecuteAsync(serviceTab));
+        var reopened = (DaHttpServiceModel)Open("通信服务端", "DaHttpService").Content.DataContext;
+        reopened.Port = port;
+        WaitFor(reopened.RunCommand.ExecuteAsync("Start"));
+        Assert.IsFalse(reopened.CanConfigure, reopened.Result);
     }
 
     /// <summary>检查右侧显示的真实 WPF 页签与模型选中项一致。</summary>
