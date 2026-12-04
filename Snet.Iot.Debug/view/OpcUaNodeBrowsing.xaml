@@ -15,6 +15,9 @@
     Padding="30"
     snet:ResxLocalizationProvider.DefaultAssembly="Snet.Iot.Debug"
     snet:ResxLocalizationProvider.DefaultDictionary="Language">
+    <UserControl.Resources>
+        <ResourceDictionary Source="/Snet.Iot.Debug;component/view/TableCells.xaml"/>
+    </UserControl.Resources>
     <UserControl.DataContext>
         <model:OpcUaNodeBrowsingModel />
     </UserControl.DataContext>
@@ -284,6 +287,7 @@
                         CanUserResizeColumns="False"
                         CanUserResizeRows="False"
                         CanUserSortColumns="False"
+                        RowHeight="NaN"
                         ColumnHeaderHeight="40"
                         GridLinesVisibility="None"
                         HeadersVisibility="Column"
@@ -353,7 +357,9 @@
                         </DataGrid.ContextMenu>
                         <DataGrid.Columns>
                             <DataGridTextColumn
-                                Width="*"
+                                Width="2*"
+                                MinWidth="170"
+                                ElementStyle="{StaticResource WrappedTableText}"
                                 snet:ResxLocalizationProvider.DefaultAssembly="Snet.Iot.Debug"
                                 snet:ResxLocalizationProvider.DefaultDictionary="Language"
                                 Binding="{Binding Address}"
@@ -381,7 +387,9 @@
                                 </DataGridTextColumn.Header>
                             </DataGridTextColumn>
                             <DataGridTextColumn
-                                Width="150"
+                                Width="2*"
+                                MinWidth="140"
+                                ElementStyle="{StaticResource WrappedTableText}"
                                 snet:ResxLocalizationProvider.DefaultAssembly="Snet.Iot.Debug"
                                 snet:ResxLocalizationProvider.DefaultDictionary="Language"
                                 Binding="{Binding Value}"
@@ -409,7 +417,7 @@
                                 </DataGridTextColumn.Header>
                             </DataGridTextColumn>
                             <DataGridTextColumn
-                                Width="120"
+                                Width="Auto"
                                 snet:ResxLocalizationProvider.DefaultAssembly="Snet.Iot.Debug"
                                 snet:ResxLocalizationProvider.DefaultDictionary="Language"
                                 Binding="{Binding Type}"
@@ -437,7 +445,7 @@
                                 </DataGridTextColumn.Header>
                             </DataGridTextColumn>
                             <DataGridTextColumn
-                                Width="150"
+                                Width="Auto"
                                 snet:ResxLocalizationProvider.DefaultAssembly="Snet.Iot.Debug"
                                 snet:ResxLocalizationProvider.DefaultDictionary="Language"
                                 Binding="{Binding AccessLevel}"
@@ -465,7 +473,9 @@
                                 </DataGridTextColumn.Header>
                             </DataGridTextColumn>
                             <DataGridTextColumn
-                                Width="100"
+                                Width="*"
+                                MinWidth="145"
+                                ElementStyle="{StaticResource WrappedTableText}"
                                 snet:ResxLocalizationProvider.DefaultAssembly="Snet.Iot.Debug"
                                 snet:ResxLocalizationProvider.DefaultDictionary="Language"
                                 Binding="{Binding Description}"

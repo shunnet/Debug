@@ -1826,7 +1826,4 @@ CA={2}, IOA={3}, FUN={4}, INF={5}, Q={6}
   <data name="IecProtocolState" xml:space="preserve">
     <value>{0} · </value>
   </data>
-  <data name="DaServerNameHint" xml:space="preserve">
-    <value>此处显示默认服务名。实际连接使用采集客户端请求中的 opcname。</value>
-  </data>
 </root>

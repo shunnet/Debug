@@ -2,8 +2,10 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
     xmlns:snet="https://snet.cn"
+    xmlns:iec="clr-namespace:Snet.Iot.Debug.view.iec"
     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
     <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Snet.Iot.Debug;component/view/TableCells.xaml"/>
         <ResourceDictionary Source="pack://application:,,,/Snet.Windows.Controls;component/property/wpf/Controls/TextBlockEx/Generic.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Snet.Windows.Controls;component/property/wpf/Controls/DockPanelSplitter/Generic.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Snet.Windows.Controls;component/property/wpf/TreeListBox/Generic.xaml" />
@@ -19,7 +21,14 @@
     <Style x:Key="DebugSectionCard" TargetType="GroupBox" BasedOn="{StaticResource DebugPageCard}">
         <Setter Property="md:ElevationAssist.Elevation" Value="Dp2" />
     </Style>
-    <Style x:Key="PageAction" TargetType="ui:Button" BasedOn="{StaticResource MaterialDesignFlatSecondaryButton}">
+    <Style x:Key="ProtocolStatusLight" TargetType="snet:LedGaugeControl">
+        <Setter Property="Width" Value="25"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Color" Value="Green"/>
+        <Setter Property="OffLightness" Value="0.1"/>
+    </Style>
+    <Style x:Key="PageAction" TargetType="Button" BasedOn="{StaticResource MaterialDesignFlatSecondaryButton}">
         <Setter Property="MinWidth" Value="74" />
         <Setter Property="Height" Value="30" />
         <Setter Property="Padding" Value="6,0" />
@@ -61,7 +70,26 @@
         <Setter Property="MoveFocusOnEnter" Value="False" />
         <Setter Property="UpdateBindingOnEnter" Value="False" />
     </Style>
-    <Style TargetType="snet:TextBoxControl"><Setter Property="Margin" Value="4" /></Style>
+    <Style TargetType="snet:TextBoxControl">
+        <Setter Property="Margin" Value="4" />
+        <Setter Property="iec:IecControls.UpdateTextOnChange" Value="True" />
+    </Style>
+    <Style x:Key="IecActionButton" TargetType="Button" BasedOn="{StaticResource MaterialDesignFlatSecondaryButton}">
+        <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}"/>
+    </Style>
+    <Style TargetType="snet:ButtonControl">
+        <Setter Property="iec:IecControls.InnerButtonStyle" Value="{DynamicResource IecActionButton}"/>
+        <Setter Property="Margin" Value="4" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <!-- 标题栏按钮的悬浮与按下状态由内部按钮模板绘制，外层只负责尺寸和贴边。 -->
+    <Style x:Key="IecHeaderAction" TargetType="snet:ButtonControl" BasedOn="{StaticResource {x:Type snet:ButtonControl}}">
+        <Setter Property="MinWidth" Value="74" />
+        <Setter Property="Height" Value="30" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="iec:IecControls.InnerButtonStyle" Value="{DynamicResource PageAction}"/>
+    </Style>
     <Style TargetType="snet:ComboBoxControl"><Setter Property="Margin" Value="4" /></Style>
     <Style TargetType="ui:Button" BasedOn="{StaticResource DefaultButtonStyle}">
         <Setter Property="Margin" Value="4" />
@@ -72,22 +100,65 @@
         <Setter Property="MinWidth" Value="0" />
         <Setter Property="Height" Value="34" />
     </Style>
-    <!-- 协议子页较多，窄窗口中允许标题换行，保留所有入口。 -->
+    <!-- 选中协议页签时只显示底部标记，标题保持在可水平滚动的同一行。 -->
+    <Style x:Key="ProtocolTabItem" TargetType="ui:TabViewItem">
+        <Setter Property="Padding" Value="9,5"/>
+        <Setter Property="Margin" Value="2"/>
+        <Setter Property="MinHeight" Value="32"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ui:TabViewItem">
+                    <Grid Background="Transparent">
+                        <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" Margin="{TemplateBinding Padding}"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        <Border x:Name="SelectionMark" Width="26" Height="3" CornerRadius="1.5" VerticalAlignment="Bottom"
+                                Background="{DynamicResource SystemAccentColorBrush}" Visibility="Collapsed"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="SelectionMark" Property="Visibility" Value="Visible"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- 协议子页始终排成一行，宽度不足时横向滚动。 -->
     <Style x:Key="ProtocolTabs" TargetType="ui:TabView">
+        <Setter Property="ItemContainerStyle" Value="{StaticResource ProtocolTabItem}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ui:TabView">
                     <DockPanel>
-                        <WrapPanel DockPanel.Dock="Top" IsItemsHost="True" KeyboardNavigation.TabIndex="1"
-                                   Background="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+                        <Border DockPanel.Dock="Top" Padding="3,2" CornerRadius="5" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
+                            <iec:ProtocolTabStrip x:Name="HeaderScroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Focusable="False">
+                                <StackPanel Orientation="Horizontal" IsItemsHost="True" KeyboardNavigation.TabIndex="1"
+                                            KeyboardNavigation.DirectionalNavigation="Cycle"/>
+                            </iec:ProtocolTabStrip>
+                        </Border>
                         <ContentPresenter x:Name="PART_SelectedContentHost" ContentSource="SelectedContent" />
                     </DockPanel>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>
+    <!-- 行高随换行文本增长；窄窗口允许横向滚动，为表头图标和复选框保留空间。 -->
     <Style TargetType="ui:DataGrid" BasedOn="{StaticResource MaterialDesignDataGrid}">
-        <Setter Property="RowHeight" Value="30" />
+        <Setter Property="RowHeight" Value="NaN" />
+        <Setter Property="MinColumnWidth" Value="80" />
+        <Setter Property="MinRowHeight" Value="30" />
+        <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel" />
+        <Setter Property="HorizontalScrollBarVisibility" Value="Auto" />
+        <Setter Property="ColumnHeaderStyle">
+            <Setter.Value>
+                <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource MaterialDesignDataGridColumnHeader}">
+                    <Setter Property="Padding" Value="8,4"/>
+                </Style>
+            </Setter.Value>
+        </Setter>
         <Setter Property="HeadersVisibility" Value="Column" />
         <Setter Property="AutoGenerateColumns" Value="False" />
         <Setter Property="IsReadOnly" Value="True" />

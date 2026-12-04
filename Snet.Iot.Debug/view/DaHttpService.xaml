@@ -1,51 +1,127 @@
-<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes" xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" xmlns:snet="https://snet.cn" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             snet:ResxLocalizationProvider.DefaultAssembly="Snet.Iot.Debug" snet:ResxLocalizationProvider.DefaultDictionary="Language" x:Class="Snet.Iot.Debug.view.DaHttpService">
+﻿<UserControl
+    x:Class="Snet.Iot.Debug.view.DaHttpService"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+    xmlns:snet="https://snet.cn"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    snet:ResxLocalizationProvider.DefaultAssembly="Snet.Iot.Debug"
+    snet:ResxLocalizationProvider.DefaultDictionary="Language">
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="/Snet.Iot.Debug;component/view/ProtocolControls.xaml"/>
+                <ResourceDictionary Source="/Snet.Iot.Debug;component/view/ProtocolControls.xaml" />
             </ResourceDictionary.MergedDictionaries>
+            <Style x:Key="ServiceHeaderAction" TargetType="ui:Button" BasedOn="{StaticResource PageAction}">
+                <Setter Property="Height" Value="Auto" />
+                <Setter Property="MinWidth" Value="80" />
+                <Setter Property="VerticalAlignment" Value="Stretch" />
+            </Style>
             <DataTemplate x:Key="OpcServerNameTemplate">
-                <StackPanel>
-                    <snet:TextBoxEx IsReadOnly="True" Text="{Binding Mode=OneWay}"/>
-                    <snet:TextBlockEx Margin="4,0,4,4" Text="{snet:Loc DaServerNameHint}" TextWrapping="Wrap"
-                                      Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
-                </StackPanel>
+                <snet:TextBoxEx IsReadOnly="True" Text="{Binding Mode=OneWay}" />
             </DataTemplate>
         </ResourceDictionary>
     </UserControl.Resources>
-    <GroupBox Style="{StaticResource DebugPageCard}" md:GroupBoxAssist.HeaderPadding="7,0">
+    <GroupBox md:GroupBoxAssist.HeaderPadding="7,0,0,0" Style="{StaticResource DebugPageCard}">
         <GroupBox.Header>
             <Grid MinHeight="32">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
-                <ContentControl x:Name="Heading" Style="{StaticResource IconLabel}" Tag="Tools" Content="{snet:Loc DaHttpService}" VerticalAlignment="Center"/>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                    <ui:Button Command="{Binding RunCommand}" CommandParameter="Start" Style="{StaticResource PageAction}">
-                        <ContentControl Content="{snet:Loc DaStart}" Tag="LinkVariant" Style="{StaticResource IconLabel}"/>
+                <ContentControl
+                    x:Name="Heading"
+                    VerticalAlignment="Center"
+                    Content="{snet:Loc DaHttpService}"
+                    Style="{StaticResource IconLabel}"
+                    Tag="Tools" />
+                <StackPanel
+                    Grid.Column="1"
+                    Orientation="Horizontal">
+                    <ui:Button
+                        Command="{Binding RunCommand}"
+                        CommandParameter="Start"
+                        Style="{StaticResource ServiceHeaderAction}">
+                        <ContentControl
+                            Content="{snet:Loc DaStart}"
+                            Style="{StaticResource IconLabel}"
+                            Tag="LinkVariant" />
                     </ui:Button>
-                    <ui:Button Command="{Binding RunCommand}" CommandParameter="Stop" Style="{StaticResource PageAction}">
-                        <ContentControl Content="{snet:Loc DaStop}" Tag="LinkVariantOff" Style="{StaticResource IconLabel}"/>
+                    <ui:Button
+                        Command="{Binding RunCommand}"
+                        CommandParameter="Stop"
+                        Style="{StaticResource ServiceHeaderAction}">
+                        <ContentControl
+                            Content="{snet:Loc DaStop}"
+                            Style="{StaticResource IconLabel}"
+                            Tag="LinkVariantOff" />
                     </ui:Button>
-                    <ui:Button Command="{Binding RunCommand}" CommandParameter="Status" Style="{StaticResource PageAction}">
-                        <ContentControl Content="{snet:Loc DaRefresh}" Tag="Refresh" Style="{StaticResource IconLabel}"/>
+                    <ui:Button
+                        Command="{Binding RunCommand}"
+                        CommandParameter="Status"
+                        md:ButtonAssist.CornerRadius="0,5,0,0"
+                        Style="{StaticResource ServiceHeaderAction}">
+                        <ContentControl
+                            Content="{snet:Loc DaRefresh}"
+                            Style="{StaticResource IconLabel}"
+                            Tag="Refresh" />
                     </ui:Button>
                 </StackPanel>
             </Grid>
         </GroupBox.Header>
         <DockPanel>
-            <GroupBox DockPanel.Dock="Bottom" Style="{StaticResource DebugSectionCard}" Margin="10,4,10,10">
-                <GroupBox.Header>
-                    <ContentControl Content="{snet:Loc DaStatus}" Tag="CheckCircleOutline" Style="{StaticResource IconLabel}"/>
-                </GroupBox.Header>
-                <snet:TextBoxEx Text="{Binding Result, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"/>
-            </GroupBox>
-            <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <snet:PropertyControl x:Name="ParametersPanel" Margin="10,10,10,4"
-                                  BasicsData="{Binding Settings, Mode=OneWay}" IsEnabled="{Binding CanConfigure}"/>
-            </ScrollViewer>
+            <Border DockPanel.Dock="Bottom" Padding="5"
+                    BorderBrush="{DynamicResource MaterialDesign.Brush.Primary}" BorderThickness="0,1,0,0">
+                <snet:LedGaugeControl x:Name="ListenerIndicator" Margin="10,0,0,0" Style="{StaticResource ProtocolStatusLight}"
+                                      IsFlashing="{Binding IsListening, Mode=OneWay}"
+                                      ToolTip="{Binding Result}" AutomationProperties.Name="{Binding Result}" />
+            </Border>
+            <md:Card Margin="10,5,10,10">
+                <TabControl x:Name="ServiceTabs"
+                            md:NavigationRailAssist.ShowSelectionBackground="True"
+                            Background="Transparent" BorderBrush="Transparent" BorderThickness="0"
+                            SelectedIndex="{Binding TabSelectedIndex, Mode=TwoWay}"
+                            Style="{StaticResource MaterialDesignNavigationRailTabControl}" TabStripPlacement="Left">
+                    <TabItem>
+                        <TabItem.Header>
+                            <StackPanel>
+                                <md:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="Tune" />
+                                <TextBlock HorizontalAlignment="Center" Text="{snet:Loc 参数}" />
+                            </StackPanel>
+                        </TabItem.Header>
+                        <ScrollViewer Margin="10,0,0,0" VerticalScrollBarVisibility="Auto">
+                            <snet:PropertyControl x:Name="ParametersPanel" BasicsData="{Binding Settings, Mode=OneWay}"
+                                                  IsEnabled="{Binding CanConfigure}" />
+                        </ScrollViewer>
+                    </TabItem>
+                    <TabItem>
+                        <TabItem.Header>
+                            <StackPanel>
+                                <md:PackIcon Width="24" Height="24" HorizontalAlignment="Center" Kind="MessageAlertOutline" />
+                                <TextBlock HorizontalAlignment="Center" Text="{snet:Loc 信息}" />
+                            </StackPanel>
+                        </TabItem.Header>
+                        <GroupBox Margin="10,0,0,0" md:GroupBoxAssist.HeaderPadding="7,0,0,0" Style="{StaticResource DebugSectionCard}">
+                            <GroupBox.Header>
+                                <DockPanel MinHeight="32">
+                                    <ui:Button DockPanel.Dock="Right" md:ButtonAssist.CornerRadius="0,5,0,0" Command="{Binding ClearLogCommand}" Style="{StaticResource ServiceHeaderAction}">
+                                        <ContentControl Content="{snet:Loc 清空}" Style="{StaticResource IconLabel}" Tag="DeleteOutline" />
+                                    </ui:Button>
+                                    <ContentControl Content="{snet:Loc 信息}" Style="{StaticResource IconLabel}" Tag="MessageAlertOutline" />
+                                </DockPanel>
+                            </GroupBox.Header>
+                            <snet:TextEditorControl x:Name="RequestEditor" Document="{Binding RequestLog, Mode=OneWay}"
+                                                    IsReadOnly="True" TextChanged="RequestEditor_TextChanged" Padding="8"
+                                                    FontFamily="Consolas, Microsoft YaHei UI" FontSize="13" WordWrap="True">
+                                <snet:TextEditorControl.Resources>
+                                    <Style BasedOn="{StaticResource UiScrollViewer}" TargetType="ScrollViewer" />
+                                    <Style BasedOn="{StaticResource UiScrollBar}" TargetType="ScrollBar" />
+                                </snet:TextEditorControl.Resources>
+                            </snet:TextEditorControl>
+                        </GroupBox>
+                    </TabItem>
+                </TabControl>
+            </md:Card>
         </DockPanel>
     </GroupBox>
 </UserControl>

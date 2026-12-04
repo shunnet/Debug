@@ -20,7 +20,7 @@ namespace Snet.Iot.Debug.view.iec;
 public partial class IecWorkspaceModel : BindNotify, IAsyncDisposable
 {
     /// <summary>属性面板的稳定数据源，轮询仅更新值。</summary>
-    public MmsConnectionProperties MmsStatus { get; } = new();
+    public MmsConnectionProperties MmsStatus { get; }
 
     private PQDIFOperate _client;
     private readonly DispatcherTimer _timer;
@@ -45,6 +45,7 @@ public partial class IecWorkspaceModel : BindNotify, IAsyncDisposable
     /// <summary>初始化离线界面；不发起网络请求。</summary>
     public IecWorkspaceModel()
     {
+        MmsStatus = new(this);
         DemoLog.Initialize();
         InitializeIecViews();
         _client = CreateClient();

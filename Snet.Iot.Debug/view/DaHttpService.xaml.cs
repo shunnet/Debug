@@ -1,78 +1,47 @@
+﻿using Snet.Core.communication.net.http.service;
 using Snet.Iot.Debug.viewModel;
-using Snet.Windows.Controls.property;
-using Snet.Windows.Controls.property.wpf;
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
-using System.Globalization;
-using Snet.Core.communication.net.http.service;
 using Snet.Opc.da.client;
 using Snet.Opc.da.http.service;
+using Snet.Windows.Controls.handler;
+using System.Windows.Controls;
 
 namespace Snet.Iot.Debug.view;
 
 /// <summary>绑定驱动自身的配置，嵌套 OPC DA 参数也使用同一套属性控件。</summary>
 public partial class DaHttpService : UserControl
 {
+    /// <summary>信息编辑器的语法着色处理器，编辑器卸载时释放，重新加载时重建。</summary>
+    private EditHandler? requestEditorHandler;
+
+    /// <summary>配置嵌套 DA 属性的编辑方式，连接信息编辑器的着色生命周期，并创建页签模型。</summary>
     public DaHttpService()
     {
         InitializeComponent();
-        ((PropertyGrid)ParametersPanel.FindName("propertyGrid")).ControlFactory = new SettingsControlFactory();
+        ParametersPanel.ConfigureEditors(editors =>
+        {
+            editors.AutoUpdateText = true;
+            editors.Nested(nameof(OpcDaHttpServiceData.Basics.HttpService), http =>
+            {
+                http.StringLines(nameof(HttpServiceData.Basics.AllowedOrigins), 60);
+                http.ReadOnlyLines<HttpServiceData.AbsolutePathsModel>(nameof(HttpServiceData.Basics.AbsolutePaths), 104,
+                    route => $"{route.Method} {route.Path}");
+            });
+            editors.Nested(nameof(OpcDaHttpServiceData.Basics.OpcDa), da =>
+            {
+                da.Template(nameof(OpcDaClientData.Basics.SName), "OpcServerNameTemplate");
+                da.Password(nameof(OpcDaClientData.Basics.Password));
+            });
+        });
+        RequestEditor.Loaded += (_, _) => requestEditorHandler ??= new EditHandler(RequestEditor, App.EditModels, color: ("#454545", "#FEFEFE"));
+        RequestEditor.Unloaded += (_, _) =>
+        {
+            requestEditorHandler?.Dispose();
+            requestEditorHandler = null;
+        };
         DataContext = new DaHttpServiceModel();
     }
 
-    private sealed class SettingsControlFactory : PropertyGridControlFactory
-    {
-        public override FrameworkElement CreateControl(PropertyItem property, PropertyControlFactoryOptions options)
-        {
-            switch (property.PropertyName)
-            {
-                case nameof(OpcDaHttpServiceData.Basics.OpcDa):
-                    var nested = new PropertyControl();
-                    ((PropertyGrid)nested.FindName("propertyGrid")).ControlFactory = this;
-                    nested.SetBinding(PropertyControl.BasicsDataProperty, property.CreateBinding());
-                    return nested;
-                case nameof(OpcDaClientData.Basics.SName):
-                    var serverName = new ContentControl();
-                    serverName.SetResourceReference(ContentControl.ContentTemplateProperty, "OpcServerNameTemplate");
-                    serverName.SetBinding(ContentControl.ContentProperty, property.CreateBinding());
-                    return serverName;
-                case nameof(OpcDaClientData.Basics.Password):
-                    return CreatePasswordControl(property);
-                case nameof(HttpServiceData.Basics.AllowedOrigins):
-                case nameof(HttpServiceData.Basics.AbsolutePaths):
-                    bool routes = property.PropertyName == nameof(HttpServiceData.Basics.AbsolutePaths);
-                    var editor = new TextBoxEx
-                    {
-                        AcceptsReturn = true,
-                        IsReadOnly = routes,
-                        Height = routes ? 104 : 60,
-                        VerticalContentAlignment = VerticalAlignment.Top,
-                        VerticalScrollBarVisibility = ScrollBarVisibility.Auto
-                    };
-                    var binding = property.CreateBinding(UpdateSourceTrigger.PropertyChanged);
-                    binding.Mode = routes ? BindingMode.OneWay : BindingMode.TwoWay;
-                    binding.Converter = new LinesConverter();
-                    editor.SetBinding(TextBox.TextProperty, binding);
-                    return editor;
-                default:
-                    property.AutoUpdateText = true;
-                    return base.CreateControl(property, options);
-            }
-        }
-    }
-
-    /// <summary>每行编辑一个允许来源；驱动定义的接口按请求方法和实际路径展示。</summary>
-    private sealed class LinesConverter : IValueConverter
-    {
-        public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value switch
-        {
-            IEnumerable<string> origins => string.Join(Environment.NewLine, origins),
-            IEnumerable<HttpServiceData.AbsolutePathsModel> paths => string.Join(Environment.NewLine, paths.Select(p => $"{p.Method} {p.Path}")),
-            _ => ""
-        };
-
-        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
-            ((string)value).Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
-    }
+    /// <summary>日志文档更新后将触发事件的编辑器滚动到末尾，显示最新消息。</summary>
+    private void RequestEditor_TextChanged(object sender, EventArgs e) =>
+        ((Snet.Windows.Controls.edit.TextEditorControl)sender).ScrollToEnd();
 }

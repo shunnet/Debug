@@ -1,4 +1,4 @@
-<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes" xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:snet="https://snet.cn" xmlns:local="clr-namespace:Snet.Iot.Debug.view.iec"
+﻿<UserControl xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes" xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:snet="https://snet.cn" xmlns:local="clr-namespace:Snet.Iot.Debug.view.iec"
              snet:ResxLocalizationProvider.DefaultAssembly="Snet.Iot.Debug" snet:ResxLocalizationProvider.DefaultDictionary="Language" x:Class="Snet.Iot.Debug.view.iec.Iec60870View">
     <UserControl.Resources>
         <ResourceDictionary>
@@ -9,95 +9,26 @@
         </ResourceDictionary>
     </UserControl.Resources>
     <ui:TabView x:Name="IecTabs" Style="{StaticResource ProtocolTabs}">
+        <ui:TabViewItem x:Name="IecParametersTab" AutomationProperties.Name="{snet:Loc 参数}">
+            <ui:TabViewItem.Header>
+                <ContentControl Content="{snet:Loc 参数}" Style="{StaticResource IconLabel}" Tag="Tune"/>
+            </ui:TabViewItem.Header>
+            <DockPanel Margin="18,8">
+                <DockPanel DockPanel.Dock="Top" LastChildFill="True">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <snet:ButtonControl x:Name="IecConnectButton" Command="{Binding RunCommand}" local:IecControls.CommandParameter="Connect" Content="{snet:Loc IecConnect}" Icon="{DynamicResource Connect}"/>
+                        <snet:ButtonControl x:Name="IecLinkButton" Command="{Binding RunCommand}" local:IecControls.CommandParameter="IecLink" Content="{snet:Loc IecTestLink}" Icon="{DynamicResource Function}"/>
+                    </StackPanel>
+                    <snet:TextBlockEx Text="{snet:Loc IecSerialLinkHelp}" Style="{DynamicResource Hint}" VerticalAlignment="Center"/>
+                </DockPanel>
+                <snet:PropertyControl x:Name="IecParametersGrid" BasicsData="{Binding LinkParameters, Mode=OneWay}" IsEnabled="{Binding CanEdit}" Margin="6,0"/>
+            </DockPanel>
+        </ui:TabViewItem>
         <ui:TabViewItem x:Name="IecLinkTab" AutomationProperties.Name="{snet:Loc IecLinkStatus}">
             <ui:TabViewItem.Header>
                 <ContentControl Content="{snet:Loc IecLinkStatus}" Style="{StaticResource IconLabel}" Tag="LanConnect"/>
             </ui:TabViewItem.Header>
-            <Grid Margin="18,8">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="200"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
-                <WrapPanel>
-                    <ContentControl Style="{DynamicResource Section}" Content="{snet:Loc IecMasterSettingsAndLinkStatus}" Tag="LanConnect"/>
-                    <ui:Button x:Name="IecConnectButton" Command="{Binding RunCommand}" CommandParameter="Connect">
-                        <ContentControl Content="{snet:Loc IecConnect}" Tag="LinkVariant" Style="{StaticResource IconLabel}"/>
-                    </ui:Button>
-                    <ui:Button x:Name="IecLinkButton" Command="{Binding RunCommand}" CommandParameter="IecLink">
-                        <ContentControl Content="{snet:Loc IecTestLink}" Tag="Function" Style="{StaticResource IconLabel}"/>
-                    </ui:Button>
-                </WrapPanel>
-                <ui:DynamicScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-                    <StackPanel IsEnabled="{Binding CanEdit}">
-                        <WrapPanel>
-                            <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecHost}" Tag="Server" Style="{StaticResource IconLabel}"/>
-                            <snet:TextBoxControl x:Name="IecHostInput" Width="150" Text="{Binding Host, UpdateSourceTrigger=PropertyChanged}"/>
-                            <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecPort}" Tag="LanConnect" Style="{StaticResource IconLabel}"/>
-                            <snet:TextBoxEx x:Name="IecPortInput" Width="70" Text="{Binding Port, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}"/>
-                            <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecConnectTimeoutMs}" Tag="ClockOutline" Style="{StaticResource IconLabel}"/>
-                            <snet:TextBoxEx Width="85" Text="{Binding ConnectTimeout, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}"/>
-                            <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecRequestTimeoutMs}" Tag="ClockOutline" Style="{StaticResource IconLabel}"/>
-                            <snet:TextBoxEx Width="85" Text="{Binding RequestTimeout, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}"/>
-                            <ui:ToggleSwitch x:Name="IecSimulatorInput" IsChecked="{Binding IecSettings.UseSimulator}" VerticalAlignment="Center" Margin="12,4">
-                                <ui:ToggleSwitch.Content>
-                                    <ContentControl Content="{snet:Loc IecUseBuiltInSimulator}" Style="{StaticResource IconLabel}" Tag="Details"/>
-                                </ui:ToggleSwitch.Content>
-                            </ui:ToggleSwitch>
-                        </WrapPanel>
-                        <WrapPanel Visibility="{Binding IsSerial, Converter={StaticResource VisibleWhen}}">
-                            <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecSerialPortSettings}" Tag="LanConnect" Style="{StaticResource IconLabel}"/>
-                            <snet:TextBoxControl x:Name="IecSerialInput" Width="250" Text="{Binding IecSettings.SerialPortInfo, UpdateSourceTrigger=PropertyChanged}" ToolTip="{snet:Loc IecSerialSettingsHint}"/>
-                            <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecLinkAddress}" Tag="LanConnect" Style="{StaticResource IconLabel}"/>
-                            <snet:TextBoxEx Width="75" Text="{Binding IecSettings.Station, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}"/>
-                            <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecLinkAddressSizeBytes}" Tag="LanConnect" Style="{StaticResource IconLabel}"/>
-                            <snet:TextBoxEx Width="50" Text="{Binding IecSettings.LinkAddressSize, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}"/>
-                            <ui:ToggleSwitch IsChecked="{Binding IecSettings.RtsEnable}" Margin="8,4" VerticalAlignment="Center">
-                                <ui:ToggleSwitch.Content>
-                                    <ContentControl Content="RTS" Style="{StaticResource IconLabel}" Tag="Details"/>
-                                </ui:ToggleSwitch.Content>
-                            </ui:ToggleSwitch>
-                            <ui:ToggleSwitch IsChecked="{Binding IecSettings.DtrEnable}" Margin="8,4" VerticalAlignment="Center">
-                                <ui:ToggleSwitch.Content>
-                                    <ContentControl Content="DTR" Style="{StaticResource IconLabel}" Tag="Details"/>
-                                </ui:ToggleSwitch.Content>
-                            </ui:ToggleSwitch>
-                        </WrapPanel>
-                        <WrapPanel>
-                            <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecCommonAddressCa}" Tag="Numeric" Style="{StaticResource IconLabel}"/>
-                            <snet:TextBoxEx Width="75" Text="{Binding IecSettings.CommonAddress, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}"/>
-                            <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecPollingIntervalMs}" Tag="Details" Style="{StaticResource IconLabel}"/>
-                            <snet:TextBoxEx Width="80" Text="{Binding IecSettings.HandleInterval, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}"/>
-                            <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecStartupDelayMs}" Tag="Details" Style="{StaticResource IconLabel}"/>
-                            <snet:TextBoxEx Width="80" Text="{Binding IecSettings.SleepTime, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}"/>
-                            <ui:ToggleSwitch IsChecked="{Binding IecSettings.GeneralInterrogationOnConnect}" Margin="10,4" VerticalAlignment="Center">
-                                <ui:ToggleSwitch.Content>
-                                    <ContentControl Content="{snet:Loc IecInterrogateOnConnect}" Style="{StaticResource IconLabel}" Tag="LanConnect"/>
-                                </ui:ToggleSwitch.Content>
-                            </ui:ToggleSwitch>
-                            <ui:ToggleSwitch IsChecked="{Binding IecSettings.ResetLinkOnConnect}" Margin="10,4" VerticalAlignment="Center">
-                                <ui:ToggleSwitch.Content>
-                                    <ContentControl Content="{snet:Loc IecResetLinkOnConnect}" Style="{StaticResource IconLabel}" Tag="LanConnect"/>
-                                </ui:ToggleSwitch.Content>
-                            </ui:ToggleSwitch>
-                        </WrapPanel>
-                        <WrapPanel Visibility="{Binding IsIec10x, Converter={StaticResource VisibleWhen}}">
-                            <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecCotCaIoaSizesBytes}" Tag="Numeric" Style="{StaticResource IconLabel}"/>
-                            <snet:TextBoxEx Width="45" Text="{Binding IecSettings.CauseSize, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}"/>
-                            <snet:TextBoxEx Width="45" Text="{Binding IecSettings.CommonAddressSize, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}"/>
-                            <snet:TextBoxEx Width="45" Text="{Binding IecSettings.InformationObjectAddressSize, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}"/>
-                            <ContentControl Margin="6,2" VerticalAlignment="Center" Content="K / W" Tag="Details" Style="{StaticResource IconLabel}"/>
-                            <snet:TextBoxEx Width="50" Text="{Binding IecSettings.K, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}"/>
-                            <snet:TextBoxEx Width="50" Text="{Binding IecSettings.W, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}"/>
-                            <ContentControl Margin="6,2" VerticalAlignment="Center" Content="t1 / t3 ms" Tag="Details" Style="{StaticResource IconLabel}"/>
-                            <snet:TextBoxEx Width="85" Text="{Binding IecSettings.T1Milliseconds, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}"/>
-                            <snet:TextBoxEx Width="85" Text="{Binding IecSettings.T3Milliseconds, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}"/>
-                        </WrapPanel>
-                        <snet:TextBlockEx Text="{snet:Loc IecSerialLinkHelp}" Style="{DynamicResource Hint}"/>
-                    </StackPanel>
-                </ui:DynamicScrollViewer>
-                <snet:PropertyControl Grid.Row="2" x:Name="IecStatusGrid" BasicsData="{Binding LinkStatus, Mode=OneWay}" Margin="6,0"/>
-            </Grid>
+            <snet:PropertyControl x:Name="IecStatusGrid" BasicsData="{Binding LinkStatus, Mode=OneWay}" Margin="24,8"/>
         </ui:TabViewItem>
         <ui:TabViewItem x:Name="IecPointsTab" AutomationProperties.Name="{snet:Loc IecPointValuesAndInterrogation}">
             <ui:TabViewItem.Header>
@@ -112,52 +43,44 @@
                 <StackPanel IsEnabled="{Binding CanEdit}">
                     <WrapPanel>
                         <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecCommonAddressCa}" Tag="Numeric" Style="{StaticResource IconLabel}"/>
-                        <snet:TextBoxEx Width="90" Text="{Binding IecSettings.CommonAddress, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}"/>
+                        <snet:TextBoxControl Width="113" Text="{Binding LinkParameters.CommonAddress, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}" ClearButtonEnabled="False" Icon="{DynamicResource Address}"/>
                         <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecInterrogationQualifierQoi}" Tag="Numeric" Style="{StaticResource IconLabel}"/>
-                        <snet:TextBoxEx Width="80" Text="{Binding InterrogationQualifier, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}"/>
+                        <snet:TextBoxControl Width="103" Text="{Binding InterrogationQualifier, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}" ClearButtonEnabled="False" Icon="{DynamicResource Config}"/>
                         <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecCounterQualifierQcc}" Tag="Numeric" Style="{StaticResource IconLabel}"/>
-                        <snet:TextBoxEx Width="80" Text="{Binding CounterQualifier, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}"/>
+                        <snet:TextBoxControl Width="103" Text="{Binding CounterQualifier, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}" ClearButtonEnabled="False" Icon="{DynamicResource Config}"/>
                         <ContentControl Margin="6,2" VerticalAlignment="Center" Content="IOA" Tag="Numeric" Style="{StaticResource IconLabel}"/>
-                        <snet:TextBoxEx x:Name="IecIoaInput" Width="100" Text="{Binding Ioa, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}"/>
+                        <snet:TextBoxControl x:Name="IecIoaInput" Width="123" Text="{Binding Ioa, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}" ClearButtonEnabled="False" Icon="{DynamicResource Address}"/>
                     </WrapPanel>
                 </StackPanel>
                 <WrapPanel Grid.Row="1">
-                    <ui:Button x:Name="IecGiButton" Command="{Binding RunCommand}" CommandParameter="IecGi">
-                        <ContentControl Content="{snet:Loc IecGeneralInterrogation}" Tag="Database" Style="{StaticResource IconLabel}"/>
-                    </ui:Button>
-                    <ui:Button Visibility="{Binding IsIec10x, Converter={StaticResource VisibleWhen}}" Command="{Binding RunCommand}" CommandParameter="IecCounter">
-                        <ContentControl Content="{snet:Loc IecCounterInterrogation}" Tag="Function" Style="{StaticResource IconLabel}"/>
-                    </ui:Button>
-                    <ui:Button x:Name="IecReadButton" Visibility="{Binding IsIec10x, Converter={StaticResource VisibleWhen}}" Command="{Binding RunCommand}" CommandParameter="IecRead">
-                        <ContentControl Content="{snet:Loc IecReadPointCRd}" Tag="BookOpenOutline" Style="{StaticResource IconLabel}"/>
-                    </ui:Button>
-                    <ui:Button Command="{Binding RunCommand}" CommandParameter="IecPoints">
-                        <ContentControl Content="{snet:Loc IecRefreshCachedPoints}" Tag="Refresh" Style="{StaticResource IconLabel}"/>
-                    </ui:Button>
+                    <snet:ButtonControl x:Name="IecGiButton" Command="{Binding RunCommand}" local:IecControls.CommandParameter="IecGi" Content="{snet:Loc IecGeneralInterrogation}" Icon="{DynamicResource Data}"/>
+                    <snet:ButtonControl Visibility="{Binding IsIec10x, Converter={StaticResource VisibleWhen}}" Command="{Binding RunCommand}" local:IecControls.CommandParameter="IecCounter" Content="{snet:Loc IecCounterInterrogation}" Icon="{DynamicResource Function}"/>
+                    <snet:ButtonControl x:Name="IecReadButton" Visibility="{Binding IsIec10x, Converter={StaticResource VisibleWhen}}" Command="{Binding RunCommand}" local:IecControls.CommandParameter="IecRead" Content="{snet:Loc IecReadPointCRd}" Icon="{DynamicResource Read}"/>
+                    <snet:ButtonControl Command="{Binding RunCommand}" local:IecControls.CommandParameter="IecPoints" Content="{snet:Loc IecRefreshCachedPoints}" Icon="{DynamicResource Update}"/>
                 </WrapPanel>
                 <ui:DataGrid Grid.Row="2" x:Name="IecPointsGrid" ItemsSource="{Binding IecPoints}" SelectionChanged="Detail_SelectionChanged">
                     <ui:DataGrid.Columns>
-                        <DataGridTextColumn Binding="{Binding Address}" Width="190">
+                        <DataGridTextColumn Binding="{Binding Address}" Width="Auto">
                             <DataGridTextColumn.Header>
                                 <ContentControl Content="{snet:Loc IecCaIoaOrFunInf}" Style="{StaticResource IconLabel}" Tag="Numeric"/>
                             </DataGridTextColumn.Header>
                         </DataGridTextColumn>
-                        <DataGridTextColumn Binding="{Binding DisplayValue}" Width="2*">
+                        <DataGridTextColumn Binding="{Binding DisplayValue}" Width="2*" MinWidth="140" ElementStyle="{StaticResource WrappedTableText}">
                             <DataGridTextColumn.Header>
                                 <ContentControl Content="{snet:Loc IecTargetValue}" Style="{StaticResource IconLabel}" Tag="Database"/>
                             </DataGridTextColumn.Header>
                         </DataGridTextColumn>
-                        <DataGridCheckBoxColumn Binding="{Binding IsValid, Mode=OneWay}" Width="70">
+                        <DataGridCheckBoxColumn Binding="{Binding IsValid, Mode=OneWay}" Width="Auto">
                             <DataGridCheckBoxColumn.Header>
                                 <ContentControl Content="{snet:Loc IecValid}" Style="{StaticResource IconLabel}" Tag="CheckCircleOutline"/>
                             </DataGridCheckBoxColumn.Header>
                         </DataGridCheckBoxColumn>
-                        <DataGridTextColumn Binding="{Binding DeviceTime}" Width="220">
+                        <DataGridTextColumn Binding="{Binding DeviceTime}" Width="Auto">
                             <DataGridTextColumn.Header>
                                 <ContentControl Content="{snet:Loc IecDeviceTime}" Style="{StaticResource IconLabel}" Tag="ClockOutline"/>
                             </DataGridTextColumn.Header>
                         </DataGridTextColumn>
-                        <DataGridTextColumn Binding="{Binding ReceivedAt}" Width="240">
+                        <DataGridTextColumn Binding="{Binding ReceivedAt}" Width="Auto">
                             <DataGridTextColumn.Header>
                                 <ContentControl Content="{snet:Loc IecReceiveTime}" Style="{StaticResource IconLabel}" Tag="ClockOutline"/>
                             </DataGridTextColumn.Header>
@@ -178,32 +101,32 @@
                 <ContentControl Style="{DynamicResource Section}" Content="{snet:Loc IecReportDetailsHint}" Tag="MessageAlertOutline"/>
                 <ui:DataGrid Grid.Row="1" x:Name="IecReportsGrid" ItemsSource="{Binding IecReports}" SelectionChanged="Detail_SelectionChanged">
                     <ui:DataGrid.Columns>
-                        <DataGridTextColumn Binding="{Binding ReceivedAt}" Width="180">
+                        <DataGridTextColumn Binding="{Binding ReceivedAt}" Width="Auto">
                             <DataGridTextColumn.Header>
                                 <ContentControl Content="{snet:Loc IecReceiveTime}" Style="{StaticResource IconLabel}" Tag="ClockOutline"/>
                             </DataGridTextColumn.Header>
                         </DataGridTextColumn>
-                        <DataGridTextColumn Binding="{Binding Type}" Width="160">
+                        <DataGridTextColumn Binding="{Binding Type}" Width="Auto">
                             <DataGridTextColumn.Header>
                                 <ContentControl Content="{snet:Loc IecTypeId}" Style="{StaticResource IconLabel}" Tag="Tune"/>
                             </DataGridTextColumn.Header>
                         </DataGridTextColumn>
-                        <DataGridTextColumn Binding="{Binding Cause}" Width="150">
+                        <DataGridTextColumn Binding="{Binding Cause}" Width="Auto">
                             <DataGridTextColumn.Header>
                                 <ContentControl Content="{snet:Loc IecCauseOfTransmission}" Style="{StaticResource IconLabel}" Tag="Details"/>
                             </DataGridTextColumn.Header>
                         </DataGridTextColumn>
-                        <DataGridTextColumn Binding="{Binding Address}" Width="130">
+                        <DataGridTextColumn Binding="{Binding Address}" Width="Auto">
                             <DataGridTextColumn.Header>
                                 <ContentControl Content="{snet:Loc IecAddress}" Style="{StaticResource IconLabel}" Tag="Numeric"/>
                             </DataGridTextColumn.Header>
                         </DataGridTextColumn>
-                        <DataGridTextColumn Binding="{Binding Summary}" Width="*">
+                        <DataGridTextColumn Binding="{Binding Summary}" Width="*" MinWidth="180" ElementStyle="{StaticResource WrappedTableText}">
                             <DataGridTextColumn.Header>
                                 <ContentControl Content="{snet:Loc IecSourceSummary}" Style="{StaticResource IconLabel}" Tag="FileDocumentOutline"/>
                             </DataGridTextColumn.Header>
                         </DataGridTextColumn>
-                        <DataGridTextColumn Binding="{Binding Count}" Width="80">
+                        <DataGridTextColumn Binding="{Binding Count}" Width="Auto">
                             <DataGridTextColumn.Header>
                                 <ContentControl Content="{snet:Loc IecPointCount}" Style="{StaticResource IconLabel}" Tag="Numeric"/>
                             </DataGridTextColumn.Header>
@@ -225,64 +148,60 @@
                 <DockPanel>
                     <ContentControl Style="{DynamicResource Section}" Content="{snet:Loc IecSearchSoeEvents}" Tag="MessageAlertOutline"/>
                     <WrapPanel HorizontalAlignment="Right">
-                        <snet:TextBoxControl Width="240" Text="{Binding IecSoeFilter, UpdateSourceTrigger=PropertyChanged}"/>
-                        <ui:Button Command="{Binding RunCommand}" CommandParameter="IecSearchSoe">
-                            <ContentControl Content="{snet:Loc IecSearch}" Tag="Magnify" Style="{StaticResource IconLabel}"/>
-                        </ui:Button>
-                        <ui:Button Command="{Binding RunCommand}" CommandParameter="IecExportSoe">
-                            <ContentControl Content="{snet:Loc IecExportJson}" Tag="Download" Style="{StaticResource IconLabel}"/>
-                        </ui:Button>
+                        <snet:TextBoxControl Width="240" Text="{Binding IecSoeFilter, UpdateSourceTrigger=PropertyChanged}" Icon="{DynamicResource Query}"/>
+                        <snet:ButtonControl Command="{Binding RunCommand}" local:IecControls.CommandParameter="IecSearchSoe" Content="{snet:Loc IecSearch}" Icon="{DynamicResource Query}"/>
+                        <snet:ButtonControl Command="{Binding RunCommand}" local:IecControls.CommandParameter="IecExportSoe" Content="{snet:Loc IecExportJson}" Icon="{DynamicResource Download}"/>
                     </WrapPanel>
                 </DockPanel>
                 <snet:TextBlockEx Grid.Row="1" Text="{snet:Loc IecSoeTimeHelp}" Style="{DynamicResource Hint}"/>
                 <ui:DataGrid Grid.Row="2" x:Name="IecSoeGrid" ItemsSource="{Binding IecSoe}" SelectionChanged="Detail_SelectionChanged">
                     <ui:DataGrid.Columns>
-                        <DataGridTextColumn Binding="{Binding DeviceTime}" Width="190">
+                        <DataGridTextColumn Binding="{Binding DeviceTime}" Width="Auto">
                             <DataGridTextColumn.Header>
                                 <ContentControl Content="{snet:Loc IecTimeOfOccurrence}" Style="{StaticResource IconLabel}" Tag="ClockOutline"/>
                             </DataGridTextColumn.Header>
                         </DataGridTextColumn>
-                        <DataGridTextColumn Binding="{Binding ReceivedAt}" Width="170">
+                        <DataGridTextColumn Binding="{Binding ReceivedAt}" Width="Auto">
                             <DataGridTextColumn.Header>
                                 <ContentControl Content="{snet:Loc IecReceiveTime}" Style="{StaticResource IconLabel}" Tag="ClockOutline"/>
                             </DataGridTextColumn.Header>
                         </DataGridTextColumn>
-                        <DataGridTextColumn Binding="{Binding Address}" Width="100">
+                        <DataGridTextColumn Binding="{Binding Address}" Width="Auto">
                             <DataGridTextColumn.Header>
                                 <ContentControl Content="{snet:Loc IecAddress}" Style="{StaticResource IconLabel}" Tag="Numeric"/>
                             </DataGridTextColumn.Header>
                         </DataGridTextColumn>
-                        <DataGridTextColumn Binding="{Binding Type}" Width="140">
+                        <DataGridTextColumn Binding="{Binding Type}" Width="Auto">
                             <DataGridTextColumn.Header>
                                 <ContentControl Content="{snet:Loc IecTypeId}" Style="{StaticResource IconLabel}" Tag="Tune"/>
                             </DataGridTextColumn.Header>
                         </DataGridTextColumn>
-                        <DataGridTextColumn Binding="{Binding Cause}" Width="120">
+                        <DataGridTextColumn Binding="{Binding Cause}" Width="Auto">
                             <DataGridTextColumn.Header>
                                 <ContentControl Content="{snet:Loc IecCauseOfTransmission}" Style="{StaticResource IconLabel}" Tag="Details"/>
                             </DataGridTextColumn.Header>
                         </DataGridTextColumn>
-                        <DataGridTextColumn Binding="{Binding Quality}" Width="120">
+                        <DataGridTextColumn Binding="{Binding Quality}" Width="Auto">
                             <DataGridTextColumn.Header>
                                 <ContentControl Content="{snet:Loc IecQuality}" Style="{StaticResource IconLabel}" Tag="CheckCircleOutline"/>
                             </DataGridTextColumn.Header>
                         </DataGridTextColumn>
-                        <DataGridTextColumn Binding="{Binding Originator}" Width="50">
+                        <DataGridTextColumn Binding="{Binding Originator}" Width="Auto">
                             <DataGridTextColumn.Header>
                                 <ContentControl Content="OA" Style="{StaticResource IconLabel}" Tag="Numeric"/>
                             </DataGridTextColumn.Header>
                         </DataGridTextColumn>
-                        <DataGridCheckBoxColumn Binding="{Binding Negative, Mode=OneWay}" Width="45">
+                        <DataGridCheckBoxColumn Binding="{Binding Negative, Mode=OneWay}" Width="Auto">
                             <DataGridCheckBoxColumn.Header>
                                 <ContentControl Content="N" Style="{StaticResource IconLabel}" Tag="Details"/>
                             </DataGridCheckBoxColumn.Header>
                         </DataGridCheckBoxColumn>
-                        <DataGridCheckBoxColumn Binding="{Binding Test, Mode=OneWay}" Width="45">
+                        <DataGridCheckBoxColumn Binding="{Binding Test, Mode=OneWay}" Width="Auto">
                             <DataGridCheckBoxColumn.Header>
                                 <ContentControl Content="T" Style="{StaticResource IconLabel}" Tag="Details"/>
                             </DataGridCheckBoxColumn.Header>
                         </DataGridCheckBoxColumn>
-                        <DataGridTextColumn Binding="{Binding Value}" Width="*">
+                        <DataGridTextColumn Binding="{Binding Value}" Width="*" MinWidth="140" ElementStyle="{StaticResource WrappedTableText}">
                             <DataGridTextColumn.Header>
                                 <ContentControl Content="{snet:Loc IecValue}" Style="{StaticResource IconLabel}" Tag="Database"/>
                             </DataGridTextColumn.Header>
@@ -299,32 +218,28 @@
                 <ContentControl Style="{DynamicResource Section}" Content="{snet:Loc IecRemoteControl}" Tag="FlashOutline"/>
                 <WrapPanel IsEnabled="{Binding CanEdit}" Visibility="{Binding IsIec10x, Converter={StaticResource VisibleWhen}}">
                     <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecCommandType}" Tag="FlashOutline" Style="{StaticResource IconLabel}"/>
-                    <snet:ComboBoxControl x:Name="IecCommandInput" Width="270" ItemsSource="{x:Static local:IecWorkspaceModel.IecCommandKinds}" SelectedItem="{Binding IecCommandKind}"/>
+                    <snet:ComboBoxControl x:Name="IecCommandInput" Width="270" ItemsSource="{x:Static local:IecWorkspaceModel.IecCommandKinds}" SelectedItem="{Binding IecCommandKind}" Icon="{DynamicResource DataType}"/>
                     <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecControlValue}" Tag="FlashOutline" Style="{StaticResource IconLabel}"/>
-                    <snet:TextBoxControl x:Name="IecValueInput" Width="120" Text="{Binding IecCommandValue, UpdateSourceTrigger=PropertyChanged}"/>
+                    <snet:TextBoxControl x:Name="IecValueInput" Width="120" Text="{Binding IecCommandValue, UpdateSourceTrigger=PropertyChanged}" Icon="{DynamicResource Value}"/>
                 </WrapPanel>
                 <WrapPanel IsEnabled="{Binding CanEdit}">
                     <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecCommonAddressCa}" Tag="Numeric" Style="{StaticResource IconLabel}"/>
-                    <snet:TextBoxEx Width="90" Text="{Binding IecSettings.CommonAddress, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}"/>
+                    <snet:TextBoxControl Width="113" Text="{Binding LinkParameters.CommonAddress, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}" ClearButtonEnabled="False" Icon="{DynamicResource Address}"/>
                     <ContentControl Margin="6,2" VerticalAlignment="Center" Content="IOA" Tag="Numeric" Style="{StaticResource IconLabel}"/>
-                    <snet:TextBoxEx Width="110" Text="{Binding Ioa, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}"/>
+                    <snet:TextBoxControl Width="133" Text="{Binding Ioa, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}" ClearButtonEnabled="False" Icon="{DynamicResource Address}"/>
                     <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecQualifierQocQosCq}" Tag="Numeric" Style="{StaticResource IconLabel}"/>
-                    <snet:TextBoxEx Width="85" Text="{Binding IecQualifier, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}"/>
+                    <snet:TextBoxControl Width="108" Text="{Binding IecQualifier, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}" ClearButtonEnabled="False" Icon="{DynamicResource Config}"/>
                 </WrapPanel>
                 <WrapPanel IsEnabled="{Binding CanEdit}" Visibility="{Binding IsIec103, Converter={StaticResource VisibleWhen}}">
                     <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecFunctionTypeFun}" Tag="Numeric" Style="{StaticResource IconLabel}"/>
-                    <snet:TextBoxEx Width="100" Text="{Binding FunctionType, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}"/>
+                    <snet:TextBoxControl Width="123" Text="{Binding FunctionType, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}" ClearButtonEnabled="False" Icon="{DynamicResource DataType}"/>
                     <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecInformationNumberInf}" Tag="Numeric" Style="{StaticResource IconLabel}"/>
-                    <snet:TextBoxEx Width="100" Text="{Binding InformationNumber, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}"/>
+                    <snet:TextBoxControl Width="123" Text="{Binding InformationNumber, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}" ClearButtonEnabled="False" Icon="{DynamicResource Count}"/>
                     <snet:TextBlockEx Text="{snet:Loc Iec103CommandHelp}" Style="{DynamicResource Hint}"/>
                 </WrapPanel>
                 <WrapPanel>
-                    <ui:Button x:Name="IecSelectButton" Visibility="{Binding IsIec10x, Converter={StaticResource VisibleWhen}}" Command="{Binding RunCommand}" CommandParameter="IecSelect">
-                        <ContentControl Content="{snet:Loc IecSelectCommand}" Tag="CursorDefaultClick" Style="{StaticResource IconLabel}"/>
-                    </ui:Button>
-                    <ui:Button x:Name="IecExecuteButton" Command="{Binding RunCommand}" CommandParameter="IecExecute">
-                        <ContentControl Content="{snet:Loc IecExecuteCommand}" Tag="FlashOutline" Style="{StaticResource IconLabel}"/>
-                    </ui:Button>
+                    <snet:ButtonControl x:Name="IecSelectButton" Visibility="{Binding IsIec10x, Converter={StaticResource VisibleWhen}}" Command="{Binding RunCommand}" local:IecControls.CommandParameter="IecSelect" Content="{snet:Loc IecSelectCommand}" Icon="{DynamicResource Select}"/>
+                    <snet:ButtonControl x:Name="IecExecuteButton" Command="{Binding RunCommand}" local:IecControls.CommandParameter="IecExecute" Content="{snet:Loc IecExecuteCommand}" Icon="{DynamicResource Operate}"/>
                 </WrapPanel>
                 <snet:TextBlockEx Text="{snet:Loc IecControlEncodingHelp}" Style="{DynamicResource Hint}"/>
             </StackPanel>
@@ -337,31 +252,23 @@
                 <ContentControl Style="{DynamicResource Section}" Content="{snet:Loc IecSystemCommands}" Tag="FlashOutline"/>
                 <WrapPanel IsEnabled="{Binding CanEdit}">
                     <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecCommonAddressCa}" Tag="Numeric" Style="{StaticResource IconLabel}"/>
-                    <snet:TextBoxEx Width="90" Text="{Binding IecSettings.CommonAddress, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}"/>
+                    <snet:TextBoxControl Width="113" Text="{Binding LinkParameters.CommonAddress, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}" ClearButtonEnabled="False" Icon="{DynamicResource Address}"/>
                     <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecLocalTime}" Tag="ClockOutline" Style="{StaticResource IconLabel}"/>
-                    <snet:TextBoxControl x:Name="IecTimeInput" Width="230" Text="{Binding IecTime, UpdateSourceTrigger=PropertyChanged}" ToolTip="yyyy-MM-dd HH:mm:ss"/>
+                    <snet:TextBoxControl x:Name="IecTimeInput" Width="230" Text="{Binding IecTime, UpdateSourceTrigger=PropertyChanged}" ToolTip="yyyy-MM-dd HH:mm:ss" Icon="{DynamicResource TimePeriod}"/>
                     <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecTestSequence}" Tag="Numeric" Style="{StaticResource IconLabel}"/>
-                    <snet:TextBoxEx Width="90" Text="{Binding TestCounter, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}"/>
+                    <snet:TextBoxControl Width="113" Text="{Binding TestCounter, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}" ClearButtonEnabled="False" Icon="{DynamicResource Count}"/>
                 </WrapPanel>
                 <WrapPanel IsEnabled="{Binding CanEdit}" Visibility="{Binding IsIec10x, Converter={StaticResource VisibleWhen}}">
                     <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecResetQualifier}" Tag="Numeric" Style="{StaticResource IconLabel}"/>
-                    <snet:TextBoxEx Width="90" Text="{Binding ResetQualifier, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}"/>
+                    <snet:TextBoxControl Width="113" Text="{Binding ResetQualifier, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}" ClearButtonEnabled="False" Icon="{DynamicResource Config}"/>
                     <ContentControl Margin="6,2" VerticalAlignment="Center" Content="{snet:Loc IecDelayMs}" Tag="ClockOutline" Style="{StaticResource IconLabel}"/>
-                    <snet:TextBoxEx Width="100" Text="{Binding DelayMilliseconds, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}"/>
+                    <snet:TextBoxControl Width="123" Text="{Binding DelayMilliseconds, UpdateSourceTrigger=PropertyChanged, NotifyOnValidationError=True}" ClearButtonEnabled="False" Icon="{DynamicResource TimeOut}"/>
                 </WrapPanel>
                 <WrapPanel>
-                    <ui:Button x:Name="IecClockButton" Command="{Binding RunCommand}" CommandParameter="IecClock">
-                        <ContentControl Content="{snet:Loc IecClockSynchronization}" Tag="ClockOutline" Style="{StaticResource IconLabel}"/>
-                    </ui:Button>
-                    <ui:Button Visibility="{Binding IsIec10x, Converter={StaticResource VisibleWhen}}" Command="{Binding RunCommand}" CommandParameter="IecTest">
-                        <ContentControl Content="{snet:Loc IecApplicationTest}" Tag="Function" Style="{StaticResource IconLabel}"/>
-                    </ui:Button>
-                    <ui:Button Visibility="{Binding IsIec10x, Converter={StaticResource VisibleWhen}}" Command="{Binding RunCommand}" CommandParameter="IecReset">
-                        <ContentControl Content="{snet:Loc IecResetProcess}" Tag="Function" Style="{StaticResource IconLabel}"/>
-                    </ui:Button>
-                    <ui:Button Visibility="{Binding IsIec10x, Converter={StaticResource VisibleWhen}}" Command="{Binding RunCommand}" CommandParameter="IecDelay">
-                        <ContentControl Content="{snet:Loc IecAcquireDelay}" Tag="ClockOutline" Style="{StaticResource IconLabel}"/>
-                    </ui:Button>
+                    <snet:ButtonControl x:Name="IecClockButton" Command="{Binding RunCommand}" local:IecControls.CommandParameter="IecClock" Content="{snet:Loc IecClockSynchronization}" Icon="{DynamicResource TimePeriod}"/>
+                    <snet:ButtonControl Visibility="{Binding IsIec10x, Converter={StaticResource VisibleWhen}}" Command="{Binding RunCommand}" local:IecControls.CommandParameter="IecTest" Content="{snet:Loc IecApplicationTest}" Icon="{DynamicResource Function}"/>
+                    <snet:ButtonControl Visibility="{Binding IsIec10x, Converter={StaticResource VisibleWhen}}" Command="{Binding RunCommand}" local:IecControls.CommandParameter="IecReset" Content="{snet:Loc IecResetProcess}" Icon="{DynamicResource Function}"/>
+                    <snet:ButtonControl Visibility="{Binding IsIec10x, Converter={StaticResource VisibleWhen}}" Command="{Binding RunCommand}" local:IecControls.CommandParameter="IecDelay" Content="{snet:Loc IecAcquireDelay}" Icon="{DynamicResource TimePeriod}"/>
                 </WrapPanel>
             </StackPanel>
         </ui:TabViewItem>
@@ -377,34 +284,32 @@
                 <DockPanel>
                     <ContentControl Style="{DynamicResource Section}" Content="{snet:Loc IecMessageLogTxRxState}" Tag="BookOpenOutline"/>
                     <WrapPanel HorizontalAlignment="Right">
-                        <ui:ToggleSwitch IsChecked="{Binding PauseMessages}" VerticalAlignment="Center" Margin="12">
-                            <ui:ToggleSwitch.Content>
+                        <CheckBox Style="{DynamicResource MaterialDesignSecondaryCheckBox}" IsChecked="{Binding PauseMessages}" VerticalAlignment="Center" Margin="12">
+                            <CheckBox.Content>
                                 <ContentControl Content="{snet:Loc IecPauseDisplay}" Style="{StaticResource IconLabel}" Tag="Details"/>
-                            </ui:ToggleSwitch.Content>
-                        </ui:ToggleSwitch>
-                        <ui:Button Command="{Binding RunCommand}" CommandParameter="IecClearMessages">
-                            <ContentControl Content="{snet:Loc IecClearDisplay}" Tag="DeleteOutline" Style="{StaticResource IconLabel}"/>
-                        </ui:Button>
+                            </CheckBox.Content>
+                        </CheckBox>
+                        <snet:ButtonControl Command="{Binding RunCommand}" local:IecControls.CommandParameter="IecClearMessages" Content="{snet:Loc IecClearDisplay}" Icon="{DynamicResource Clear}"/>
                     </WrapPanel>
                 </DockPanel>
                 <ui:DataGrid Grid.Row="1" x:Name="IecMessagesGrid" ItemsSource="{Binding IecMessages}" SelectionChanged="Detail_SelectionChanged">
                     <ui:DataGrid.Columns>
-                        <DataGridTextColumn Binding="{Binding ReceivedAt}" Width="180">
+                        <DataGridTextColumn Binding="{Binding ReceivedAt}" Width="Auto">
                             <DataGridTextColumn.Header>
                                 <ContentControl Content="{snet:Loc IecTime}" Style="{StaticResource IconLabel}" Tag="ClockOutline"/>
                             </DataGridTextColumn.Header>
                         </DataGridTextColumn>
-                        <DataGridTextColumn Binding="{Binding Direction}" Width="70">
+                        <DataGridTextColumn Binding="{Binding Direction}" Width="Auto">
                             <DataGridTextColumn.Header>
                                 <ContentControl Content="{snet:Loc IecDirection}" Style="{StaticResource IconLabel}" Tag="Lan"/>
                             </DataGridTextColumn.Header>
                         </DataGridTextColumn>
-                        <DataGridTextColumn Binding="{Binding Summary}" Width="2*">
+                        <DataGridTextColumn Binding="{Binding Summary}" Width="2*" MinWidth="180" ElementStyle="{StaticResource WrappedTableText}">
                             <DataGridTextColumn.Header>
                                 <ContentControl Content="{snet:Loc IecMessage}" Style="{StaticResource IconLabel}" Tag="MessageAlertOutline"/>
                             </DataGridTextColumn.Header>
                         </DataGridTextColumn>
-                        <DataGridTextColumn Binding="{Binding RawHex}" Width="3*">
+                        <DataGridTextColumn Binding="{Binding RawHex}" Width="3*" MinWidth="220" ElementStyle="{StaticResource WrappedTableText}">
                             <DataGridTextColumn.Header>
                                 <ContentControl Content="{snet:Loc IecRawFrame}" Style="{StaticResource IconLabel}" Tag="MessageAlertOutline"/>
                             </DataGridTextColumn.Header>

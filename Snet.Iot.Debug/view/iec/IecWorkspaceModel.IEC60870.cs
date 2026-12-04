@@ -16,6 +16,9 @@ public partial class IecWorkspaceModel
     /// <summary>属性面板的稳定数据源，轮询仅更新值。</summary>
     public IecLinkProperties LinkStatus { get; } = new();
 
+    /// <summary>所选 IEC60870 协议的可编辑参数，直接写回当前工作区配置。</summary>
+    [ObservableProperty] private Iec60870Parameters? _linkParameters;
+
     private PQDIFData.ProtocolType _activeProtocol;
     /// <summary>可选择的协议；配置改变后通过连接或重连生效。</summary>
     public static IReadOnlyList<PQDIFData.ProtocolType> Protocols { get; } =
@@ -82,9 +85,11 @@ public partial class IecWorkspaceModel
     private long _pausedMessages;
 
     partial void OnIecSoeFilterChanged(string value) => IecSoe.Refresh();
+    /// <summary>切换协议后重置默认端口，替换参数面板并清空旧事件和点位，提示用户重新连接。</summary>
     partial void OnSelectedProtocolChanged(PQDIFData.ProtocolType value)
     {
         Port = value == PQDIFData.ProtocolType.IEC61850 ? 102 : 2404;
+        LinkParameters = IsIec60870 ? new Iec60870Parameters(this, value) : null;
         IecEvents.Clear(); IecPoints.Clear();
         SetLastResult("IecReconnectAfterChange");
     }

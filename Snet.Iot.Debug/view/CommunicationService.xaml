@@ -497,7 +497,7 @@
                                 </i:Interaction.Triggers>
                                 <DataGrid.Columns>
                                     <DataGridTextColumn
-                                        Width="*"
+                                        Width="Auto"
                                         snet:ResxLocalizationProvider.DefaultAssembly="Snet.Iot.Debug"
                                         snet:ResxLocalizationProvider.DefaultDictionary="Language"
                                         Binding="{Binding IpAddress}">
@@ -537,6 +537,7 @@
                                     </DataGridTextColumn>
                                     <DataGridTextColumn
                                         Width="*"
+                                        MinWidth="110"
                                         snet:ResxLocalizationProvider.DefaultAssembly="Snet.Iot.Debug"
                                         snet:ResxLocalizationProvider.DefaultDictionary="Language"
                                         Binding="{Binding Port}">

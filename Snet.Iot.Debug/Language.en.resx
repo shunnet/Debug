@@ -1845,7 +1845,4 @@ An acknowledgement confirms the protocol response. Verify the physical action se
   <data name="IecProtocolState" xml:space="preserve">
     <value>{0} · </value>
   </data>
-  <data name="DaServerNameHint" xml:space="preserve">
-    <value>Default server name. Each connection uses the opcname supplied by the acquisition client.</value>
-  </data>
 </root>
