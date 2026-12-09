@@ -16,9 +16,13 @@
 </p>
 
 <p align="center">
+  <a href="https://www.bilibili.com/video/BV19wkHzzE2D/"><b>🎬 B 站实操</b></a> ·
+  <a href="https://github.com/shunnet/Debug/releases/latest"><b>📥 下载最新版</b></a>
+</p>
+
+<p align="center">
   <a href="https://snet.cn"><b>🌐 官方网站</b></a> ·
   <a href="https://github.com/shunnet/Debug"><b>📦 GitHub</b></a> ·
-  <a href="https://github.com/shunnet/Debug/releases"><b>📥 下载</b></a> ·
   <a href="https://github.com/shunnet/Daq"><b>🔌 数采工具 Daq</b></a>
 </p>
 
