@@ -16,9 +16,13 @@
 </p>
 
 <p align="center">
+  <a href="https://www.bilibili.com/video/BV19wkHzzE2D/"><b>🎬 Hands-on Demo (Bilibili, Chinese)</b></a> ·
+  <a href="https://github.com/shunnet/Debug/releases/latest"><b>📥 Download Latest Release</b></a>
+</p>
+
+<p align="center">
   <a href="https://snet.cn"><b>🌐 Website</b></a> ·
   <a href="https://github.com/shunnet/Debug"><b>📦 GitHub</b></a> ·
-  <a href="https://github.com/shunnet/Debug/releases"><b>📥 Download</b></a> ·
   <a href="https://github.com/shunnet/Daq"><b>🔌 Data Collector Daq</b></a>
 </p>
 
