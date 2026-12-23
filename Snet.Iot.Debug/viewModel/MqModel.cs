@@ -1,4 +1,4 @@
-using CommunityToolkit.Mvvm.Input;
+﻿using CommunityToolkit.Mvvm.Input;
 using Snet.Core.handler;
 using Snet.Kafka;
 using Snet.Model.data;
@@ -8,6 +8,7 @@ using Snet.Mqtt.client;
 using Snet.NetMQ;
 using Snet.Netty.client;
 using Snet.RabbitMQ;
+using Snet.Redis;
 using Snet.RocketMQ;
 using Snet.Utility;
 using Snet.Windows.Controls.handler;
@@ -328,6 +329,13 @@ namespace Snet.Iot.Debug.viewModel
                     {
                         var obj = new RocketMQData.Basics();
                         mq = new RocketMQOperate(obj);
+                        BasicsData = obj;
+                        break;
+                    }
+                case "Redis":
+                    {
+                        var obj = new RedisData.Basics();
+                        mq = new RedisOperate(obj);
                         BasicsData = obj;
                         break;
                     }

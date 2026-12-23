@@ -1751,7 +1751,7 @@ Test：{4}</value>
     <value>CSV 文件|*.csv</value>
   </data>
   <data name="IecSoeCsvHeader" xml:space="preserve">
-    <value>序号,类别,RCB引用,变量引用,设备发生时间,客户端接收时间,包含原因,值&#13;
+    <value>序号,类别,RCB引用,变量引用,设备发生时间,客户端接收时间,包含原因,值
 </value>
   </data>
   <data name="IecDisconnected" xml:space="preserve">
@@ -1825,5 +1825,8 @@ CA={2}, IOA={3}, FUN={4}, INF={5}, Q={6}
   </data>
   <data name="IecProtocolState" xml:space="preserve">
     <value>{0} · </value>
+  </data>
+  <data name="Redis" xml:space="preserve">
+    <value>[ Redis ]</value>
   </data>
 </root>

@@ -120,6 +120,21 @@ public sealed class NavigationLoadedTests
             WaitFor(model.NavigationView_SelectionChanged.ExecutionTask!);
             DrainDispatcher();
             var opcUaTab = AssertShowing(navigation, "OpcUa");
+            // 已选项单击不增加页签，第二次按下才创建独立页面。
+            int before = App.tabDeviceModel!.Devices.Count;
+            PressMenu(opcUa, 1);
+            Click(opcUa);
+            DrainDispatcher();
+            Assert.HasCount(before, App.tabDeviceModel.Devices);
+            Assert.AreSame(opcUaTab, AssertShowing(navigation, "OpcUa"));
+            Assert.IsTrue(PressMenu(opcUa, 2));
+            WaitFor(model.NavigationView_SelectionChanged.ExecutionTask!);
+            DrainDispatcher();
+            Assert.HasCount(before + 1, App.tabDeviceModel.Devices);
+            var duplicate = AssertShowing(navigation, "OpcUa");
+            Assert.AreNotSame(opcUaTab.Content, duplicate.Content);
+            Assert.Contains(opcUaTab, App.tabDeviceModel.Devices);
+            opcUaTab = duplicate;
             var initialBackground = ((System.Windows.Media.SolidColorBrush)window.Background).Color;
 
             WaitFor(window.SkinCommand.ExecuteAsync(null));
@@ -761,6 +776,19 @@ public sealed class NavigationLoadedTests
         Assert.AreSame(App.tabDeviceModel?.SelectedDevicesItem, tab);
         Assert.IsTrue(tab.Content.IsVisible);
         return tab;
+    }
+
+    /// <summary>通过实际预览事件路由模拟 WPF 识别出的鼠标点击次数。</summary>
+    private static bool PressMenu(NavigationViewItem item, int count)
+    {
+        var args = new System.Windows.Input.MouseButtonEventArgs(
+            System.Windows.Input.Mouse.PrimaryDevice, Environment.TickCount, System.Windows.Input.MouseButton.Left)
+        {
+            RoutedEvent = UIElement.PreviewMouseDownEvent
+        };
+        typeof(System.Windows.Input.MouseButtonEventArgs).GetProperty("ClickCount")!.SetValue(args, count);
+        item.RaiseEvent(args);
+        return args.Handled;
     }
 
     /// <summary>调用导航按钮实际用于鼠标和键盘输入的 Click 入口。</summary>

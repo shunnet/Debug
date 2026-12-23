@@ -10,8 +10,8 @@
 
 namespace Snet.Iot.Debug {
     using System;
-    
-    
+
+
     /// <summary>
     ///   一个强类型的资源类，用于查找本地化的字符串等。
     /// </summary>
@@ -23,15 +23,15 @@ namespace Snet.Iot.Debug {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
     [global::System.Runtime.CompilerServices.CompilerGeneratedAttribute()]
     internal class Language {
-        
+
         private static global::System.Resources.ResourceManager resourceMan;
-        
+
         private static global::System.Globalization.CultureInfo resourceCulture;
-        
+
         [global::System.Diagnostics.CodeAnalysis.SuppressMessageAttribute("Microsoft.Performance", "CA1811:AvoidUncalledPrivateCode")]
         internal Language() {
         }
-        
+
         /// <summary>
         ///   返回此类使用的缓存的 ResourceManager 实例。
         /// </summary>
@@ -45,7 +45,7 @@ namespace Snet.Iot.Debug {
                 return resourceMan;
             }
         }
-        
+
         /// <summary>
         ///   重写当前线程的 CurrentUICulture 属性，对
         ///   使用此强类型资源类的所有资源查找执行重写。
@@ -59,7 +59,16 @@ namespace Snet.Iot.Debug {
                 resourceCulture = value;
             }
         }
-        
+
+        /// <summary>
+        ///   查找类似 操作失败：{0} 的本地化字符串。
+        /// </summary>
+        internal static string DaFailed {
+            get {
+                return ResourceManager.GetString("DaFailed", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   查找类似 [ DaHttp ] 的本地化字符串。
         /// </summary>
@@ -68,7 +77,34 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("DaHttp", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   查找类似 [ OPC DA HTTP 服务端 ] 的本地化字符串。
+        /// </summary>
+        internal static string DaHttpService {
+            get {
+                return ResourceManager.GetString("DaHttpService", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 请输入监听地址、有效端口（1–65535）和 OPC DA 主机。 的本地化字符串。
+        /// </summary>
+        internal static string DaInvalidEndpoint {
+            get {
+                return ResourceManager.GetString("DaInvalidEndpoint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 正在监听 {0} 的本地化字符串。
+        /// </summary>
+        internal static string DaListening {
+            get {
+                return ResourceManager.GetString("DaListening", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   查找类似 采集 的本地化字符串。
         /// </summary>
@@ -77,7 +113,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("Daq", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 采集服务端 的本地化字符串。
         /// </summary>
@@ -86,7 +122,52 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("DaqService", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   查找类似 刷新状态 的本地化字符串。
+        /// </summary>
+        internal static string DaRefresh {
+            get {
+                return ResourceManager.GetString("DaRefresh", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 启动 的本地化字符串。
+        /// </summary>
+        internal static string DaStart {
+            get {
+                return ResourceManager.GetString("DaStart", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 运行状态 的本地化字符串。
+        /// </summary>
+        internal static string DaStatus {
+            get {
+                return ResourceManager.GetString("DaStatus", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 停止 的本地化字符串。
+        /// </summary>
+        internal static string DaStop {
+            get {
+                return ResourceManager.GetString("DaStop", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 已停止 的本地化字符串。
+        /// </summary>
+        internal static string DaStopped {
+            get {
+                return ResourceManager.GetString("DaStopped", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   查找类似 [ Da客户端 ] 的本地化字符串。
         /// </summary>
@@ -95,7 +176,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("Da客户端", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ 数据库 ] 的本地化字符串。
         /// </summary>
@@ -104,7 +185,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("DB", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 FFmpeg 工具路径，下载地址：https://github.com/BtbN/FFmpeg-Builds/releases 的本地化字符串。
         /// </summary>
@@ -113,7 +194,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("FFmpeg 工具路径", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ Gif ] 的本地化字符串。
         /// </summary>
@@ -122,7 +203,2962 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("Gif", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   查找类似 103 通用命令：请核对设备配置与 CQ，链路 ACK 不能证明命令执行。 的本地化字符串。
+        /// </summary>
+        internal static string Iec103CommandHelp {
+            get {
+                return ResourceManager.GetString("Iec103CommandHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 103 通用命令不使用 101/104 的 S/E 位；请配置 CQ 后执行。 的本地化字符串。
+        /// </summary>
+        internal static string Iec103SelectUnsupported {
+            get {
+                return ResourceManager.GetString("Iec103SelectUnsupported", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 IEC61850 客户端 的本地化字符串。
+        /// </summary>
+        internal static string Iec61850Client {
+            get {
+                return ResourceManager.GetString("Iec61850Client", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 延时获得 的本地化字符串。
+        /// </summary>
+        internal static string IecAcquireDelay {
+            get {
+                return ResourceManager.GetString("IecAcquireDelay", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 新增 的本地化字符串。
+        /// </summary>
+        internal static string IecAdd {
+            get {
+                return ResourceManager.GetString("IecAdd", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 地址 的本地化字符串。
+        /// </summary>
+        internal static string IecAddress {
+            get {
+                return ResourceManager.GetString("IecAddress", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 全部文件|*.* 的本地化字符串。
+        /// </summary>
+        internal static string IecAllFiles {
+            get {
+                return ResourceManager.GetString("IecAllFiles", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 {0} → {1} · APPID {2:X4} · 值 {3} · {4} 的本地化字符串。
+        /// </summary>
+        internal static string IecAppidXValues {
+            get {
+                return ResourceManager.GetString("IecAppidXValues", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 应用层测试 的本地化字符串。
+        /// </summary>
+        internal static string IecApplicationTest {
+            get {
+                return ResourceManager.GetString("IecApplicationTest", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 在线模型浏览 的本地化字符串。
+        /// </summary>
+        internal static string IecBrowseOnlineModel {
+            get {
+                return ResourceManager.GetString("IecBrowseOnlineModel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 请先在线浏览或导入模型。 的本地化字符串。
+        /// </summary>
+        internal static string IecBrowseOnlineOrImportAModelFirst {
+            get {
+                return ResourceManager.GetString("IecBrowseOnlineOrImportAModelFirst", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 缓冲型 的本地化字符串。
+        /// </summary>
+        internal static string IecBuffered {
+            get {
+                return ResourceManager.GetString("IecBuffered", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 CA / IOA 或 FUN / INF 的本地化字符串。
+        /// </summary>
+        internal static string IecCaIoaOrFunInf {
+            get {
+                return ResourceManager.GetString("IecCaIoaOrFunInf", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 取消操作 的本地化字符串。
+        /// </summary>
+        internal static string IecCancelOperation {
+            get {
+                return ResourceManager.GetString("IecCancelOperation", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 取消选择 的本地化字符串。
+        /// </summary>
+        internal static string IecCancelSelection {
+            get {
+                return ResourceManager.GetString("IecCancelSelection", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 抓包网卡 的本地化字符串。
+        /// </summary>
+        internal static string IecCaptureAdapter {
+            get {
+                return ResourceManager.GetString("IecCaptureAdapter", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 需要 Npcap。未知帧保留原始数据；可随时取消。 的本地化字符串。
+        /// </summary>
+        internal static string IecCaptureHelp {
+            get {
+                return ResourceManager.GetString("IecCaptureHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 类别 的本地化字符串。
+        /// </summary>
+        internal static string IecCategory {
+            get {
+                return ResourceManager.GetString("IecCategory", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 传送原因 的本地化字符串。
+        /// </summary>
+        internal static string IecCauseOfTransmission {
+            get {
+                return ResourceManager.GetString("IecCauseOfTransmission", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 请选择明确的数据类型。 的本地化字符串。
+        /// </summary>
+        internal static string IecChooseADataType {
+            get {
+                return ResourceManager.GetString("IecChooseADataType", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 清空显示 的本地化字符串。
+        /// </summary>
+        internal static string IecClearDisplay {
+            get {
+                return ResourceManager.GetString("IecClearDisplay", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 清空本地事件 的本地化字符串。
+        /// </summary>
+        internal static string IecClearLocalEvents {
+            get {
+                return ResourceManager.GetString("IecClearLocalEvents", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 清空本地历史 的本地化字符串。
+        /// </summary>
+        internal static string IecClearLocalHistory {
+            get {
+                return ResourceManager.GetString("IecClearLocalHistory", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 客户端接收时间 的本地化字符串。
+        /// </summary>
+        internal static string IecClientReceiveTime {
+            get {
+                return ResourceManager.GetString("IecClientReceiveTime", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 时钟同步 的本地化字符串。
+        /// </summary>
+        internal static string IecClockSynchronization {
+            get {
+                return ResourceManager.GetString("IecClockSynchronization", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 命令类型 的本地化字符串。
+        /// </summary>
+        internal static string IecCommandType {
+            get {
+                return ResourceManager.GetString("IecCommandType", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 公共地址 CA 的本地化字符串。
+        /// </summary>
+        internal static string IecCommonAddressCa {
+            get {
+                return ResourceManager.GetString("IecCommonAddressCa", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 完整 RCB 报告 的本地化字符串。
+        /// </summary>
+        internal static string IecCompleteRcbReport {
+            get {
+                return ResourceManager.GetString("IecCompleteRcbReport", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 执行设备控制：{0}
+        ///值：{1} / {2}
+        ///模型：{3}
+        ///Test：{4} 的本地化字符串。
+        /// </summary>
+        internal static string IecConfirmDeviceControl {
+            get {
+                return ResourceManager.GetString("IecConfirmDeviceControl", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 重命名远端文件：{0}
+        ///新名称：{1} 的本地化字符串。
+        /// </summary>
+        internal static string IecConfirmFileRename {
+            get {
+                return ResourceManager.GetString("IecConfirmFileRename", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 上传本地文件：{0}
+        ///远端目标：{1} 的本地化字符串。
+        /// </summary>
+        internal static string IecConfirmFileUpload {
+            get {
+                return ResourceManager.GetString("IecConfirmFileUpload", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 将写入 {0}
+        ///类型：{1}
+        ///值：{2} 的本地化字符串。
+        /// </summary>
+        internal static string IecConfirmNodeWrite {
+            get {
+                return ResourceManager.GetString("IecConfirmNodeWrite", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 确认远端操作 的本地化字符串。
+        /// </summary>
+        internal static string IecConfirmRemoteOperation {
+            get {
+                return ResourceManager.GetString("IecConfirmRemoteOperation", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 将向 {0} 发送：
+        ///{1}
+        ///CA={2}, IOA={3}, FUN={4}, INF={5}, Q={6}
+        ///确认仅表示协议应答，现场动作须另行核验。 的本地化字符串。
+        /// </summary>
+        internal static string IecConfirmTelecontrol {
+            get {
+                return ResourceManager.GetString("IecConfirmTelecontrol", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 连接设备 的本地化字符串。
+        /// </summary>
+        internal static string IecConnect {
+            get {
+                return ResourceManager.GetString("IecConnect", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 已连接 · MMS 可用 的本地化字符串。
+        /// </summary>
+        internal static string IecConnectedMmsAvailable {
+            get {
+                return ResourceManager.GetString("IecConnectedMmsAvailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 连接状态 的本地化字符串。
+        /// </summary>
+        internal static string IecConnectionStatus {
+            get {
+                return ResourceManager.GetString("IecConnectionStatus", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 配置更改后点击连接或通道重连生效 的本地化字符串。
+        /// </summary>
+        internal static string IecConnectOrReconnectToApplyChanges {
+            get {
+                return ResourceManager.GetString("IecConnectOrReconnectToApplyChanges", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 连接超时 ms 的本地化字符串。
+        /// </summary>
+        internal static string IecConnectTimeoutMs {
+            get {
+                return ResourceManager.GetString("IecConnectTimeoutMs", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 有有效续查游标 的本地化字符串。
+        /// </summary>
+        internal static string IecContinuationCursorAvailable {
+            get {
+                return ResourceManager.GetString("IecContinuationCursorAvailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 续查 Journal 的本地化字符串。
+        /// </summary>
+        internal static string IecContinueJournalQuery {
+            get {
+                return ResourceManager.GetString("IecContinueJournalQuery", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 BR / RP / GO / GS / SV 等控制块按设备实际模型填写。下方保留完整结构化 MMS 结果。 的本地化字符串。
+        /// </summary>
+        internal static string IecControlBlockHelp {
+            get {
+                return ResourceManager.GetString("IecControlBlockHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 控制块名称 的本地化字符串。
+        /// </summary>
+        internal static string IecControlBlockName {
+            get {
+                return ResourceManager.GetString("IecControlBlockName", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 控制块 的本地化字符串。
+        /// </summary>
+        internal static string IecControlBlocks {
+            get {
+                return ResourceManager.GetString("IecControlBlocks", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 控制块种类 的本地化字符串。
+        /// </summary>
+        internal static string IecControlBlockType {
+            get {
+                return ResourceManager.GetString("IecControlBlockType", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 单点 0/1；双点和步调 1/2；归一化设点 [-1,1)。选择和执行分别发送；请先核对返回的 Sent、LinkAcknowledged、ApplicationConfirmed、Terminated 和 Negative。 的本地化字符串。
+        /// </summary>
+        internal static string IecControlEncodingHelp {
+            get {
+                return ResourceManager.GetString("IecControlEncodingHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Boolean：true/false；DoublePoint：Off/On。SBO 模型执行时可自动选控。请求被接受与命令正终结分别显示，不能用单个成功标志判断现场设备动作。 的本地化字符串。
+        /// </summary>
+        internal static string IecControlExecutionHelp {
+            get {
+                return ResourceManager.GetString("IecControlExecutionHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 {0} · CDC {1} · {2} · 模型证据：{3} 的本地化字符串。
+        /// </summary>
+        internal static string IecControlModelSummary {
+            get {
+                return ResourceManager.GetString("IecControlModelSummary", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 尚未取得控制模型 的本地化字符串。
+        /// </summary>
+        internal static string IecControlModelUnavailable {
+            get {
+                return ResourceManager.GetString("IecControlModelUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 控制对象引用 的本地化字符串。
+        /// </summary>
+        internal static string IecControlObjectReference {
+            get {
+                return ResourceManager.GetString("IecControlObjectReference", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 控制操作 的本地化字符串。
+        /// </summary>
+        internal static string IecControlOperations {
+            get {
+                return ResourceManager.GetString("IecControlOperations", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 控制值 的本地化字符串。
+        /// </summary>
+        internal static string IecControlValue {
+            get {
+                return ResourceManager.GetString("IecControlValue", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 控制值类型 的本地化字符串。
+        /// </summary>
+        internal static string IecControlValueType {
+            get {
+                return ResourceManager.GetString("IecControlValueType", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 输入存在无效数值，请先修正红色输入框。 的本地化字符串。
+        /// </summary>
+        internal static string IecCorrectTheHighlightedNumericInputs {
+            get {
+                return ResourceManager.GetString("IecCorrectTheHighlightedNumericInputs", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 COT / CA / IOA 字节 的本地化字符串。
+        /// </summary>
+        internal static string IecCotCaIoaSizesBytes {
+            get {
+                return ResourceManager.GetString("IecCotCaIoaSizesBytes", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 累计量召唤 的本地化字符串。
+        /// </summary>
+        internal static string IecCounterInterrogation {
+            get {
+                return ResourceManager.GetString("IecCounterInterrogation", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 累计量限定词 QCC 的本地化字符串。
+        /// </summary>
+        internal static string IecCounterQualifierQcc {
+            get {
+                return ResourceManager.GetString("IecCounterQualifierQcc", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 创建数据集 的本地化字符串。
+        /// </summary>
+        internal static string IecCreateDataSet {
+            get {
+                return ResourceManager.GetString("IecCreateDataSet", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 CSV 文件|*.csv 的本地化字符串。
+        /// </summary>
+        internal static string IecCsvFilesCsv {
+            get {
+                return ResourceManager.GetString("IecCsvFilesCsv", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 当前文件 的本地化字符串。
+        /// </summary>
+        internal static string IecCurrentFile {
+            get {
+                return ResourceManager.GetString("IecCurrentFile", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 当前文件名 的本地化字符串。
+        /// </summary>
+        internal static string IecCurrentFilename {
+            get {
+                return ResourceManager.GetString("IecCurrentFilename", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 当前远端文件名 的本地化字符串。
+        /// </summary>
+        internal static string IecCurrentRemoteFilename {
+            get {
+                return ResourceManager.GetString("IecCurrentRemoteFilename", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 数据事件 的本地化字符串。
+        /// </summary>
+        internal static string IecDataEvents {
+            get {
+                return ResourceManager.GetString("IecDataEvents", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 数据集目录 的本地化字符串。
+        /// </summary>
+        internal static string IecDataSetDirectory {
+            get {
+                return ResourceManager.GetString("IecDataSetDirectory", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 数据集引用 的本地化字符串。
+        /// </summary>
+        internal static string IecDataSetReference {
+            get {
+                return ResourceManager.GetString("IecDataSetReference", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 数据集 的本地化字符串。
+        /// </summary>
+        internal static string IecDataSets {
+            get {
+                return ResourceManager.GetString("IecDataSets", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 数据类型 的本地化字符串。
+        /// </summary>
+        internal static string IecDataType {
+            get {
+                return ResourceManager.GetString("IecDataType", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 延时 ms 的本地化字符串。
+        /// </summary>
+        internal static string IecDelayMs {
+            get {
+                return ResourceManager.GetString("IecDelayMs", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 删除 的本地化字符串。
+        /// </summary>
+        internal static string IecDelete {
+            get {
+                return ResourceManager.GetString("IecDelete", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 删除当前文件 的本地化字符串。
+        /// </summary>
+        internal static string IecDeleteCurrentFile {
+            get {
+                return ResourceManager.GetString("IecDeleteCurrentFile", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 删除数据集 的本地化字符串。
+        /// </summary>
+        internal static string IecDeleteDataSet {
+            get {
+                return ResourceManager.GetString("IecDeleteDataSet", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 删除设备文件 的本地化字符串。
+        /// </summary>
+        internal static string IecDeleteDeviceFile {
+            get {
+                return ResourceManager.GetString("IecDeleteDeviceFile", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 删除远端数据集：{0} 的本地化字符串。
+        /// </summary>
+        internal static string IecDeleteRemoteDataSet {
+            get {
+                return ResourceManager.GetString("IecDeleteRemoteDataSet", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 删除远端文件：{0} 的本地化字符串。
+        /// </summary>
+        internal static string IecDeleteRemoteFile {
+            get {
+                return ResourceManager.GetString("IecDeleteRemoteFile", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 [ {0} ] 设备调试 的本地化字符串。
+        /// </summary>
+        internal static string IecDeviceDiagnostics {
+            get {
+                return ResourceManager.GetString("IecDeviceDiagnostics", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 设备文件目录 的本地化字符串。
+        /// </summary>
+        internal static string IecDeviceFileDirectory {
+            get {
+                return ResourceManager.GetString("IecDeviceFileDirectory", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 设备信息 的本地化字符串。
+        /// </summary>
+        internal static string IecDeviceInformation {
+            get {
+                return ResourceManager.GetString("IecDeviceInformation", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 设备时间 的本地化字符串。
+        /// </summary>
+        internal static string IecDeviceTime {
+            get {
+                return ResourceManager.GetString("IecDeviceTime", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 诊断 的本地化字符串。
+        /// </summary>
+        internal static string IecDiagnostics {
+            get {
+                return ResourceManager.GetString("IecDiagnostics", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 诊断包|*.zip 的本地化字符串。
+        /// </summary>
+        internal static string IecDiagnosticsZip {
+            get {
+                return ResourceManager.GetString("IecDiagnosticsZip", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 方向 的本地化字符串。
+        /// </summary>
+        internal static string IecDirection {
+            get {
+                return ResourceManager.GetString("IecDirection", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 目录 的本地化字符串。
+        /// </summary>
+        internal static string IecDirectory {
+            get {
+                return ResourceManager.GetString("IecDirectory", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 断开连接 的本地化字符串。
+        /// </summary>
+        internal static string IecDisconnect {
+            get {
+                return ResourceManager.GetString("IecDisconnect", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 未连接 的本地化字符串。
+        /// </summary>
+        internal static string IecDisconnected {
+            get {
+                return ResourceManager.GetString("IecDisconnected", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 未连接 ·  的本地化字符串。
+        /// </summary>
+        internal static string IecDisconnectedMessage {
+            get {
+                return ResourceManager.GetString("IecDisconnectedMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 下载当前文件 的本地化字符串。
+        /// </summary>
+        internal static string IecDownloadCurrentFile {
+            get {
+                return ResourceManager.GetString("IecDownloadCurrentFile", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 下载设备文件 的本地化字符串。
+        /// </summary>
+        internal static string IecDownloadDeviceFile {
+            get {
+                return ResourceManager.GetString("IecDownloadDeviceFile", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 下载文件 的本地化字符串。
+        /// </summary>
+        internal static string IecDownloadFile {
+            get {
+                return ResourceManager.GetString("IecDownloadFile", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 时长（毫秒） 的本地化字符串。
+        /// </summary>
+        internal static string IecDurationMs {
+            get {
+                return ResourceManager.GetString("IecDurationMs", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 实际用时（ms） 的本地化字符串。
+        /// </summary>
+        internal static string IecElapsedTimeMs {
+            get {
+                return ResourceManager.GetString("IecElapsedTimeMs", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 修改时间原始编码 的本地化字符串。
+        /// </summary>
+        internal static string IecEncodedModificationTime {
+            get {
+                return ResourceManager.GetString("IecEncodedModificationTime", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 终点不能早于起点。 的本地化字符串。
+        /// </summary>
+        internal static string IecEndTimeMustBeOnOrAfterStart {
+            get {
+                return ResourceManager.GetString("IecEndTimeMustBeOnOrAfterStart", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 请填写{0}。 的本地化字符串。
+        /// </summary>
+        internal static string IecEnter {
+            get {
+                return ResourceManager.GetString("IecEnter", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 至少填写一个成员。 的本地化字符串。
+        /// </summary>
+        internal static string IecEnterAtLeastOneMember {
+            get {
+                return ResourceManager.GetString("IecEnterAtLeastOneMember", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 请输入有效的 IPv4 地址。 的本地化字符串。
+        /// </summary>
+        internal static string IecEnterAValidIpvAddress {
+            get {
+                return ResourceManager.GetString("IecEnterAValidIpvAddress", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 事件 0 / 2000 的本地化字符串。
+        /// </summary>
+        internal static string IecEvents {
+            get {
+                return ResourceManager.GetString("IecEvents", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 本客户端收到的数据事件 的本地化字符串。
+        /// </summary>
+        internal static string IecEventsReceivedByThisClient {
+            get {
+                return ResourceManager.GetString("IecEventsReceivedByThisClient", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 执行命令 的本地化字符串。
+        /// </summary>
+        internal static string IecExecuteCommand {
+            get {
+                return ResourceManager.GetString("IecExecuteCommand", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 导出 CSV 的本地化字符串。
+        /// </summary>
+        internal static string IecExportCsv {
+            get {
+                return ResourceManager.GetString("IecExportCsv", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 导出当天全部诊断日志 的本地化字符串。
+        /// </summary>
+        internal static string IecExportDiagnosticLogs {
+            get {
+                return ResourceManager.GetString("IecExportDiagnosticLogs", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 导出诊断包 的本地化字符串。
+        /// </summary>
+        internal static string IecExportDiagnostics {
+            get {
+                return ResourceManager.GetString("IecExportDiagnostics", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 导出发现模型 的本地化字符串。
+        /// </summary>
+        internal static string IecExportDiscoveredModel {
+            get {
+                return ResourceManager.GetString("IecExportDiscoveredModel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 导出筛选后的本地 SOE 的本地化字符串。
+        /// </summary>
+        internal static string IecExportFilteredLocalSoeEvents {
+            get {
+                return ResourceManager.GetString("IecExportFilteredLocalSoeEvents", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 导出 JSON 的本地化字符串。
+        /// </summary>
+        internal static string IecExportJson {
+            get {
+                return ResourceManager.GetString("IecExportJson", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 导出模型 的本地化字符串。
+        /// </summary>
+        internal static string IecExportModel {
+            get {
+                return ResourceManager.GetString("IecExportModel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 导出 SOE 的本地化字符串。
+        /// </summary>
+        internal static string IecExportSoe {
+            get {
+                return ResourceManager.GetString("IecExportSoe", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 失败： 的本地化字符串。
+        /// </summary>
+        internal static string IecFailed {
+            get {
+                return ResourceManager.GetString("IecFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 失败 的本地化字符串。
+        /// </summary>
+        internal static string IecFailure {
+            get {
+                return ResourceManager.GetString("IecFailure", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 文件名 / 路径 的本地化字符串。
+        /// </summary>
+        internal static string IecFilenamePath {
+            get {
+                return ResourceManager.GetString("IecFilenamePath", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 选中目录行填入当前文件；修改时间保留设备返回的原始编码。 的本地化字符串。
+        /// </summary>
+        internal static string IecFileSelectionHint {
+            get {
+                return ResourceManager.GetString("IecFileSelectionHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 文件服务 的本地化字符串。
+        /// </summary>
+        internal static string IecFileServices {
+            get {
+                return ResourceManager.GetString("IecFileServices", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 文件规范 的本地化字符串。
+        /// </summary>
+        internal static string IecFileSpecification {
+            get {
+                return ResourceManager.GetString("IecFileSpecification", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 筛选 GoCB 引用 的本地化字符串。
+        /// </summary>
+        internal static string IecFilterGocbReferences {
+            get {
+                return ResourceManager.GetString("IecFilterGocbReferences", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 筛选本地收到的 SOE 的本地化字符串。
+        /// </summary>
+        internal static string IecFilterLocallyReceivedSoeEvents {
+            get {
+                return ResourceManager.GetString("IecFilterLocallyReceivedSoeEvents", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 筛选 RCB 引用 的本地化字符串。
+        /// </summary>
+        internal static string IecFilterRcbReferences {
+            get {
+                return ResourceManager.GetString("IecFilterRcbReferences", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 返回帧上限 的本地化字符串。
+        /// </summary>
+        internal static string IecFrameLimit {
+            get {
+                return ResourceManager.GetString("IecFrameLimit", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 功能约束 的本地化字符串。
+        /// </summary>
+        internal static string IecFunctionalConstraint {
+            get {
+                return ResourceManager.GetString("IecFunctionalConstraint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 功能类型 FUN 的本地化字符串。
+        /// </summary>
+        internal static string IecFunctionTypeFun {
+            get {
+                return ResourceManager.GetString("IecFunctionTypeFun", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 总召唤 的本地化字符串。
+        /// </summary>
+        internal static string IecGeneralInterrogation {
+            get {
+                return ResourceManager.GetString("IecGeneralInterrogation", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 GoCB引用 的本地化字符串。
+        /// </summary>
+        internal static string IecGocbReference {
+            get {
+                return ResourceManager.GetString("IecGocbReference", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 GoCB 引用 的本地化字符串。
+        /// </summary>
+        internal static string IecGocbReferenceMessage {
+            get {
+                return ResourceManager.GetString("IecGocbReferenceMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 GOOSE订阅 的本地化字符串。
+        /// </summary>
+        internal static string IecGooseSubscriptions {
+            get {
+                return ResourceManager.GetString("IecGooseSubscriptions", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 事件 {0} / 2000 · 队列丢弃 {1} · 历史淘汰 {2} · 暂停未显示 {3} 的本地化字符串。
+        /// </summary>
+        internal static string IecHistoryCounts {
+            get {
+                return ResourceManager.GetString("IecHistoryCounts", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 主机 的本地化字符串。
+        /// </summary>
+        internal static string IecHost {
+            get {
+                return ResourceManager.GetString("IecHost", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 主机地址 的本地化字符串。
+        /// </summary>
+        internal static string IecHostAddress {
+            get {
+                return ResourceManager.GetString("IecHostAddress", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 IED使能 的本地化字符串。
+        /// </summary>
+        internal static string IecIedEnabled {
+            get {
+                return ResourceManager.GetString("IecIedEnabled", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 导入本客户端导出的离线模型 的本地化字符串。
+        /// </summary>
+        internal static string IecImportAModelExportedByThisClient {
+            get {
+                return ResourceManager.GetString("IecImportAModelExportedByThisClient", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 导入 JSON 的本地化字符串。
+        /// </summary>
+        internal static string IecImportJson {
+            get {
+                return ResourceManager.GetString("IecImportJson", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 导入离线模型 的本地化字符串。
+        /// </summary>
+        internal static string IecImportOfflineModel {
+            get {
+                return ResourceManager.GetString("IecImportOfflineModel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 信息序号 INF 的本地化字符串。
+        /// </summary>
+        internal static string IecInformationNumberInf {
+            get {
+                return ResourceManager.GetString("IecInformationNumberInf", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 联锁检查 的本地化字符串。
+        /// </summary>
+        internal static string IecInterlockCheck {
+            get {
+                return ResourceManager.GetString("IecInterlockCheck", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 连接后总召唤 的本地化字符串。
+        /// </summary>
+        internal static string IecInterrogateOnConnect {
+            get {
+                return ResourceManager.GetString("IecInterrogateOnConnect", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 召唤限定词 QOI 的本地化字符串。
+        /// </summary>
+        internal static string IecInterrogationQualifierQoi {
+            get {
+                return ResourceManager.GetString("IecInterrogationQualifierQoi", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 每个成员必须使用完整引用并显式填写 FC，例如 IED1LD0/MMXU1.PhV.phsA.cVal.mag.f[MX]。 的本地化字符串。
+        /// </summary>
+        internal static string IecInvalidMemberReference {
+            get {
+                return ResourceManager.GetString("IecInvalidMemberReference", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 端口范围为 1–65535，超时须大于 0 毫秒。 的本地化字符串。
+        /// </summary>
+        internal static string IecInvalidPortOrTimeout {
+            get {
+                return ResourceManager.GetString("IecInvalidPortOrTimeout", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Journal名称 的本地化字符串。
+        /// </summary>
+        internal static string IecJournalName {
+            get {
+                return ResourceManager.GetString("IecJournalName", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 Journal 名称 的本地化字符串。
+        /// </summary>
+        internal static string IecJournalNameMessage {
+            get {
+                return ResourceManager.GetString("IecJournalNameMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 JSON 模型|*.json 的本地化字符串。
+        /// </summary>
+        internal static string IecJsonModelJson {
+            get {
+                return ResourceManager.GetString("IecJsonModelJson", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 最近实际收帧 的本地化字符串。
+        /// </summary>
+        internal static string IecLastFrameReceived {
+            get {
+                return ResourceManager.GetString("IecLastFrameReceived", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 二层报文 的本地化字符串。
+        /// </summary>
+        internal static string IecLayer2Frames {
+            get {
+                return ResourceManager.GetString("IecLayer2Frames", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 二层报文 · GOOSE / SV 的本地化字符串。
+        /// </summary>
+        internal static string IecLayer2FramesGooseSv {
+            get {
+                return ResourceManager.GetString("IecLayer2FramesGooseSv", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 二层抓包 的本地化字符串。
+        /// </summary>
+        internal static string IecLayerCapture {
+            get {
+                return ResourceManager.GetString("IecLayerCapture", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 链路地址 的本地化字符串。
+        /// </summary>
+        internal static string IecLinkAddress {
+            get {
+                return ResourceManager.GetString("IecLinkAddress", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 链路地址字节 的本地化字符串。
+        /// </summary>
+        internal static string IecLinkAddressSizeBytes {
+            get {
+                return ResourceManager.GetString("IecLinkAddressSizeBytes", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 链路状态 的本地化字符串。
+        /// </summary>
+        internal static string IecLinkStatus {
+            get {
+                return ResourceManager.GetString("IecLinkStatus", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 枚举抓包网卡 的本地化字符串。
+        /// </summary>
+        internal static string IecListCaptureAdapters {
+            get {
+                return ResourceManager.GetString("IecListCaptureAdapters", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 查询日志名称 的本地化字符串。
+        /// </summary>
+        internal static string IecListJournalNames {
+            get {
+                return ResourceManager.GetString("IecListJournalNames", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 查询 Journal 名称 的本地化字符串。
+        /// </summary>
+        internal static string IecListJournalNamesMessage {
+            get {
+                return ResourceManager.GetString("IecListJournalNamesMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 已清空本地历史，文件日志保留。 的本地化字符串。
+        /// </summary>
+        internal static string IecLocalHistoryClearedFileLogsAreRetained {
+            get {
+                return ResourceManager.GetString("IecLocalHistoryClearedFileLogsAreRetained", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 已清空本地历史，不影响远端订阅。 的本地化字符串。
+        /// </summary>
+        internal static string IecLocalHistoryClearedRemoteSubscriptionsRemainActive {
+            get {
+                return ResourceManager.GetString("IecLocalHistoryClearedRemoteSubscriptionsRemainActive", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 已筛选本地历史 的本地化字符串。
+        /// </summary>
+        internal static string IecLocalHistoryFiltered {
+            get {
+                return ResourceManager.GetString("IecLocalHistoryFiltered", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 本地匹配 {0} 条 的本地化字符串。
+        /// </summary>
+        internal static string IecLocalMatches {
+            get {
+                return ResourceManager.GetString("IecLocalMatches", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 仅载入本地模型，未修改设备。 的本地化字符串。
+        /// </summary>
+        internal static string IecLocalModelLoadedDeviceSettingsAreUnchanged {
+            get {
+                return ResourceManager.GetString("IecLocalModelLoadedDeviceSettingsAreUnchanged", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 本地订阅 的本地化字符串。
+        /// </summary>
+        internal static string IecLocalSubscription {
+            get {
+                return ResourceManager.GetString("IecLocalSubscription", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 本地时间 的本地化字符串。
+        /// </summary>
+        internal static string IecLocalTime {
+            get {
+                return ResourceManager.GetString("IecLocalTime", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 本地时间范围 的本地化字符串。
+        /// </summary>
+        internal static string IecLocalTimeRange {
+            get {
+                return ResourceManager.GetString("IecLocalTimeRange", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 逻辑设备 的本地化字符串。
+        /// </summary>
+        internal static string IecLogicalDevice {
+            get {
+                return ResourceManager.GetString("IecLogicalDevice", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 逻辑节点 的本地化字符串。
+        /// </summary>
+        internal static string IecLogicalNode {
+            get {
+                return ResourceManager.GetString("IecLogicalNode", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 手动引用 的本地化字符串。
+        /// </summary>
+        internal static string IecManualReference {
+            get {
+                return ResourceManager.GetString("IecManualReference", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 主站配置与链路状态 的本地化字符串。
+        /// </summary>
+        internal static string IecMasterSettingsAndLinkStatus {
+            get {
+                return ResourceManager.GetString("IecMasterSettingsAndLinkStatus", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 成员 {0} 的本地化字符串。
+        /// </summary>
+        internal static string IecMember {
+            get {
+                return ResourceManager.GetString("IecMember", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 成员（每行一个） 的本地化字符串。
+        /// </summary>
+        internal static string IecMembersOnePerLine {
+            get {
+                return ResourceManager.GetString("IecMembersOnePerLine", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 消息内容 的本地化字符串。
+        /// </summary>
+        internal static string IecMessage {
+            get {
+                return ResourceManager.GetString("IecMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 消息日志 · TX / RX / STATE 的本地化字符串。
+        /// </summary>
+        internal static string IecMessageLogTxRxState {
+            get {
+                return ResourceManager.GetString("IecMessageLogTxRxState", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 消息 的本地化字符串。
+        /// </summary>
+        internal static string IecMessages {
+            get {
+                return ResourceManager.GetString("IecMessages", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 模型浏览 的本地化字符串。
+        /// </summary>
+        internal static string IecModelBrowser {
+            get {
+                return ResourceManager.GetString("IecModelBrowser", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 在调试页配置 IPv4、端口和超时并连接。在线模型浏览后可以选择节点、数据集和控制块，也可直接输入引用。 的本地化字符串。
+        /// </summary>
+        internal static string IecModelBrowserHelp {
+            get {
+                return ResourceManager.GetString("IecModelBrowserHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 模型发现 的本地化字符串。
+        /// </summary>
+        internal static string IecModelDiscovery {
+            get {
+                return ResourceManager.GetString("IecModelDiscovery", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 IEC61850 模型 (*.json)|*.json 的本地化字符串。
+        /// </summary>
+        internal static string IecModelFileFilter {
+            get {
+                return ResourceManager.GetString("IecModelFileFilter", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 {0} · {1}:{2} · LD {3} / LN {4} / DA {5} · 警告 {6} 的本地化字符串。
+        /// </summary>
+        internal static string IecModelSummary {
+            get {
+                return ResourceManager.GetString("IecModelSummary", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 {0}
+        ///详细数据序列化失败：{1} 的本地化字符串。
+        /// </summary>
+        internal static string IecNcouldNotSerializeDetails {
+            get {
+                return ResourceManager.GetString("IecNcouldNotSerializeDetails", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 新文件名 的本地化字符串。
+        /// </summary>
+        internal static string IecNewFilename {
+            get {
+                return ResourceManager.GetString("IecNewFilename", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 续查下一页 的本地化字符串。
+        /// </summary>
+        internal static string IecNextPage {
+            get {
+                return ResourceManager.GetString("IecNextPage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 无返回数据 的本地化字符串。
+        /// </summary>
+        internal static string IecNoDataReturned {
+            get {
+                return ResourceManager.GetString("IecNoDataReturned", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 节点读写 的本地化字符串。
+        /// </summary>
+        internal static string IecNodeAccess {
+            get {
+                return ResourceManager.GetString("IecNodeAccess", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 读取通过 IRead，写入通过 IWrite。引用支持 LD/LN.DO.DA[FC]；数值使用小数点，布尔使用 true/false，字节串使用十六进制。完整结果在下方显示。 的本地化字符串。
+        /// </summary>
+        internal static string IecNodeAccessHelp {
+            get {
+                return ResourceManager.GetString("IecNodeAccessHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 已填入引用与 FC，请核对数据类型。 的本地化字符串。
+        /// </summary>
+        internal static string IecNodeReferenceCopied {
+            get {
+                return ResourceManager.GetString("IecNodeReferenceCopied", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 未收到帧 的本地化字符串。
+        /// </summary>
+        internal static string IecNoFramesReceived {
+            get {
+                return ResourceManager.GetString("IecNoFramesReceived", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 尚未加载模型 的本地化字符串。
+        /// </summary>
+        internal static string IecNoModelLoaded {
+            get {
+                return ResourceManager.GetString("IecNoModelLoaded", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 未协商 的本地化字符串。
+        /// </summary>
+        internal static string IecNotNegotiated {
+            get {
+                return ResourceManager.GetString("IecNotNegotiated", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 未读回 的本地化字符串。
+        /// </summary>
+        internal static string IecNotRead {
+            get {
+                return ResourceManager.GetString("IecNotRead", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 未选择 的本地化字符串。
+        /// </summary>
+        internal static string IecNotSelected {
+            get {
+                return ResourceManager.GetString("IecNotSelected", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 对象引用 的本地化字符串。
+        /// </summary>
+        internal static string IecObjectReference {
+            get {
+                return ResourceManager.GetString("IecObjectReference", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 离线导入（不代表当前连接设备） 的本地化字符串。
+        /// </summary>
+        internal static string IecOfflineImportDeviceNotVerified {
+            get {
+                return ResourceManager.GetString("IecOfflineImportDeviceNotVerified", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 在线设备 的本地化字符串。
+        /// </summary>
+        internal static string IecOnlineDevice {
+            get {
+                return ResourceManager.GetString("IecOnlineDevice", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 在线发现 的本地化字符串。
+        /// </summary>
+        internal static string IecOnlineDiscovery {
+            get {
+                return ResourceManager.GetString("IecOnlineDiscovery", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 打开日志目录 的本地化字符串。
+        /// </summary>
+        internal static string IecOpenLogFolder {
+            get {
+                return ResourceManager.GetString("IecOpenLogFolder", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 执行控制 的本地化字符串。
+        /// </summary>
+        internal static string IecOperate {
+            get {
+                return ResourceManager.GetString("IecOperate", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 操作 的本地化字符串。
+        /// </summary>
+        internal static string IecOperation {
+            get {
+                return ResourceManager.GetString("IecOperation", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 操作已取消 的本地化字符串。
+        /// </summary>
+        internal static string IecOperationCancelled {
+            get {
+                return ResourceManager.GetString("IecOperationCancelled", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 操作日志 的本地化字符串。
+        /// </summary>
+        internal static string IecOperationLog {
+            get {
+                return ResourceManager.GetString("IecOperationLog", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 操作未执行 的本地化字符串。
+        /// </summary>
+        internal static string IecOperationSkipped {
+            get {
+                return ResourceManager.GetString("IecOperationSkipped", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 {0} · {1} · 实际用时 {2} ms · {3} 的本地化字符串。
+        /// </summary>
+        internal static string IecOperationSummary {
+            get {
+                return ResourceManager.GetString("IecOperationSummary", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 暂停显示 的本地化字符串。
+        /// </summary>
+        internal static string IecPauseDisplay {
+            get {
+                return ResourceManager.GetString("IecPauseDisplay", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 点数量 的本地化字符串。
+        /// </summary>
+        internal static string IecPointCount {
+            get {
+                return ResourceManager.GetString("IecPointCount", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 点值与召唤 的本地化字符串。
+        /// </summary>
+        internal static string IecPointValuesAndInterrogation {
+            get {
+                return ResourceManager.GetString("IecPointValuesAndInterrogation", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 轮询间隔 ms 的本地化字符串。
+        /// </summary>
+        internal static string IecPollingIntervalMs {
+            get {
+                return ResourceManager.GetString("IecPollingIntervalMs", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 端口 的本地化字符串。
+        /// </summary>
+        internal static string IecPort {
+            get {
+                return ResourceManager.GetString("IecPort", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 协议类型 的本地化字符串。
+        /// </summary>
+        internal static string IecProtocol {
+            get {
+                return ResourceManager.GetString("IecProtocol", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 协议调试 的本地化字符串。
+        /// </summary>
+        internal static string IecProtocolDiagnostics {
+            get {
+                return ResourceManager.GetString("IecProtocolDiagnostics", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 {0} · 链路就绪 的本地化字符串。
+        /// </summary>
+        internal static string IecProtocolLinkReady {
+            get {
+                return ResourceManager.GetString("IecProtocolLinkReady", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 协议配置已改变，请先重连。 的本地化字符串。
+        /// </summary>
+        internal static string IecProtocolSettingsChangedReconnectFirst {
+            get {
+                return ResourceManager.GetString("IecProtocolSettingsChangedReconnectFirst", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 {0} ·  的本地化字符串。
+        /// </summary>
+        internal static string IecProtocolState {
+            get {
+                return ResourceManager.GetString("IecProtocolState", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 当前实现不支持 TLS。GOOSE 与二层抓包需要 Npcap 和明确选择的网卡。设备返回的拒绝、未支持服务和部分发现结果均原样保留。 的本地化字符串。
+        /// </summary>
+        internal static string IecProtocolSupportHelp {
+            get {
+                return ResourceManager.GetString("IecProtocolSupportHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 限定词 QOC / QOS / CQ 的本地化字符串。
+        /// </summary>
+        internal static string IecQualifierQocQosCq {
+            get {
+                return ResourceManager.GetString("IecQualifierQocQosCq", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 品质 的本地化字符串。
+        /// </summary>
+        internal static string IecQuality {
+            get {
+                return ResourceManager.GetString("IecQuality", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 查询 Journal 的本地化字符串。
+        /// </summary>
+        internal static string IecQueryJournal {
+            get {
+                return ResourceManager.GetString("IecQueryJournal", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 原始报文 的本地化字符串。
+        /// </summary>
+        internal static string IecRawFrame {
+            get {
+                return ResourceManager.GetString("IecRawFrame", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 RCB / GoCB 引用 的本地化字符串。
+        /// </summary>
+        internal static string IecRcbGocbReference {
+            get {
+                return ResourceManager.GetString("IecRcbGocbReference", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 RCB引用 的本地化字符串。
+        /// </summary>
+        internal static string IecRcbReference {
+            get {
+                return ResourceManager.GetString("IecRcbReference", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 RCB 引用 的本地化字符串。
+        /// </summary>
+        internal static string IecRcbReferenceMessage {
+            get {
+                return ResourceManager.GetString("IecRcbReferenceMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 RCB订阅 的本地化字符串。
+        /// </summary>
+        internal static string IecRcbSubscriptions {
+            get {
+                return ResourceManager.GetString("IecRcbSubscriptions", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 读取 的本地化字符串。
+        /// </summary>
+        internal static string IecRead {
+            get {
+                return ResourceManager.GetString("IecRead", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 读取控制块 的本地化字符串。
+        /// </summary>
+        internal static string IecReadControlBlock {
+            get {
+                return ResourceManager.GetString("IecReadControlBlock", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 读取控制状态 的本地化字符串。
+        /// </summary>
+        internal static string IecReadControlStatus {
+            get {
+                return ResourceManager.GetString("IecReadControlStatus", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 读取数据集 的本地化字符串。
+        /// </summary>
+        internal static string IecReadDataSet {
+            get {
+                return ResourceManager.GetString("IecReadDataSet", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 读取节点 的本地化字符串。
+        /// </summary>
+        internal static string IecReadNode {
+            get {
+                return ResourceManager.GetString("IecReadNode", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 读取点值（C_RD） 的本地化字符串。
+        /// </summary>
+        internal static string IecReadPointCRd {
+            get {
+                return ResourceManager.GetString("IecReadPointCRd", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 读取状态 的本地化字符串。
+        /// </summary>
+        internal static string IecReadStatus {
+            get {
+                return ResourceManager.GetString("IecReadStatus", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 读取值 的本地化字符串。
+        /// </summary>
+        internal static string IecReadValues {
+            get {
+                return ResourceManager.GetString("IecReadValues", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 就绪 · 请配置并连接设备 的本地化字符串。
+        /// </summary>
+        internal static string IecReadyHint {
+            get {
+                return ResourceManager.GetString("IecReadyHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 包含原因 的本地化字符串。
+        /// </summary>
+        internal static string IecReasonForInclusion {
+            get {
+                return ResourceManager.GetString("IecReasonForInclusion", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 收到的完整 RCB 报告 · 选中行查看原始数据 的本地化字符串。
+        /// </summary>
+        internal static string IecReceivedRcbReportsSelectARowTo {
+            get {
+                return ResourceManager.GetString("IecReceivedRcbReportsSelectARowTo", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 接收时间 的本地化字符串。
+        /// </summary>
+        internal static string IecReceiveTime {
+            get {
+                return ResourceManager.GetString("IecReceiveTime", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 通道重连 的本地化字符串。
+        /// </summary>
+        internal static string IecReconnect {
+            get {
+                return ResourceManager.GetString("IecReconnect", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 已更改配置，请连接或重连使所选协议生效。 的本地化字符串。
+        /// </summary>
+        internal static string IecReconnectAfterChange {
+            get {
+                return ResourceManager.GetString("IecReconnectAfterChange", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 重连通道 的本地化字符串。
+        /// </summary>
+        internal static string IecReconnectMessage {
+            get {
+                return ResourceManager.GetString("IecReconnectMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 引用 / 标识 的本地化字符串。
+        /// </summary>
+        internal static string IecReferenceId {
+            get {
+                return ResourceManager.GetString("IecReferenceId", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 刷新 的本地化字符串。
+        /// </summary>
+        internal static string IecRefresh {
+            get {
+                return ResourceManager.GetString("IecRefresh", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 刷新网卡 的本地化字符串。
+        /// </summary>
+        internal static string IecRefreshAdapters {
+            get {
+                return ResourceManager.GetString("IecRefreshAdapters", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 刷新缓存点值 的本地化字符串。
+        /// </summary>
+        internal static string IecRefreshCachedPoints {
+            get {
+                return ResourceManager.GetString("IecRefreshCachedPoints", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 刷新连接状态 的本地化字符串。
+        /// </summary>
+        internal static string IecRefreshConnectionStatus {
+            get {
+                return ResourceManager.GetString("IecRefreshConnectionStatus", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 刷新清单 的本地化字符串。
+        /// </summary>
+        internal static string IecRefreshList {
+            get {
+                return ResourceManager.GetString("IecRefreshList", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 在线刷新 的本地化字符串。
+        /// </summary>
+        internal static string IecRefreshOnline {
+            get {
+                return ResourceManager.GetString("IecRefreshOnline", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 请先刷新网卡并明确选择抓包网卡。 的本地化字符串。
+        /// </summary>
+        internal static string IecRefreshTheAdaptersAndSelectOneForCapture {
+            get {
+                return ResourceManager.GetString("IecRefreshTheAdaptersAndSelectOneForCapture", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 已登记 的本地化字符串。
+        /// </summary>
+        internal static string IecRegistered {
+            get {
+                return ResourceManager.GetString("IecRegistered", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 遥控操作 的本地化字符串。
+        /// </summary>
+        internal static string IecRemoteControl {
+            get {
+                return ResourceManager.GetString("IecRemoteControl", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 远端目标文件名 的本地化字符串。
+        /// </summary>
+        internal static string IecRemoteDestinationFilename {
+            get {
+                return ResourceManager.GetString("IecRemoteDestinationFilename", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 重命名 的本地化字符串。
+        /// </summary>
+        internal static string IecRename {
+            get {
+                return ResourceManager.GetString("IecRename", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 重命名文件 的本地化字符串。
+        /// </summary>
+        internal static string IecRenameFile {
+            get {
+                return ResourceManager.GetString("IecRenameFile", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 接收报告 · 点击查看完整 ASDU、对象、品质与原始帧 的本地化字符串。
+        /// </summary>
+        internal static string IecReportDetailsHint {
+            get {
+                return ResourceManager.GetString("IecReportDetailsHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 报告监视 的本地化字符串。
+        /// </summary>
+        internal static string IecReportMonitor {
+            get {
+                return ResourceManager.GetString("IecReportMonitor", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 请求超时 ms 的本地化字符串。
+        /// </summary>
+        internal static string IecRequestTimeoutMs {
+            get {
+                return ResourceManager.GetString("IecRequestTimeoutMs", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 连接后复位链路 的本地化字符串。
+        /// </summary>
+        internal static string IecResetLinkOnConnect {
+            get {
+                return ResourceManager.GetString("IecResetLinkOnConnect", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 复位进程 的本地化字符串。
+        /// </summary>
+        internal static string IecResetProcess {
+            get {
+                return ResourceManager.GetString("IecResetProcess", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 复位限定词 的本地化字符串。
+        /// </summary>
+        internal static string IecResetQualifier {
+            get {
+                return ResourceManager.GetString("IecResetQualifier", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 结果 的本地化字符串。
+        /// </summary>
+        internal static string IecResult {
+            get {
+                return ResourceManager.GetString("IecResult", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 正在执行：{0}… 的本地化字符串。
+        /// </summary>
+        internal static string IecRunning {
+            get {
+                return ResourceManager.GetString("IecRunning", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 查询 的本地化字符串。
+        /// </summary>
+        internal static string IecSearch {
+            get {
+                return ResourceManager.GetString("IecSearch", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 查询本地 SOE 的本地化字符串。
+        /// </summary>
+        internal static string IecSearchLocalSoe {
+            get {
+                return ResourceManager.GetString("IecSearchLocalSoe", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 查询 SOE 的本地化字符串。
+        /// </summary>
+        internal static string IecSearchSoe {
+            get {
+                return ResourceManager.GetString("IecSearchSoe", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 SOE 事件查询 的本地化字符串。
+        /// </summary>
+        internal static string IecSearchSoeEvents {
+            get {
+                return ResourceManager.GetString("IecSearchSoeEvents", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 选择 / Select 的本地化字符串。
+        /// </summary>
+        internal static string IecSelect {
+            get {
+                return ResourceManager.GetString("IecSelect", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 请选择控制值类型。 的本地化字符串。
+        /// </summary>
+        internal static string IecSelectAControlValueType {
+            get {
+                return ResourceManager.GetString("IecSelectAControlValueType", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 请先选择一个 DA 节点。 的本地化字符串。
+        /// </summary>
+        internal static string IecSelectADaNodeFirst {
+            get {
+                return ResourceManager.GetString("IecSelectADaNodeFirst", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 选择日志 的本地化字符串。
+        /// </summary>
+        internal static string IecSelectAJournal {
+            get {
+                return ResourceManager.GetString("IecSelectAJournal", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 选择本地文件并 ObtainFile 的本地化字符串。
+        /// </summary>
+        internal static string IecSelectALocalFileForObtainfile {
+            get {
+                return ResourceManager.GetString("IecSelectALocalFileForObtainfile", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 选择通过 ObtainFile 发送的本地文件 的本地化字符串。
+        /// </summary>
+        internal static string IecSelectALocalFileForObtainfileMessage {
+            get {
+                return ResourceManager.GetString("IecSelectALocalFileForObtainfileMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 请选择网卡 的本地化字符串。
+        /// </summary>
+        internal static string IecSelectAnAdapter {
+            get {
+                return ResourceManager.GetString("IecSelectAnAdapter", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 请选择有效 FC。 的本地化字符串。
+        /// </summary>
+        internal static string IecSelectAValidFc {
+            get {
+                return ResourceManager.GetString("IecSelectAValidFc", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 遥控选择 的本地化字符串。
+        /// </summary>
+        internal static string IecSelectCommand {
+            get {
+                return ResourceManager.GetString("IecSelectCommand", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 选择控制对象 的本地化字符串。
+        /// </summary>
+        internal static string IecSelectControlObject {
+            get {
+                return ResourceManager.GetString("IecSelectControlObject", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 选择操作或表格行查看详细数据。 的本地化字符串。
+        /// </summary>
+        internal static string IecSelectDetailsHint {
+            get {
+                return ResourceManager.GetString("IecSelectDetailsHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 已选择 的本地化字符串。
+        /// </summary>
+        internal static string IecSelected {
+            get {
+                return ResourceManager.GetString("IecSelected", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 序号 的本地化字符串。
+        /// </summary>
+        internal static string IecSequence {
+            get {
+                return ResourceManager.GetString("IecSequence", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 101 为非平衡主站；103 固定单字节链路/CA/COT。模拟器不连接现场设备。配置修改在下次连接生效。 的本地化字符串。
+        /// </summary>
+        internal static string IecSerialLinkHelp {
+            get {
+                return ResourceManager.GetString("IecSerialLinkHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 串口参数 的本地化字符串。
+        /// </summary>
+        internal static string IecSerialPortSettings {
+            get {
+                return ResourceManager.GetString("IecSerialPortSettings", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 复用 Basics.SerialPortInfo，例如 COM3-9600-8-E-1 的本地化字符串。
+        /// </summary>
+        internal static string IecSerialSettingsHint {
+            get {
+                return ResourceManager.GetString("IecSerialSettingsHint", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 大小（字节） 的本地化字符串。
+        /// </summary>
+        internal static string IecSizeBytes {
+            get {
+                return ResourceManager.GetString("IecSizeBytes", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 序号,类别,RCB引用,变量引用,设备发生时间,客户端接收时间,包含原因,值
+        /// 的本地化字符串。
+        /// </summary>
+        internal static string IecSoeCsvHeader {
+            get {
+                return ResourceManager.GetString("IecSoeCsvHeader", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 SOE事件 的本地化字符串。
+        /// </summary>
+        internal static string IecSoeEvents {
+            get {
+                return ResourceManager.GetString("IecSoeEvents", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 由 RCB 数据变化报告派生。设备未提供发生时间时明确显示“未提供”；接收时间单独展示。查询范围为本客户端当前保留的历史。 的本地化字符串。
+        /// </summary>
+        internal static string IecSoeHistoryHelp {
+            get {
+                return ResourceManager.GetString("IecSoeHistoryHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 设备发生时间和客户端接收时间分别保留。101/104 仅将自发/远程命令/本地命令原因的过程对象列为 SOE；召唤数据不计入。 的本地化字符串。
+        /// </summary>
+        internal static string IecSoeTimeHelp {
+            get {
+                return ResourceManager.GetString("IecSoeTimeHelp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 来源 / 摘要 的本地化字符串。
+        /// </summary>
+        internal static string IecSourceSummary {
+            get {
+                return ResourceManager.GetString("IecSourceSummary", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 开始抓包 的本地化字符串。
+        /// </summary>
+        internal static string IecStartCapture {
+            get {
+                return ResourceManager.GetString("IecStartCapture", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 启动等待 ms 的本地化字符串。
+        /// </summary>
+        internal static string IecStartupDelayMs {
+            get {
+                return ResourceManager.GetString("IecStartupDelayMs", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 状态 {0}；接受 {1}；终结 {2}；正终结 {3}；{4} {5} 的本地化字符串。
+        /// </summary>
+        internal static string IecStateAcceptedTerminatedPositiveTermination {
+            get {
+                return ResourceManager.GetString("IecStateAcceptedTerminatedPositiveTermination", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 状态查询失败： 的本地化字符串。
+        /// </summary>
+        internal static string IecStatusQueryFailed {
+            get {
+                return ResourceManager.GetString("IecStatusQueryFailed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 状态来源 的本地化字符串。
+        /// </summary>
+        internal static string IecStatusSource {
+            get {
+                return ResourceManager.GetString("IecStatusSource", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 stNum={0}, sqNum={1}, 值 {2} 的本地化字符串。
+        /// </summary>
+        internal static string IecStnumSqnumValues {
+            get {
+                return ResourceManager.GetString("IecStnumSqnumValues", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 订阅 的本地化字符串。
+        /// </summary>
+        internal static string IecSubscribe {
+            get {
+                return ResourceManager.GetString("IecSubscribe", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 订阅 GOOSE 的本地化字符串。
+        /// </summary>
+        internal static string IecSubscribeToGoose {
+            get {
+                return ResourceManager.GetString("IecSubscribeToGoose", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 订阅 RCB 的本地化字符串。
+        /// </summary>
+        internal static string IecSubscribeToRcb {
+            get {
+                return ResourceManager.GetString("IecSubscribeToRcb", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 成功 的本地化字符串。
+        /// </summary>
+        internal static string IecSuccess {
+            get {
+                return ResourceManager.GetString("IecSuccess", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 摘要 的本地化字符串。
+        /// </summary>
+        internal static string IecSummary {
+            get {
+                return ResourceManager.GetString("IecSummary", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 同期检查 的本地化字符串。
+        /// </summary>
+        internal static string IecSynchrocheck {
+            get {
+                return ResourceManager.GetString("IecSynchrocheck", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 系统命令 的本地化字符串。
+        /// </summary>
+        internal static string IecSystemCommands {
+            get {
+                return ResourceManager.GetString("IecSystemCommands", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 目标值 的本地化字符串。
+        /// </summary>
+        internal static string IecTargetValue {
+            get {
+                return ResourceManager.GetString("IecTargetValue", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 链路测试 的本地化字符串。
+        /// </summary>
+        internal static string IecTestLink {
+            get {
+                return ResourceManager.GetString("IecTestLink", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 测试序号 的本地化字符串。
+        /// </summary>
+        internal static string IecTestSequence {
+            get {
+                return ResourceManager.GetString("IecTestSequence", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 控制对象已改变，请重新查看模型。 的本地化字符串。
+        /// </summary>
+        internal static string IecTheControlObjectChangedViewTheModelAgain {
+            get {
+                return ResourceManager.GetString("IecTheControlObjectChangedViewTheModelAgain", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 没有有效续查游标，或查询条件已改变；请重新查询。 的本地化字符串。
+        /// </summary>
+        internal static string IecTheCursorHasExpiredOrTheQueryChanged {
+            get {
+                return ResourceManager.GetString("IecTheCursorHasExpiredOrTheQueryChanged", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 文件不包含逻辑设备。 的本地化字符串。
+        /// </summary>
+        internal static string IecTheFileContainsNoLogicalDevices {
+            get {
+                return ResourceManager.GetString("IecTheFileContainsNoLogicalDevices", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 模型为空。 的本地化字符串。
+        /// </summary>
+        internal static string IecTheModelIsEmpty {
+            get {
+                return ResourceManager.GetString("IecTheModelIsEmpty", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 该控制类型必须使用整数值。 的本地化字符串。
+        /// </summary>
+        internal static string IecThisControlTypeRequiresAnInteger {
+            get {
+                return ResourceManager.GetString("IecThisControlTypeRequiresAnInteger", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 时间 的本地化字符串。
+        /// </summary>
+        internal static string IecTime {
+            get {
+                return ResourceManager.GetString("IecTime", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 设备发生时间 的本地化字符串。
+        /// </summary>
+        internal static string IecTimeOfOccurrence {
+            get {
+                return ResourceManager.GetString("IecTimeOfOccurrence", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 至 的本地化字符串。
+        /// </summary>
+        internal static string IecTo {
+            get {
+                return ResourceManager.GetString("IecTo", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 类型 的本地化字符串。
+        /// </summary>
+        internal static string IecType {
+            get {
+                return ResourceManager.GetString("IecType", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 类型标识 的本地化字符串。
+        /// </summary>
+        internal static string IecTypeId {
+            get {
+                return ResourceManager.GetString("IecTypeId", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 未提供 的本地化字符串。
+        /// </summary>
+        internal static string IecUnavailable {
+            get {
+                return ResourceManager.GetString("IecUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 未知界面操作： 的本地化字符串。
+        /// </summary>
+        internal static string IecUnknownAction {
+            get {
+                return ResourceManager.GetString("IecUnknownAction", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 未知遥控操作。 的本地化字符串。
+        /// </summary>
+        internal static string IecUnknownControlOperation {
+            get {
+                return ResourceManager.GetString("IecUnknownControlOperation", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 退订 的本地化字符串。
+        /// </summary>
+        internal static string IecUnsubscribe {
+            get {
+                return ResourceManager.GetString("IecUnsubscribe", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 未订阅 的本地化字符串。
+        /// </summary>
+        internal static string IecUnsubscribed {
+            get {
+                return ResourceManager.GetString("IecUnsubscribed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 退订 GOOSE 的本地化字符串。
+        /// </summary>
+        internal static string IecUnsubscribeFromGoose {
+            get {
+                return ResourceManager.GetString("IecUnsubscribeFromGoose", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 退订 RCB 的本地化字符串。
+        /// </summary>
+        internal static string IecUnsubscribeFromRcb {
+            get {
+                return ResourceManager.GetString("IecUnsubscribeFromRcb", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 当前协议实现未支持 的本地化字符串。
+        /// </summary>
+        internal static string IecUnsupportedByThisImplementation {
+            get {
+                return ResourceManager.GetString("IecUnsupportedByThisImplementation", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 ObtainFile 上传 的本地化字符串。
+        /// </summary>
+        internal static string IecUploadWithObtainfile {
+            get {
+                return ResourceManager.GetString("IecUploadWithObtainfile", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 使用内置模拟器 的本地化字符串。
+        /// </summary>
+        internal static string IecUseBuiltInSimulator {
+            get {
+                return ResourceManager.GetString("IecUseBuiltInSimulator", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 送入节点读写 的本地化字符串。
+        /// </summary>
+        internal static string IecUseForNodeAccess {
+            get {
+                return ResourceManager.GetString("IecUseForNodeAccess", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 有效 的本地化字符串。
+        /// </summary>
+        internal static string IecValid {
+            get {
+                return ResourceManager.GetString("IecValid", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 值 的本地化字符串。
+        /// </summary>
+        internal static string IecValue {
+            get {
+                return ResourceManager.GetString("IecValue", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 值 {0} 的本地化字符串。
+        /// </summary>
+        internal static string IecValues {
+            get {
+                return ResourceManager.GetString("IecValues", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 值 / 状态 的本地化字符串。
+        /// </summary>
+        internal static string IecValueStatus {
+            get {
+                return ResourceManager.GetString("IecValueStatus", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 变量 / 数据集 的本地化字符串。
+        /// </summary>
+        internal static string IecVariableDataSet {
+            get {
+                return ResourceManager.GetString("IecVariableDataSet", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 {0} · 变量 {1} · {2} 的本地化字符串。
+        /// </summary>
+        internal static string IecVariables {
+            get {
+                return ResourceManager.GetString("IecVariables", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 查看控制模型 的本地化字符串。
+        /// </summary>
+        internal static string IecViewControlModel {
+            get {
+                return ResourceManager.GetString("IecViewControlModel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 查看模型 的本地化字符串。
+        /// </summary>
+        internal static string IecViewModel {
+            get {
+                return ResourceManager.GetString("IecViewModel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 请先查看控制模型 的本地化字符串。
+        /// </summary>
+        internal static string IecViewTheControlModelFirst {
+            get {
+                return ResourceManager.GetString("IecViewTheControlModelFirst", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 请先查看控制模型。 的本地化字符串。
+        /// </summary>
+        internal static string IecViewTheControlModelFirstMessage {
+            get {
+                return ResourceManager.GetString("IecViewTheControlModelFirstMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 [ PQDIF IEC 协议调试 ] 的本地化字符串。
+        /// </summary>
+        internal static string IecWorkspace {
+            get {
+                return ResourceManager.GetString("IecWorkspace", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 写入 的本地化字符串。
+        /// </summary>
+        internal static string IecWrite {
+            get {
+                return ResourceManager.GetString("IecWrite", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 写入节点 的本地化字符串。
+        /// </summary>
+        internal static string IecWriteNode {
+            get {
+                return ResourceManager.GetString("IecWriteNode", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 写入值 的本地化字符串。
+        /// </summary>
+        internal static string IecWriteValue {
+            get {
+                return ResourceManager.GetString("IecWriteValue", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 也可手填完整 Journal 引用 的本地化字符串。
+        /// </summary>
+        internal static string IecYouCanAlsoEnterACompleteJournal {
+            get {
+                return ResourceManager.GetString("IecYouCanAlsoEnterACompleteJournal", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   查找类似 也可手填逻辑设备 的本地化字符串。
+        /// </summary>
+        internal static string IecYouCanAlsoEnterALogicalDevice {
+            get {
+                return ResourceManager.GetString("IecYouCanAlsoEnterALogicalDevice", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   查找类似 [ Kafka ] 的本地化字符串。
         /// </summary>
@@ -131,7 +3167,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("Kafka", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ LSis ] 的本地化字符串。
         /// </summary>
@@ -140,7 +3176,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("LSis", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ Modbus ] 的本地化字符串。
         /// </summary>
@@ -149,7 +3185,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("Modbus", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 传输 的本地化字符串。
         /// </summary>
@@ -158,7 +3194,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("Mq", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 传输服务端 的本地化字符串。
         /// </summary>
@@ -167,7 +3203,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("MqService", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ Mqtt ] 的本地化字符串。
         /// </summary>
@@ -176,7 +3212,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("Mqtt", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ Mqtt客户端 ] 的本地化字符串。
         /// </summary>
@@ -185,7 +3221,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("MqttClient", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ Mqtt服务端 ] 的本地化字符串。
         /// </summary>
@@ -194,7 +3230,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("MqttService", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ MqttWs服务端 ] 的本地化字符串。
         /// </summary>
@@ -203,7 +3239,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("MqttWsService", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ NetMQ ] 的本地化字符串。
         /// </summary>
@@ -212,7 +3248,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("NetMQ", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ Netty ] 的本地化字符串。
         /// </summary>
@@ -221,7 +3257,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("Netty", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ Netty客户端 ] 的本地化字符串。
         /// </summary>
@@ -230,7 +3266,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("NettyClient", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ Netty服务端 ] 的本地化字符串。
         /// </summary>
@@ -239,7 +3275,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("NettyService", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ OpcDa ] 的本地化字符串。
         /// </summary>
@@ -248,7 +3284,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("OpcDa", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ OpcDaHttp ] 的本地化字符串。
         /// </summary>
@@ -257,7 +3293,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("OpcDaHttp", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ OpcUa ] 的本地化字符串。
         /// </summary>
@@ -266,7 +3302,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("OpcUa", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ OpcUa 节点浏览 ] 的本地化字符串。
         /// </summary>
@@ -275,7 +3311,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("OpcUaNodeBrowsing", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ OpcUa服务端 ] 的本地化字符串。
         /// </summary>
@@ -284,7 +3320,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("OpcUaService", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ OpcUa服务端 ] 的本地化字符串。
         /// </summary>
@@ -293,7 +3329,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("OpcUaServiceToolTitle", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ RabbitMQ ] 的本地化字符串。
         /// </summary>
@@ -302,7 +3338,16 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("RabbitMQ", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   查找类似 [ Redis ] 的本地化字符串。
+        /// </summary>
+        internal static string Redis {
+            get {
+                return ResourceManager.GetString("Redis", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   查找类似 [ RocketMQ ] 的本地化字符串。
         /// </summary>
@@ -311,7 +3356,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("RocketMQ", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ 串口 ] 的本地化字符串。
         /// </summary>
@@ -320,7 +3365,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("Serial", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ 采集模拟 ] 的本地化字符串。
         /// </summary>
@@ -329,7 +3374,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("Sim", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ Svg ] 的本地化字符串。
         /// </summary>
@@ -338,7 +3383,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("Svg", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 Svg代码 的本地化字符串。
         /// </summary>
@@ -347,7 +3392,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("Svg代码", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 Svg转换工具 的本地化字符串。
         /// </summary>
@@ -356,7 +3401,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("Svg转换工具", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ Snet.cn ] Iot 调试工具 的本地化字符串。
         /// </summary>
@@ -365,7 +3410,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("SystemTitle", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ Tcp ] 的本地化字符串。
         /// </summary>
@@ -374,7 +3419,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("Tcp", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ Tcp客户端 ] 的本地化字符串。
         /// </summary>
@@ -383,7 +3428,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("TcpClient", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ Tcp服务端 ] 的本地化字符串。
         /// </summary>
@@ -392,7 +3437,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("TcpService", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ TCP扩展插件 ] 的本地化字符串。
         /// </summary>
@@ -401,7 +3446,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("TEP", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ Ua客户端 ] 的本地化字符串。
         /// </summary>
@@ -410,7 +3455,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("Ua客户端", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ Ua服务端 ] 的本地化字符串。
         /// </summary>
@@ -419,7 +3464,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("Ua服务端", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ Udp广播 ] 的本地化字符串。
         /// </summary>
@@ -428,7 +3473,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("UdpBroadcast", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ Udp客户端 ] 的本地化字符串。
         /// </summary>
@@ -437,7 +3482,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("UdpClient", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ Udp组播 ] 的本地化字符串。
         /// </summary>
@@ -446,7 +3491,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("UdpMulticast", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ Udp服务端 ] 的本地化字符串。
         /// </summary>
@@ -455,7 +3500,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("UdpService", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ Ws ] 的本地化字符串。
         /// </summary>
@@ -464,7 +3509,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("Ws", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ Ws客户端 ] 的本地化字符串。
         /// </summary>
@@ -473,7 +3518,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("WsClient", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ Ws服务端 ] 的本地化字符串。
         /// </summary>
@@ -482,7 +3527,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("WsService", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ Ws服务端 ] 的本地化字符串。
         /// </summary>
@@ -491,7 +3536,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("Ws服务端", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ Yolo ] 的本地化字符串。
         /// </summary>
@@ -500,7 +3545,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("Yolo", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ Yolo 分类 ] 的本地化字符串。
         /// </summary>
@@ -509,7 +3554,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("YoloClassify", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ Yolo 检测 ] 的本地化字符串。
         /// </summary>
@@ -518,7 +3563,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("YoloDetect", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ Yolo 定向检测 ] 的本地化字符串。
         /// </summary>
@@ -527,7 +3572,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("YoloOBB", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ Yolo 姿态 ] 的本地化字符串。
         /// </summary>
@@ -536,7 +3581,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("YoloPose", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ Yolo 分割 ] 的本地化字符串。
         /// </summary>
@@ -545,7 +3590,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("YoloSegment", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ 三菱 ] 的本地化字符串。
         /// </summary>
@@ -554,7 +3599,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("三菱", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 不允许移除 的本地化字符串。
         /// </summary>
@@ -563,7 +3608,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("不允许移除", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 不是有效的 Hex 数据 的本地化字符串。
         /// </summary>
@@ -572,7 +3617,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("不是有效的 Hex 数据", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ 东方马达 ] 的本地化字符串。
         /// </summary>
@@ -581,7 +3626,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("东方马达", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 个 的本地化字符串。
         /// </summary>
@@ -590,7 +3635,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("个", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ 丰炜 ] 的本地化字符串。
         /// </summary>
@@ -599,7 +3644,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("丰炜", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ 丰田 ] 的本地化字符串。
         /// </summary>
@@ -608,7 +3653,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("丰田", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 串口 的本地化字符串。
         /// </summary>
@@ -617,7 +3662,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("串口", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 主题 的本地化字符串。
         /// </summary>
@@ -626,7 +3671,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("主题", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 交互 的本地化字符串。
         /// </summary>
@@ -635,7 +3680,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("交互", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 交并比阈值 的本地化字符串。
         /// </summary>
@@ -644,7 +3689,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("交并比阈值", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 信息 的本地化字符串。
         /// </summary>
@@ -653,7 +3698,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("信息", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 信息事件 的本地化字符串。
         /// </summary>
@@ -662,7 +3707,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("信息事件", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ 信捷 ] 的本地化字符串。
         /// </summary>
@@ -671,7 +3716,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("信捷", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ 倍福 ] 的本地化字符串。
         /// </summary>
@@ -680,7 +3725,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("倍福", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 值 的本地化字符串。
         /// </summary>
@@ -689,7 +3734,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("值", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 停止验证 的本地化字符串。
         /// </summary>
@@ -698,7 +3743,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("停止验证", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 像素置信度阈值 的本地化字符串。
         /// </summary>
@@ -707,7 +3752,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("像素置信度阈值", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 全局异常捕获 的本地化字符串。
         /// </summary>
@@ -716,7 +3761,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("全局异常捕获", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 全部关闭 的本地化字符串。
         /// </summary>
@@ -725,7 +3770,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("全部关闭", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 关于 的本地化字符串。
         /// </summary>
@@ -734,7 +3779,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("关于", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 关闭 的本地化字符串。
         /// </summary>
@@ -743,7 +3788,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("关闭", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 关闭其他 的本地化字符串。
         /// </summary>
@@ -752,7 +3797,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("关闭其他", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 内容 的本地化字符串。
         /// </summary>
@@ -761,7 +3806,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("内容", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 写入 的本地化字符串。
         /// </summary>
@@ -770,7 +3815,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("写入", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 写入数据 的本地化字符串。
         /// </summary>
@@ -779,7 +3824,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("写入数据", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 准度 的本地化字符串。
         /// </summary>
@@ -788,7 +3833,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("准度", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 分类数量 的本地化字符串。
         /// </summary>
@@ -797,7 +3842,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("分类数量", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 创建 的本地化字符串。
         /// </summary>
@@ -806,7 +3851,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("创建", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 创建父级 的本地化字符串。
         /// </summary>
@@ -815,7 +3860,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("创建父级", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 功能 的本地化字符串。
         /// </summary>
@@ -824,7 +3869,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("功能", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 动态随机变化地址 的本地化字符串。
         /// </summary>
@@ -833,7 +3878,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("动态随机变化地址", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 动态随机范围变化地址 的本地化字符串。
         /// </summary>
@@ -842,7 +3887,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("动态随机范围变化地址", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 动态顺序变化地址 的本地化字符串。
         /// </summary>
@@ -851,7 +3896,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("动态顺序变化地址", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 动态顺序范围变化地址 的本地化字符串。
         /// </summary>
@@ -860,7 +3905,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("动态顺序范围变化地址", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 原始图片 的本地化字符串。
         /// </summary>
@@ -869,7 +3914,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("原始图片", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 原始图片路径 的本地化字符串。
         /// </summary>
@@ -878,7 +3923,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("原始图片路径", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 参数 的本地化字符串。
         /// </summary>
@@ -887,7 +3932,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("参数", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 发布 的本地化字符串。
         /// </summary>
@@ -896,7 +3941,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("发布", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 发送 的本地化字符串。
         /// </summary>
@@ -905,7 +3950,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("发送", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 发送等待 的本地化字符串。
         /// </summary>
@@ -914,7 +3959,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("发送等待", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ 发那科 ] 的本地化字符串。
         /// </summary>
@@ -923,7 +3968,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("发那科", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 取消订阅 的本地化字符串。
         /// </summary>
@@ -932,7 +3977,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("取消订阅", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ 台达 ] 的本地化字符串。
         /// </summary>
@@ -941,7 +3986,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("台达", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 名称 的本地化字符串。
         /// </summary>
@@ -950,7 +3995,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("名称", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 向上验证 的本地化字符串。
         /// </summary>
@@ -959,7 +4004,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("向上验证", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 向下验证 的本地化字符串。
         /// </summary>
@@ -968,7 +4013,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("向下验证", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ 图尔克 ] 的本地化字符串。
         /// </summary>
@@ -977,7 +4022,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("图尔克", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 图表 的本地化字符串。
         /// </summary>
@@ -986,7 +4031,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("图表", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 地址 的本地化字符串。
         /// </summary>
@@ -995,7 +4040,16 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("地址", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   查找类似 地址不能为空 的本地化字符串。
+        /// </summary>
+        internal static string 地址不能为空 {
+            get {
+                return ResourceManager.GetString("地址不能为空", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   查找类似 地址操作 的本地化字符串。
         /// </summary>
@@ -1004,7 +4058,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("地址操作", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 地址类型 的本地化字符串。
         /// </summary>
@@ -1013,7 +4067,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("地址类型", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 坐标 的本地化字符串。
         /// </summary>
@@ -1022,7 +4076,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("坐标", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ 基恩士 ] 的本地化字符串。
         /// </summary>
@@ -1031,7 +4085,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("基恩士", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 基础数据 的本地化字符串。
         /// </summary>
@@ -1040,7 +4094,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("基础数据", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 复制 的本地化字符串。
         /// </summary>
@@ -1049,7 +4103,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("复制", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 复制地址名称 的本地化字符串。
         /// </summary>
@@ -1058,7 +4112,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("复制地址名称", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 复制结果 的本地化字符串。
         /// </summary>
@@ -1067,7 +4121,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("复制结果", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 大小 的本地化字符串。
         /// </summary>
@@ -1076,7 +4130,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("大小", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 存储路径 的本地化字符串。
         /// </summary>
@@ -1085,7 +4139,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("存储路径", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ 宇电 ] 的本地化字符串。
         /// </summary>
@@ -1094,7 +4148,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("宇电", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ 安川 ] 的本地化字符串。
         /// </summary>
@@ -1103,7 +4157,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("安川", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 客户端 的本地化字符串。
         /// </summary>
@@ -1112,7 +4166,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("客户端", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 客户端列表 的本地化字符串。
         /// </summary>
@@ -1121,7 +4175,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("客户端列表", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ 富士 ] 的本地化字符串。
         /// </summary>
@@ -1130,7 +4184,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("富士", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 对应硬件的JSON字符串 的本地化字符串。
         /// </summary>
@@ -1139,7 +4193,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("对应硬件的JSON字符串", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 导入 的本地化字符串。
         /// </summary>
@@ -1148,7 +4202,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("导入", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 导入失败 的本地化字符串。
         /// </summary>
@@ -1157,7 +4211,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("导入失败", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 导入成功 的本地化字符串。
         /// </summary>
@@ -1166,7 +4220,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("导入成功", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 导入节点 的本地化字符串。
         /// </summary>
@@ -1175,7 +4229,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("导入节点", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 导出 的本地化字符串。
         /// </summary>
@@ -1184,7 +4238,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("导出", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 导出节点 的本地化字符串。
         /// </summary>
@@ -1193,7 +4247,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("导出节点", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ 山武 ] 的本地化字符串。
         /// </summary>
@@ -1202,7 +4256,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("山武", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 工具 的本地化字符串。
         /// </summary>
@@ -1211,7 +4265,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("工具", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 已加载 的本地化字符串。
         /// </summary>
@@ -1220,7 +4274,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("已加载", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 已取消 的本地化字符串。
         /// </summary>
@@ -1229,7 +4283,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("已取消", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 已启动 的本地化字符串。
         /// </summary>
@@ -1238,7 +4292,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("已启动", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 开始统计 的本地化字符串。
         /// </summary>
@@ -1247,7 +4301,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("开始统计", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 张原图 的本地化字符串。
         /// </summary>
@@ -1256,7 +4310,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("张原图", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ 性能测试 ] 的本地化字符串。
         /// </summary>
@@ -1265,7 +4319,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("性能测试", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 打开 的本地化字符串。
         /// </summary>
@@ -1274,7 +4328,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("打开", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 描述 的本地化字符串。
         /// </summary>
@@ -1283,7 +4337,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("描述", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 提示 的本地化字符串。
         /// </summary>
@@ -1292,7 +4346,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("提示", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似  搜索 的本地化字符串。
         /// </summary>
@@ -1301,7 +4355,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("搜索", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 数据 的本地化字符串。
         /// </summary>
@@ -1310,7 +4364,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("数据", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 数据不能为空 的本地化字符串。
         /// </summary>
@@ -1319,7 +4373,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("数据不能为空", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 数据事件 的本地化字符串。
         /// </summary>
@@ -1328,7 +4382,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("数据事件", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 数据格式不正确 的本地化字符串。
         /// </summary>
@@ -1337,7 +4391,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("数据格式不正确", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 数据类型 的本地化字符串。
         /// </summary>
@@ -1346,7 +4400,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("数据类型", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 文件路径 的本地化字符串。
         /// </summary>
@@ -1355,7 +4409,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("文件路径", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ 服务端 ] 的本地化字符串。
         /// </summary>
@@ -1364,7 +4418,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("服务端", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 未启动 的本地化字符串。
         /// </summary>
@@ -1373,7 +4427,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("未启动", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 未检索到图片 的本地化字符串。
         /// </summary>
@@ -1382,7 +4436,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("未检索到图片", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ 松下 ] 的本地化字符串。
         /// </summary>
@@ -1391,7 +4445,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("松下", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 查阅 的本地化字符串。
         /// </summary>
@@ -1400,7 +4454,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("查阅", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 标签 的本地化字符串。
         /// </summary>
@@ -1409,7 +4463,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("标签", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 模型路径 的本地化字符串。
         /// </summary>
@@ -1418,7 +4472,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("模型路径", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ 横河 ] 的本地化字符串。
         /// </summary>
@@ -1427,7 +4481,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("横河", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ 欧姆龙 ] 的本地化字符串。
         /// </summary>
@@ -1436,7 +4490,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("欧姆龙", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ 永宏 ] 的本地化字符串。
         /// </summary>
@@ -1445,7 +4499,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("永宏", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ 汇川 ] 的本地化字符串。
         /// </summary>
@@ -1454,7 +4508,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("汇川", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 注释 的本地化字符串。
         /// </summary>
@@ -1463,7 +4517,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("注释", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 消息 的本地化字符串。
         /// </summary>
@@ -1472,7 +4526,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("消息", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 清空 的本地化字符串。
         /// </summary>
@@ -1481,7 +4535,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("清空", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 父级 的本地化字符串。
         /// </summary>
@@ -1490,7 +4544,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("父级", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 父级创建失败 的本地化字符串。
         /// </summary>
@@ -1499,7 +4553,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("父级创建失败", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 父级创建成功 的本地化字符串。
         /// </summary>
@@ -1508,7 +4562,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("父级创建成功", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 父级名称 的本地化字符串。
         /// </summary>
@@ -1517,7 +4571,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("父级名称", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 父级名称不能为空 的本地化字符串。
         /// </summary>
@@ -1526,7 +4580,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("父级名称不能为空", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 父级移除失败 的本地化字符串。
         /// </summary>
@@ -1535,7 +4589,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("父级移除失败", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 父级移除成功 的本地化字符串。
         /// </summary>
@@ -1544,7 +4598,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("父级移除成功", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ 理化 ] 的本地化字符串。
         /// </summary>
@@ -1553,7 +4607,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("理化", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 用时 的本地化字符串。
         /// </summary>
@@ -1562,7 +4616,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("用时", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ 电力通讯规约 ] 的本地化字符串。
         /// </summary>
@@ -1571,7 +4625,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("电力通讯规约", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 目标 的本地化字符串。
         /// </summary>
@@ -1580,7 +4634,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("目标", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ 科伺 ] 的本地化字符串。
         /// </summary>
@@ -1589,7 +4643,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("科伺", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 移除 的本地化字符串。
         /// </summary>
@@ -1598,7 +4652,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("移除", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 移除数据 的本地化字符串。
         /// </summary>
@@ -1607,7 +4661,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("移除数据", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 移除父级 的本地化字符串。
         /// </summary>
@@ -1616,7 +4670,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("移除父级", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 端口 的本地化字符串。
         /// </summary>
@@ -1625,7 +4679,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("端口", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 类型 的本地化字符串。
         /// </summary>
@@ -1634,7 +4688,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("类型", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 结束统计 的本地化字符串。
         /// </summary>
@@ -1643,7 +4697,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("结束统计", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ 维控 ] 的本地化字符串。
         /// </summary>
@@ -1652,7 +4706,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("维控", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 编码类型 的本地化字符串。
         /// </summary>
@@ -1661,7 +4715,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("编码类型", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ 罗克韦尔 ] 的本地化字符串。
         /// </summary>
@@ -1670,7 +4724,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("罗克韦尔", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 置信度阈值 的本地化字符串。
         /// </summary>
@@ -1679,7 +4733,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("置信度阈值", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 群发 的本地化字符串。
         /// </summary>
@@ -1688,7 +4742,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("群发", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ 自由协议 ] 的本地化字符串。
         /// </summary>
@@ -1697,7 +4751,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("自由协议", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 节点 的本地化字符串。
         /// </summary>
@@ -1706,7 +4760,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("节点", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 OpcUa 节点信息浏览 的本地化字符串。
         /// </summary>
@@ -1715,7 +4769,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("节点信息浏览", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 节点信息浏览[隐藏/显示] 的本地化字符串。
         /// </summary>
@@ -1724,7 +4778,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("节点信息浏览[隐藏/显示]", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 节点加载失败 的本地化字符串。
         /// </summary>
@@ -1733,7 +4787,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("节点加载失败", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 节点地址 的本地化字符串。
         /// </summary>
@@ -1742,7 +4796,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("节点地址", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 节点已取消加载 的本地化字符串。
         /// </summary>
@@ -1751,7 +4805,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("节点已取消加载", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 节点成功导出至 的本地化字符串。
         /// </summary>
@@ -1760,7 +4814,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("节点成功导出至", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ 英威腾 ] 的本地化字符串。
         /// </summary>
@@ -1769,7 +4823,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("英威腾", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 获取对应类型参数 的本地化字符串。
         /// </summary>
@@ -1778,7 +4832,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("获取对应类型参数", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 获取集合 的本地化字符串。
         /// </summary>
@@ -1787,7 +4841,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("获取集合", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 菜单 的本地化字符串。
         /// </summary>
@@ -1796,7 +4850,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("菜单", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ 西蒙 ] 的本地化字符串。
         /// </summary>
@@ -1805,7 +4859,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("西蒙", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ 西门子 ] 的本地化字符串。
         /// </summary>
@@ -1814,7 +4868,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("西门子", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 视频转Gif 的本地化字符串。
         /// </summary>
@@ -1823,7 +4877,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("视频转Gif", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 订阅 的本地化字符串。
         /// </summary>
@@ -1832,7 +4886,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("订阅", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 访问级别 的本地化字符串。
         /// </summary>
@@ -1841,7 +4895,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("访问级别", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 详情 的本地化字符串。
         /// </summary>
@@ -1850,7 +4904,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("详情", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 请先打开连接 的本地化字符串。
         /// </summary>
@@ -1859,7 +4913,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("请先打开连接", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 请把所有子节点都展开在进行导出操作 的本地化字符串。
         /// </summary>
@@ -1868,7 +4922,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("请把所有子节点都展开在进行导出操作", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 请选中节点后操作 的本地化字符串。
         /// </summary>
@@ -1877,7 +4931,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("请选中节点后操作", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 请选择一个已连接的客户端 的本地化字符串。
         /// </summary>
@@ -1886,7 +4940,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("请选择一个已连接的客户端", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 请选择文件 的本地化字符串。
         /// </summary>
@@ -1895,7 +4949,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("请选择文件", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 请选择文件夹 的本地化字符串。
         /// </summary>
@@ -1904,7 +4958,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("请选择文件夹", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 请选择模型路径 的本地化字符串。
         /// </summary>
@@ -1913,7 +4967,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("请选择模型路径", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 请选择需要验证图片的文件夹 的本地化字符串。
         /// </summary>
@@ -1922,7 +4976,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("请选择需要验证图片的文件夹", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 读取 的本地化字符串。
         /// </summary>
@@ -1931,7 +4985,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("读取", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 读取失败 的本地化字符串。
         /// </summary>
@@ -1940,7 +4994,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("读取失败", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 路径不能为空 的本地化字符串。
         /// </summary>
@@ -1949,7 +5003,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("路径不能为空", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 转换 的本地化字符串。
         /// </summary>
@@ -1958,7 +5012,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("转换", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 转换失败 的本地化字符串。
         /// </summary>
@@ -1967,7 +5021,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("转换失败", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 转换成功 的本地化字符串。
         /// </summary>
@@ -1976,7 +5030,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("转换成功", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 转换结果 的本地化字符串。
         /// </summary>
@@ -1985,7 +5039,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("转换结果", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 连续验证 的本地化字符串。
         /// </summary>
@@ -1994,7 +5048,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("连续验证", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 选择 的本地化字符串。
         /// </summary>
@@ -2003,7 +5057,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("选择", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 选择存储路径 的本地化字符串。
         /// </summary>
@@ -2012,7 +5066,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("选择存储路径", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 选择文件路径 的本地化字符串。
         /// </summary>
@@ -2021,7 +5075,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("选择文件路径", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 通信 的本地化字符串。
         /// </summary>
@@ -2030,7 +5084,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("通信", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 通信服务端 的本地化字符串。
         /// </summary>
@@ -2039,7 +5093,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("通信服务端", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ 通用电气 ] 的本地化字符串。
         /// </summary>
@@ -2048,7 +5102,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("通用电气", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 长度 的本地化字符串。
         /// </summary>
@@ -2057,7 +5111,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("长度", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 静态地址 的本地化字符串。
         /// </summary>
@@ -2066,7 +5120,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("静态地址", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 颜色 的本地化字符串。
         /// </summary>
@@ -2075,7 +5129,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("颜色", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 验证 的本地化字符串。
         /// </summary>
@@ -2084,7 +5138,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("验证", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 验证图片异常 的本地化字符串。
         /// </summary>
@@ -2093,7 +5147,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("验证图片异常", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 验证已停止 的本地化字符串。
         /// </summary>
@@ -2102,7 +5156,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("验证已停止", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 验证所有 的本地化字符串。
         /// </summary>
@@ -2111,7 +5165,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("验证所有", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 验证结果 的本地化字符串。
         /// </summary>
@@ -2120,7 +5174,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("验证结果", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 验证选中 的本地化字符串。
         /// </summary>
@@ -2129,7 +5183,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("验证选中", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 [ 麦格米特 ] 的本地化字符串。
         /// </summary>
@@ -2138,7 +5192,7 @@ namespace Snet.Iot.Debug {
                 return ResourceManager.GetString("麦格米特", resourceCulture);
             }
         }
-        
+
         /// <summary>
         ///   查找类似 默认值不能为空 的本地化字符串。
         /// </summary>

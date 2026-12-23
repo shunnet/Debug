@@ -1,4 +1,4 @@
-using CommunityToolkit.Mvvm.Input;
+﻿using CommunityToolkit.Mvvm.Input;
 using Snet.Iot.Debug.handler;
 using Snet.Iot.Debug.view;
 using Snet.Iot.Debug.viewModel;
@@ -225,7 +225,7 @@ namespace Snet.Iot.Debug
                     ContentStringFormat ="Mq",
                     Icon = SymbolRegular.Flowchart24,
                     SubIcon = SymbolRegular.PlayMultiple16,
-                    SubNames = new[] { "Mqtt", "Netty", "RabbitMQ", "Kafka", "NetMQ", "RocketMQ" }
+                    SubNames = new[] { "Mqtt", "Netty", "RabbitMQ", "Kafka", "NetMQ", "RocketMQ","Redis" }
                 },
                 new
                 {

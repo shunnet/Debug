@@ -42,6 +42,10 @@
                     <snet:EventCommand Command="{Binding NavigationView_SelectionChanged}" />
                 </i:EventTrigger>
 
+                <i:EventTrigger EventName="RepeatItemRequested">
+                    <snet:EventCommand Command="{Binding NavigationView_SelectionChanged}" />
+                </i:EventTrigger>
+
             </i:Interaction.Triggers>
         </local:MainNavigationView>
     </Grid>

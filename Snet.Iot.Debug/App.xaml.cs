@@ -1,4 +1,4 @@
-using Microsoft.Extensions.DependencyInjection;
+﻿using Microsoft.Extensions.DependencyInjection;
 using Snet.Core.handler;
 using Snet.Iot.Debug.view;
 using Snet.Log;
@@ -162,6 +162,7 @@ namespace Snet.Iot.Debug
             new() { Name = "set event",                         Color = "#607D8B" },
             new() { Name = "Snet.Mqtt",                         Color = "#3F51B5" },
             new() { Name = "Snet.Kafka",                        Color = "#3F51B5" },
+            new() { Name = "Snet.Redis",                        Color = "#3F51B5" },
             new() { Name = "Snet.RabbitMQ",                     Color = "#3F51B5" },
             new() { Name = "Snet.Netty",                        Color = "#3F51B5" },
             new() { Name = "Snet.NetMQ",                        Color = "#3F51B5" },

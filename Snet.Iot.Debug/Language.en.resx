@@ -1770,7 +1770,7 @@ Test: {4}</value>
     <value>CSV files|*.csv</value>
   </data>
   <data name="IecSoeCsvHeader" xml:space="preserve">
-    <value>Sequence,Category,RCB reference,Variable reference,Device time,Client receive time,Reason for inclusion,Value&#13;
+    <value>Sequence,Category,RCB reference,Variable reference,Device time,Client receive time,Reason for inclusion,Value
 </value>
   </data>
   <data name="IecDisconnected" xml:space="preserve">
@@ -1844,5 +1844,8 @@ An acknowledgement confirms the protocol response. Verify the physical action se
   </data>
   <data name="IecProtocolState" xml:space="preserve">
     <value>{0} · </value>
+  </data>
+  <data name="Redis" xml:space="preserve">
+    <value>[ Redis ]</value>
   </data>
 </root>
