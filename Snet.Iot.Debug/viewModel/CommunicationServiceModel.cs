@@ -155,19 +155,21 @@ namespace Snet.Iot.Debug.viewModel
         /// <summary>
         /// 选中的行数据
         /// </summary>
-        public DataGridStructuralBody? DataGridSelectionItem = new DataGridStructuralBody();
+        public DataGridStructuralBody? DataGridSelectionItem;
 
         /// <summary>
         /// DataGrid结构体
         /// </summary>
         public class DataGridStructuralBody : BindNotify
         {
+            /// <summary>不含端口及方括号的远端 IP 地址。</summary>
             public string IpAddress
             {
                 get => GetProperty(() => IpAddress);
                 set => SetProperty(() => IpAddress, value);
             }
 
+            /// <summary>连接使用的远端端口。</summary>
             public int Port
             {
                 get => GetProperty(() => Port);
@@ -203,10 +205,12 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand On => p_On ??= new AsyncRelayCommand(OnAsync);
         IAsyncRelayCommand? p_On;
+        /// <summary>启动本页实例，成功后挂接数据和信息事件并更新指示灯。</summary>
         public async Task OnAsync()
         {
             ICommunicationService instance = communication ?? throw new InvalidOperationException("Communication service has not been initialized.");
             var result = await instance.OnAsync();
+            if (Volatile.Read(ref disposed) != 0) return;
             await uiMessage_InfoEvent.ShowAsync(result.Message ?? string.Empty);
             if (result.Status)
             {
@@ -225,6 +229,7 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand Off => p_Off ??= new AsyncRelayCommand(OffAsync);
         IAsyncRelayCommand? p_Off;
+        /// <summary>停止本页实例，成功后解除事件并刷新状态。</summary>
         public async Task OffAsync()
         {
             if (communication == null)
@@ -232,11 +237,12 @@ namespace Snet.Iot.Debug.viewModel
                 return;  // 未启动，无需关闭
             }
             var result = await communication.OffAsync();
+            if (Volatile.Read(ref disposed) != 0) return;
             await uiMessage_InfoEvent.ShowAsync(result.Message ?? string.Empty);
             if (result.Status)
             {
-                communication.OnInfoEventAsync -= Communication_OnInfoEventAsync;
-                communication.OnDataEventAsync -= Communication_OnDataEventAsync;
+                DetachEvents();
+                DataGridSelectionItem = null;
                 DataGridItemsSource.Clear();
             }
 
@@ -249,11 +255,13 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand Send => p_Send ??= new AsyncRelayCommand(SendAsync);
         IAsyncRelayCommand? p_Send;
+        /// <summary>校验 ASCII 或十六进制输入并发送，在信息页显示结果。</summary>
         public async Task SendAsync()
         {
             string data = Data ?? string.Empty;
             if (data.IsNullOrWhiteSpace())
             {
+                TabSelectedIndex = 1;
                 await uiMessage_InfoEvent.ShowAsync(App.LanguageOperate.GetLanguageValue("数据不能为空") ?? "数据不能为空");
                 return;
             }
@@ -271,6 +279,7 @@ namespace Snet.Iot.Debug.viewModel
                 }
                 else
                 {
+                    TabSelectedIndex = 1;
                     await uiMessage_InfoEvent.ShowAsync($"“{Data}”{App.LanguageOperate.GetLanguageValue("不是有效的 Hex 数据") ?? "不是有效的 Hex 数据"}");
                     return;
                 }
@@ -304,6 +313,7 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand InfoClear => p_InfoClear ??= new AsyncRelayCommand(InfoClearAsync);
         IAsyncRelayCommand? p_InfoClear;
+        /// <summary>清空本页信息日志及尚未显示的消息。</summary>
         public async Task InfoClearAsync()
         {
             await uiMessage_InfoEvent.ClearAsync();
@@ -314,6 +324,7 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand DataClear => p_DataClear ??= new AsyncRelayCommand(DataClearAsync);
         IAsyncRelayCommand? p_DataClear;
+        /// <summary>清空本页数据日志及尚未显示的消息。</summary>
         public async Task DataClearAsync()
         {
             await uiMessage_DataEvent.ClearAsync();
@@ -321,6 +332,30 @@ namespace Snet.Iot.Debug.viewModel
         #endregion
 
         #region 事件
+        /// <summary>在 UI 线程按协议原始地址更新连接列表，保留定向发送所需的原始键。</summary>
+        internal void UpdateClient(string endpoint, bool connected)
+        {
+            if (Volatile.Read(ref disposed) != 0) return;
+            var existing = DataGridItemsSource.FirstOrDefault(row => row.IPENDPORT == endpoint);
+            if (!connected)
+            {
+                if (existing == null) return;
+                if (ReferenceEquals(DataGridSelectionItem, existing)) DataGridSelectionItem = null;
+                DataGridItemsSource.Remove(existing);
+                return;
+            }
+
+            if (existing != null || !System.Net.IPEndPoint.TryParse(endpoint, out var remote) || remote.Port == 0)
+                return;
+            DataGridItemsSource.Add(new DataGridStructuralBody
+            {
+                IpAddress = remote.Address.ToString(),
+                Port = remote.Port,
+                IPENDPORT = endpoint
+            });
+        }
+
+        /// <summary>按连接事件更新在线列表，按接收事件追加数据日志。</summary>
         private async Task Communication_OnDataEventAsync(object? sender, EventDataResult e)
         {
             await uiMessage_DataEvent.ShowAsync((e.Message ?? string.Empty).Replace("[", "[ ").Replace("]", " ] "));
@@ -330,32 +365,12 @@ namespace Snet.Iot.Debug.viewModel
             {
                 return;
             }
-            string[] ipport;
             switch (message.Step)
             {
                 case Steps.客户端连接:
-                    ipport = message.IpPort.Split(':');
-                    if (Application.Current == null)
-                        return;
-                    await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
-                    {
-                        DataGridItemsSource.Add(new DataGridStructuralBody() { IpAddress = ipport[0], Port = ipport[1].ToInt(), IPENDPORT = message.IpPort });
-                    });
-                    break;
                 case Steps.客户端断开:
-                    if (Application.Current == null)
-                        return;
-                    await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
-                    {
-                        for (int i = 0; i < DataGridItemsSource.Count; i++)
-                        {
-                            if (DataGridItemsSource[i].IPENDPORT.Equals(message.IpPort))
-                            {
-                                DataGridItemsSource.RemoveAt(i);
-                                continue;
-                            }
-                        }
-                    });
+                    if (Application.Current?.Dispatcher is { HasShutdownStarted: false } dispatcher)
+                        await dispatcher.InvokeAsync(() => UpdateClient(message.IpPort, message.Step == Steps.客户端连接));
                     break;
                 case Steps.消息接收:
                     if (message.Bytes != null)
@@ -374,6 +389,7 @@ namespace Snet.Iot.Debug.viewModel
 
         }
 
+        /// <summary>将通信层状态事件追加到当前信息页。</summary>
         private async Task Communication_OnInfoEventAsync(object? sender, EventInfoResult e)
         {
             await uiMessage_InfoEvent.ShowAsync(e.ToJson(true));
@@ -401,6 +417,7 @@ namespace Snet.Iot.Debug.viewModel
             Core.handler.LanguageHandler.OnLanguageEventAsync += LanguageHandler_OnLanguageEventAsync;
         }
 
+        /// <summary>在切换界面语言时更新当前导航项的标题。</summary>
         private async Task LanguageHandler_OnLanguageEventAsync(object? sender, EventLanguageResult? e)
         {
             string title = (await Core.handler.LanguageHandler.GetLanguageAsync()) == LanguageType.zh ? " 调试工具" : " Debug Tool";
@@ -439,23 +456,40 @@ namespace Snet.Iot.Debug.viewModel
                     }
             }
         }
+        /// <summary>停止或关闭页面时解绑当前实例，避免在清理消息队列后再接收回调。</summary>
+        private void DetachEvents()
+        {
+            if (communication == null) return;
+            communication.OnInfoEventAsync -= Communication_OnInfoEventAsync;
+            communication.OnDataEventAsync -= Communication_OnDataEventAsync;
+        }
+
+        /// <summary>释放当前页实例和日志资源，重复调用无副作用。</summary>
         public void Dispose()
         {
             if (Interlocked.Exchange(ref disposed, 1) != 0) return;
             Core.handler.LanguageHandler.OnLanguageEventAsync -= LanguageHandler_OnLanguageEventAsync;
-            communication?.Dispose();
-            uiMessage_DataEvent.Dispose();
-            uiMessage_InfoEvent.Dispose();
+            DetachEvents();
+            using (uiMessage_InfoEvent)
+            using (uiMessage_DataEvent)
+                communication?.Dispose();
             GC.SuppressFinalize(this);
         }
 
+        /// <summary>解除静态语言订阅并等待本页持有的服务和日志处理器释放。</summary>
         public async ValueTask DisposeAsync()
         {
             if (Interlocked.Exchange(ref disposed, 1) != 0) return;
             Core.handler.LanguageHandler.OnLanguageEventAsync -= LanguageHandler_OnLanguageEventAsync;
-            if (communication != null) await communication.DisposeAsync();
-            await uiMessage_DataEvent.DisposeAsync();
-            await uiMessage_InfoEvent.DisposeAsync();
+            DetachEvents();
+            try
+            {
+                if (communication != null) await communication.DisposeAsync();
+            }
+            finally
+            {
+                await Task.WhenAll(uiMessage_DataEvent.DisposeAsync().AsTask(), uiMessage_InfoEvent.DisposeAsync().AsTask());
+            }
             GC.SuppressFinalize(this);
         }
         #endregion

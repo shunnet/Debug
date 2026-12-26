@@ -46,7 +46,7 @@ public sealed class NavigationLoadedTests
             App.tabDeviceModel = tabs;
             ExecuteLoaded(model, args);
             Assert.HasCount(1, tabs.Devices);
-            Assert.AreEqual("关于", tabs.SelectedDevicesItem.NameKey);
+            Assert.AreEqual("关于", tabs.SelectedDevicesItem!.NameKey);
 
             tabs.AddDevice("测试设备", new UserControl());
             var selectedDevice = tabs.SelectedDevicesItem;
@@ -69,6 +69,7 @@ public sealed class NavigationLoadedTests
             Assert.HasCount(2, tabs.Devices);
             Assert.AreSame(selectedDevice, tabs.SelectedDevicesItem);
 
+            VerifyTabLifetime();
             VerifyNavigationAfterThemeChange(application);
         }
         finally
@@ -77,6 +78,56 @@ public sealed class NavigationLoadedTests
             App.tabDeviceModel = previousModel;
             application.Shutdown();
             SynchronizationContext.SetSynchronizationContext(previousContext);
+        }
+    }
+
+    /// <summary>模拟异步断开设备，在等待期间继续开关页签。</summary>
+    private sealed class DeferredRelease : IAsyncDisposable
+    {
+        /// <summary>由测试控制释放完成时机，避免依赖定时器或真实设备。</summary>
+        internal readonly TaskCompletionSource Completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        /// <summary>记录实际释放次数，验证重复关闭不重复释放。</summary>
+        internal int Releases { get; private set; }
+
+        /// <summary>记录本次释放并把完成权交还测试线程。</summary>
+        public ValueTask DisposeAsync()
+        {
+            Releases++;
+            return new ValueTask(Completion.Task);
+        }
+    }
+
+    /// <summary>关闭命令只处理调用时的目标，后续打开的页签不被误删或抢焦点。</summary>
+    private static void VerifyTabLifetime()
+    {
+        var root = new Grid();
+        root.Children.Add(new Border());
+        Assert.HasCount(1, Snet.Iot.Debug.handler.ControlFinder.FindControlsInLogicalTree<Border>(root).ToArray());
+
+        foreach (bool keepCurrent in new[] { false, true })
+        {
+            var tabs = new TabDeviceControlModel();
+            var release = new DeferredRelease();
+            tabs.AddDevice("OpcDa", new UserControl { DataContext = release });
+            var closingTab = tabs.SelectedDevicesItem;
+            tabs.AddDevice("OpcUa", new UserControl());
+            var keep = tabs.SelectedDevicesItem!;
+            var pending = keepCurrent ? tabs.CloseOthersTabCommand.ExecuteAsync(keep) : tabs.CloseAllTabCommand.ExecuteAsync(null);
+            Assert.IsFalse(pending.IsCompleted);
+            tabs.AddDevice("Svg", new UserControl());
+            var added = tabs.SelectedDevicesItem!;
+            WaitFor(tabs.CloseTabCommand.ExecuteAsync(closingTab));
+            release.Completion.SetResult();
+            WaitFor(pending);
+            Assert.AreEqual(1, release.Releases);
+            Assert.AreSame(added, tabs.SelectedDevicesItem);
+            Assert.Contains(added, tabs.Devices);
+            Assert.AreEqual(keepCurrent, tabs.Devices.Contains(keep));
+            WaitFor(tabs.CloseAllTabCommand.ExecuteAsync(null));
+            Assert.IsEmpty(tabs.Devices);
+            Assert.IsNull(tabs.SelectedDevicesItem);
+            Assert.AreEqual(Visibility.Collapsed, tabs.TabControlVisibility);
         }
     }
 
@@ -93,6 +144,15 @@ public sealed class NavigationLoadedTests
         {
             services.AddTransient<Daq>();
             services.AddTransient<Svg>();
+            services.AddTransient<Gif>();
+            services.AddTransient<Communication>();
+            services.AddTransient<CommunicationService>();
+            services.AddTransient<Mq>();
+            services.AddTransient<MqttService>();
+            services.AddTransient<MqttWebSocketService>();
+            services.AddTransient<NettyService>();
+            services.AddTransient<OpcUaNodeBrowsing>();
+            services.AddTransient<OpcUaService>();
             services.AddTransient<IecWorkspace>();
             services.AddTransient<DaHttpService>();
         });
@@ -186,14 +246,82 @@ public sealed class NavigationLoadedTests
             DrainDispatcher();
             AssertShowing(navigation, "关于");
             Assert.AreEqual(1, App.tabDeviceModel!.Devices.Count(tab => tab.NameKey == "关于"));
+            VerifyOtherPages(navigation, model);
             VerifyProtocolPages(navigation, model);
         }
         finally
         {
-            if (App.tabDeviceModel is { } windowTabs)
-                WaitFor(windowTabs.CloseAllTabCommand.ExecuteAsync(null));
-            window.Close();
-            SkinHandler.SetSkin(initialSkin);
+            try
+            {
+                // 直接关闭带有运行中服务的窗口，验证退出流程会等候页签资源释放。
+                var closed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                window.Closed += (_, _) => closed.TrySetResult();
+                window.Close();
+                WaitFor(closed.Task);
+                Assert.IsFalse(window.IsVisible);
+                Assert.IsNull(App.tabDeviceModel);
+            }
+            finally { SkinHandler.SetSkin(initialSkin); }
+        }
+    }
+
+    /// <summary>从真实菜单打开其它页面模板并关闭，验证可见性、绑定和页签隔离，不启动外部连接。</summary>
+    private static void VerifyOtherPages(NavigationView navigation, MainWindowModel model)
+    {
+        var tabs = App.tabDeviceModel!;
+        string[] examples = ["Sim", "OpcUaService", "Redis", "MqttService", "MqttWsService", "NettyService",
+            "Tcp", "Ws", "Serial", "TcpService", "Gif", "OpcUaNodeBrowsing"];
+        foreach (var group in navigation.MenuItems.OfType<NavigationViewItem>())
+        {
+            bool all = Environment.GetEnvironmentVariable("SNET_ALL_MENUS") == "1";
+            var entries = group.MenuItems.OfType<NavigationViewItem>().Where(i => all
+                ? i.TargetPageTag is not ("OpcUa" or "OpcDa" or "OpcDaHttp" or "DaHttpService" or "Svg" or "IecWorkspace")
+                : examples.Contains(i.TargetPageTag)).ToArray();
+            if (entries.Length == 0) continue;
+            if (!group.IsExpanded) Click(group);
+            DrainDispatcher();
+            foreach (var entry in entries)
+            {
+                int count = tabs.Devices.Count;
+                Click(entry);
+                WaitFor(model.NavigationView_SelectionChanged.ExecutionTask!);
+                DrainDispatcher();
+                var opened = AssertShowing(navigation, entry.TargetPageTag);
+                Assert.IsNotNull(opened.Content.DataContext, opened.NameKey);
+                if (opened.Content.DataContext is DaqModel driver)
+                {
+                    Assert.IsNotNull(driver.BasicsData, opened.NameKey);
+                    StringAssert.StartsWith(driver.ToolTitle, "[", opened.NameKey);
+                }
+                if (opened.NameKey == "Sim")
+                {
+                    var simulator = (DaqModel)opened.Content.DataContext;
+                    simulator.Address = "test";
+                    simulator.LengthText = "invalid";
+                    WaitFor(simulator.ReadAsync());
+                    Assert.AreEqual(0, simulator.Length);
+                    Assert.AreEqual(1, simulator.TabSelectedIndex);
+                    simulator.Length = 1;
+                    WaitFor(simulator.OnAsync());
+                    Assert.IsTrue(simulator.DeviceStatusFlashing);
+                    WaitFor(simulator.OffAsync());
+                    Assert.IsFalse(simulator.DeviceStatusFlashing);
+                }
+                if (opened.NameKey is "MqttService" or "MqttWsService" or "OpcUaService" or "Mqtt")
+                {
+                    var panel = Descendants<Snet.Windows.Controls.property.PropertyControl>(opened.Content).Single();
+                    var masked = FindParameterEditor<Wpf.Ui.Controls.PasswordBox>(panel, Wpf.Ui.Controls.PasswordBox.PasswordProperty, "Password");
+                    Assert.IsFalse(masked.RevealButtonEnabled);
+                    masked.SetCurrentValue(Wpf.Ui.Controls.PasswordBox.PasswordProperty, "ui-test");
+                    Assert.AreEqual("ui-test", System.ComponentModel.TypeDescriptor.GetProperties(panel.BasicsData)["Password"]!.GetValue(panel.BasicsData));
+                }
+                Assert.IsGreaterThan(0.0, opened.Content.ActualHeight, opened.NameKey);
+                Assert.IsGreaterThan(0.0, opened.Content.ActualWidth, opened.NameKey);
+                Assert.HasCount(count + 1, tabs.Devices);
+                WaitFor(tabs.CloseTabCommand.ExecuteAsync(opened));
+                DrainDispatcher();
+                Assert.HasCount(count, tabs.Devices);
+            }
         }
     }
 
@@ -339,7 +467,10 @@ public sealed class NavigationLoadedTests
         Assert.AreNotEqual(originalTextColor, ((System.Windows.Media.SolidColorBrush)historyText.Foreground).Color);
         WaitFor(window.SkinCommand.ExecuteAsync(null));
         DrainDispatcher();
-        Assert.IsTrue(selector.IsVisible);
+        var outerTabs = (TabControl)iecTab.Content.FindName("WorkspaceTabs");
+        Assert.AreSame(iecTab, AssertShowing(navigation, "IecWorkspace"));
+        Assert.AreEqual(3, outerTabs.SelectedIndex, "换肤后仍应显示协议调试页面。");
+        Assert.IsTrue(selector.IsVisible, $"workspace={outerTabs.IsVisible}, protocol={mmsTabs.IsVisible}, loaded={selector.IsLoaded}, selected={mmsTabs.SelectedIndex}");
         Assert.IsNotNull(selector.Icon);
         Assert.IsTrue(Descendants<System.Windows.Controls.Image>(selector).Any(img => img.IsVisible && img.Source == selector.Icon));
         // 执行指定的 IEC 工作区命令，等待其异步操作结束。
@@ -405,6 +536,11 @@ public sealed class NavigationLoadedTests
             Assert.AreEqual(address.Port, workspace.IecSettings.Port);
         }
         EditConnection("Host", "127.0.0.1");
+        // 短超时已由上面的回环连接验证。为首次加载模拟器和调度留出余量，仍由 WaitFor 限时。
+        Assert.AreEqual(1234, workspace.IecSettings.ConnectTimeOut);
+        Assert.AreEqual(2345, workspace.IecSettings.ReceiveTimeOut);
+        EditConnection("ConnectTimeoutMilliseconds", "10000");
+        EditConnection("RequestTimeoutMilliseconds", "10000");
         foreach (var protocol in IecWorkspaceModel.Protocols.Where(p => p != PQDIFData.ProtocolType.IEC61850))
         {
             selector.SetCurrentValue(Snet.Windows.Controls.combobox.ComboBoxControl.SelectedItemProperty, protocol);
@@ -455,9 +591,9 @@ public sealed class NavigationLoadedTests
             var connect = Descendants<ButtonControl>(iecTab.Content).Single(button => button.Name == "IecConnectButton");
             Click(Descendants<System.Windows.Controls.Button>(connect).Single());
             WaitFor(workspace.RunCommand.ExecutionTask!);
-            Assert.IsTrue(workspace.LastSuccess, workspace.LastResult);
-            Assert.AreEqual(1234, workspace.IecSettings.ConnectTimeOut);
-            Assert.AreEqual(2345, workspace.IecSettings.ReceiveTimeOut);
+            Assert.IsTrue(workspace.LastSuccess, $"{protocol} {workspace.LastResult}");
+            Assert.AreEqual(10000, workspace.IecSettings.ConnectTimeOut);
+            Assert.AreEqual(10000, workspace.IecSettings.ReceiveTimeOut);
             DrainDispatcher();
             Assert.IsTrue(connectionLight.IsFlashing);
             Assert.AreEqual(workspace.ConnectionText, connectionLight.ToolTip);
@@ -475,6 +611,11 @@ public sealed class NavigationLoadedTests
                     EventType = Snet.PQDIF.iec60870.Iec60870EventType.SOE
                 });
                 workspace.IecEvents.Add(row);
+                Assert.IsTrue(grid.Items.Contains(row), $"SOE: {row.Kind}, items={grid.Items.Count}");
+                grid.UpdateLayout();
+                grid.ScrollIntoView(row);
+                DrainDispatcher();
+                Assert.IsTrue(grid.IsVisible, "SOE 表格未显示");
                 var flagColumns = grid.Columns.Where(c => c.Header is ContentControl { Content: "OA" or "N" or "T" }).ToArray();
                 Assert.HasCount(3, flagColumns);
                 foreach (var column in flagColumns)
@@ -482,8 +623,13 @@ public sealed class NavigationLoadedTests
                     grid.ScrollIntoView(row, column);
                     DrainDispatcher();
                     AssertFitsColumn((ContentControl)column.Header);
-                    AssertFitsColumn(column.GetCellContent(row));
+                    var cell = column.GetCellContent(row);
+                    Assert.IsNotNull(cell, $"SOE {((ContentControl)column.Header).Content} / {grid.ActualWidth} × {grid.ActualHeight}, rows={grid.Items.Count}, in view={grid.Items.Contains(row)}");
+                    AssertFitsColumn(cell);
                 }
+                RunIec("IecClearMessages");
+                Assert.Contains(row, workspace.IecEvents);
+                Assert.IsTrue(workspace.IecMessages.IsEmpty);
                 workspace.IecEvents.Remove(row);
             }
             linkTabs.SelectedItem = linkView.FindName("IecLinkTab");
@@ -775,6 +921,17 @@ public sealed class NavigationLoadedTests
         Assert.AreEqual(expectedTag, tab.NameKey);
         Assert.AreSame(App.tabDeviceModel?.SelectedDevicesItem, tab);
         Assert.IsTrue(tab.Content.IsVisible);
+        if (Environment.GetEnvironmentVariable("SNET_UI_CAPTURE") is { Length: > 0 } capture)
+        {
+            System.IO.Directory.CreateDirectory(capture);
+            var page = tab.Content;
+            var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)page.ActualWidth, (int)page.ActualHeight, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+            bitmap.Render(page);
+            var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+            encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+            using var file = System.IO.File.Create(System.IO.Path.Combine(capture, expectedTag + ".png"));
+            encoder.Save(file);
+        }
         return tab;
     }
 

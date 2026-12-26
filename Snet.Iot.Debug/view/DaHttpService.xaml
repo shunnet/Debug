@@ -89,7 +89,7 @@
                                 <TextBlock HorizontalAlignment="Center" Text="{snet:Loc 参数}" />
                             </StackPanel>
                         </TabItem.Header>
-                        <ScrollViewer Margin="10,0,0,0" VerticalScrollBarVisibility="Auto">
+                        <ScrollViewer Margin="10,0,0,0" VerticalScrollBarVisibility="Auto" md:ScrollViewerAssist.IsAutoHideEnabled="False">
                             <snet:PropertyControl x:Name="ParametersPanel" BasicsData="{Binding Settings, Mode=OneWay}"
                                                   IsEnabled="{Binding CanConfigure}" />
                         </ScrollViewer>

@@ -47,19 +47,27 @@ public static class DemoLog
     /// <param name="success">false 使用 Error 级别。</param>
     public static void Write(string stage, string operation, object? data = null, Exception? exception = null, bool success = true)
     {
-        Initialize();
-        string message = JsonSerializer.Serialize(new
+        try
         {
-            SessionId,
-            ProcessId = Environment.ProcessId,
-            ThreadId = Environment.CurrentManagedThreadId,
-            Utc = DateTimeOffset.UtcNow,
-            Stage = stage,
-            Operation = operation,
-            Data = DemoData.Format(data),
-            Exception = exception?.ToString()
-        });
-        Logger.Records_String(message, success && exception is null ? Serilog.Events.LogEventLevel.Information : Serilog.Events.LogEventLevel.Error, "IEC", exception, false);
+            Initialize();
+            string message = JsonSerializer.Serialize(new
+            {
+                SessionId,
+                ProcessId = Environment.ProcessId,
+                ThreadId = Environment.CurrentManagedThreadId,
+                Utc = DateTimeOffset.UtcNow,
+                Stage = stage,
+                Operation = operation,
+                Data = DemoData.Format(data),
+                Exception = exception?.ToString()
+            });
+            Logger.Records_String(message, success && exception is null ? Serilog.Events.LogEventLevel.Information : Serilog.Events.LogEventLevel.Error, "IEC", exception, false);
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException or NotSupportedException or InvalidOperationException)
+        {
+            // 诊断目录不可用或数据无法序列化时，不让日志阻断连接、取消和关闭流程。
+            System.Diagnostics.Trace.TraceError("IEC log {0}/{1}: {2}", stage, operation, error);
+        }
     }
 
     /// <summary>诊断包中的环境信息。</summary>
@@ -85,27 +93,39 @@ public static class DemoLog
     {
         Write("Export", "Diagnostics", new { destination });
         string today = Path.Combine(DirectoryPath, DateTime.Today.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
-        string temporary = destination + ".part-" + Guid.NewGuid().ToString("N");
-        try
+        await ExportArchiveAsync(today, destination, token);
+    }
+
+    /// <summary>排除旧诊断包、正在写入的临时文件及重解析点，允许用户导出到日志目录内。</summary>
+    internal static Task ExportArchiveAsync(string directory, string destination, CancellationToken token)
+    {
+        string targetPath = Path.GetFullPath(destination);
+        return DemoData.ExportFileAsync(targetPath, async output =>
         {
-            await using (var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
-            using (var zip = new ZipArchive(output, ZipArchiveMode.Create))
+            using var zip = new ZipArchive(output, ZipArchiveMode.Create, leaveOpen: true);
+            var environment = zip.CreateEntry("environment.json");
+            await using (var stream = environment.Open())
+                await JsonSerializer.SerializeAsync(stream, EnvironmentInfo(), DemoData.JsonOptions, token);
+            if (!Directory.Exists(directory)) return;
+
+            var options = new EnumerationOptions
             {
-                var environment = zip.CreateEntry("environment.json");
-                await using (var stream = environment.Open())
-                    await JsonSerializer.SerializeAsync(stream, EnvironmentInfo(), DemoData.JsonOptions, token);
-                if (Directory.Exists(today))
-                    foreach (var path in Directory.EnumerateFiles(today, "*", SearchOption.AllDirectories))
-                    {
-                        token.ThrowIfCancellationRequested();
-                        await using var source = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-                        var entry = zip.CreateEntry("logs/" + Path.GetRelativePath(today, path).Replace('\\', '/'));
-                        await using var target = entry.Open();
-                        await source.CopyToAsync(target, token);
-                    }
+                RecurseSubdirectories = true,
+                AttributesToSkip = FileAttributes.ReparsePoint,
+                IgnoreInaccessible = false
+            };
+            foreach (string path in Directory.EnumerateFiles(directory, "*", options))
+            {
+                token.ThrowIfCancellationRequested();
+                string file = Path.GetFullPath(path);
+                if (file.Equals(targetPath, StringComparison.OrdinalIgnoreCase) ||
+                    file.StartsWith(targetPath + ".part-", StringComparison.OrdinalIgnoreCase) ||
+                    file.EndsWith(".zip", StringComparison.OrdinalIgnoreCase)) continue;
+                await using var source = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 81920, true);
+                var entry = zip.CreateEntry("logs/" + Path.GetRelativePath(directory, path).Replace('\\', '/'));
+                await using var target = entry.Open();
+                await source.CopyToAsync(target, token);
             }
-            File.Move(temporary, destination, true);
-        }
-        finally { if (File.Exists(temporary)) File.Delete(temporary); }
+        }, token);
     }
 }

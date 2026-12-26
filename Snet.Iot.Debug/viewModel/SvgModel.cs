@@ -89,10 +89,12 @@ namespace Snet.Iot.Debug.viewModel
         /// <summary>校验输入并执行 SVG 代码转换。</summary>
         public async Task TransitionAsync()
         {
-            if (!string.IsNullOrEmpty(Name) && !string.IsNullOrEmpty(Annotation) && !string.IsNullOrEmpty(InputData))
+            OutData = string.Empty;
+            if (!string.IsNullOrWhiteSpace(Name) && !string.IsNullOrWhiteSpace(Annotation) && !string.IsNullOrWhiteSpace(InputData))
             {
-                string vsCode = string.Empty;
-                if (Snet.Utility.SvgHandler.SvgCodeConverter(Name, Annotation, InputData, out vsCode, Color))
+                // 库对无可转换路径的输入也会生成空的 DrawingGroup，不能当作有效结果。
+                if (Snet.Utility.SvgHandler.SvgCodeConverter(Name, Annotation, InputData, out string vsCode, Color)
+                    && vsCode.Contains("<GeometryDrawing ", StringComparison.Ordinal))
                 {
                     OutData = vsCode;
                 }
@@ -118,7 +120,7 @@ namespace Snet.Iot.Debug.viewModel
         /// <summary>把转换结果复制到剪贴板。</summary>
         private void CopyValue()
         {
-            if (OutData == null) return;
+            if (string.IsNullOrWhiteSpace(OutData)) return;
             System.Windows.Clipboard.SetDataObject(OutData);
         }
 

@@ -145,17 +145,11 @@ namespace Snet.Iot.Debug.chart
         private ScottPlot.Plottables.Crosshair? CH;
 
         /// <summary>
-        /// 自动刷新循环<br/>
-        /// 优化点：<br/>
-        /// 1. 不再在内部额外使用 Task.Run 去包装 UI 相关判断；<br/>
-        /// 2. 使用 token.ThrowIfCancellationRequested 简洁处理取消；<br/>
-        /// 3. 使用 Any() 替代 Count() 枚举性能开销；<br/>
-        /// 4. 在 Cancel 时 Dispose TokenSource，避免资源泄漏。<br/>
-        /// 注意：此方法会在内部启动一个后台任务；如果外部已经在 UI 线程周期性刷新，则可不启用。<br/>
+        /// 仅刷新可见图表，非正数间隔禁用自动刷新。取消时退出，由 Off 释放令牌源。
         /// </summary>
         private static async Task AutoRefreshAsync(WpfPlot plot, int millisecond, CancellationToken token)
         {
-            if (millisecond == 0)
+            if (millisecond <= 0)
                 return;
 
             try
@@ -163,12 +157,11 @@ namespace Snet.Iot.Debug.chart
                 while (!token.IsCancellationRequested)
                 {
                     // 避免每次都枚举完整集合，Any() 在 IEnumerable 上能尽早返回
-                    if (plot.Plot.GetPlottables().Any())
+                    // 读取曲线集合和刷新均由 UI 线程执行，防止后台枚举与清图并发。
+                    await plot.Dispatcher.InvokeAsync(() =>
                     {
-                        // Refresh 必须在 UI 线程
-                        await plot.Dispatcher.InvokeAsync(plot.Refresh, System.Windows.Threading.DispatcherPriority.Background, token);
-                    }
-
+                        if (plot.IsVisible && plot.Plot.GetPlottables().Any()) plot.Refresh();
+                    }, System.Windows.Threading.DispatcherPriority.Background, token);
                     await Task.Delay(millisecond, token).ConfigureAwait(false);
                 }
             }
@@ -288,10 +281,9 @@ namespace Snet.Iot.Debug.chart
             BegOperate();
             try
             {
-                if (GetStatus().GetDetails(out string? message))
-                {
-                    return EndOperate(false, message);
-                }
+                // 首次打开时未运行属于正常状态，调用 GetStatus 会被 Core 记录为错误。
+                if (wpfPlot != null)
+                    return EndOperate(false, LanguageOperate.GetLanguageValue("已存在"));
                 Reset();
                 return EndOperate(true);
             }
@@ -415,6 +407,8 @@ namespace Snet.Iot.Debug.chart
         /// </summary>
         public OperateResult Create(DataLoggerModel model)
         {
+            if (wpfPlot is { } host && !host.Dispatcher.CheckAccess())
+                return host.Dispatcher.Invoke(() => Create(model));
             BegOperate();
             try
             {
@@ -839,7 +833,7 @@ namespace Snet.Iot.Debug.chart
         private void CopyImage(Plot plot)
         {
             PixelSize lastRenderSize = plot.RenderManager.LastRender.FigureRect.Size;
-            Image bmp = plot.GetImage((int)lastRenderSize.Width, (int)lastRenderSize.Height);
+            using Image bmp = plot.GetImage((int)lastRenderSize.Width, (int)lastRenderSize.Height);
             byte[] bmpBytes = bmp.GetImageBytes();
 
             using MemoryStream ms = new();
@@ -853,7 +847,14 @@ namespace Snet.Iot.Debug.chart
             bmpImage.EndInit();
             bmpImage.Freeze();
 
-            System.Windows.Clipboard.SetImage(bmpImage);
+            try
+            {
+                System.Windows.Clipboard.SetImage(bmpImage);
+            }
+            catch (System.Runtime.InteropServices.ExternalException ex)
+            {
+                MessageBox.Show(ex.Message, LanguageOperate.GetLanguageValue("异常") ?? "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         /// <summary>

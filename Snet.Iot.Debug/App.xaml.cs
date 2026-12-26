@@ -299,12 +299,13 @@ namespace Snet.Iot.Debug
         }
 
         /// <summary>
-        /// Task 线程内未捕获异常处理事件，先进行空判断再访问 HResult 属性以避免空引用异常。
+        /// 立即标记异常已观察，略过单纯的取消，并在安全边界中异步报告其余异常。
         /// </summary>
         private async void TaskScheduler_UnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
         {
             try
             {
+                e.SetObserved();
                 AggregateException exception = e.Exception.Flatten();
                 if (exception.InnerExceptions.All(item => item is OperationCanceledException))
                     return;
@@ -313,11 +314,8 @@ namespace Snet.Iot.Debug
             }
             catch (Exception ex)
             {
-                await HandleException(ex);
-            }
-            finally
-            {
-                e.SetObserved();
+                // 日志或提示框自身失败时禁止再次调用同一处理链。
+                System.Diagnostics.Trace.TraceError("Exception reporting failed: {0}", ex);
             }
         }
 
@@ -336,7 +334,8 @@ namespace Snet.Iot.Debug
             }
             catch (Exception ex)
             {
-                await HandleException(ex);
+                // 日志或提示框自身失败时禁止再次调用同一处理链。
+                System.Diagnostics.Trace.TraceError("Exception reporting failed: {0}", ex);
             }
         }
 
@@ -353,7 +352,8 @@ namespace Snet.Iot.Debug
             }
             catch (Exception ex)
             {
-                await HandleException(ex);
+                // 日志或提示框自身失败时禁止再次调用同一处理链。
+                System.Diagnostics.Trace.TraceError("Exception reporting failed: {0}", ex);
             }
         }
 

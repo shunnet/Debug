@@ -348,7 +348,7 @@
                         Margin="10,0,0,0"
                         Hint="{snet:Loc 长度}"
                         Icon="{DynamicResource Length}"
-                        Text="{Binding Length}" />
+                        Text="{Binding LengthText, UpdateSourceTrigger=PropertyChanged}" />
 
 
 
@@ -442,7 +442,7 @@
                                 <TextBlock HorizontalAlignment="Center" Text="{snet:Loc 参数}" />
                             </StackPanel>
                         </TabItem.Header>
-                        <snet:PropertyControl
+                        <snet:PropertyControl local:ConnectionEditors.MaskPasswords="True"
                             Margin="10,0,0,0"
                             BasicsData="{Binding BasicsData}"
                             ExpCommand="{x:Null}"

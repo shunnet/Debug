@@ -80,21 +80,20 @@ namespace Snet.Iot.Debug.viewModel
         {
             ObjectDisposedException.ThrowIf(Volatile.Read(ref disposed) != 0, this);
 
-            if (!string.IsNullOrEmpty(FlieStoragePath) && !string.IsNullOrEmpty(FliePath))
+            if (!string.IsNullOrWhiteSpace(FlieStoragePath) && !string.IsNullOrWhiteSpace(FliePath) && !string.IsNullOrWhiteSpace(FFmpegTool))
             {
                 using GifHandler toGifTool = new();
                 toGifTool.FFmpegTool = FFmpegTool;
                 toGifTool.OnResponse = msg => LogShow(msg);
 
-                CancellationTokenSource cancellation = new();
-                string outputPath = System.IO.Path.Combine(FlieStoragePath, $"{DateTime.Now:yyyyMMddHHmmss}.gif");
+                using CancellationTokenSource cancellation = new();
+                string outputPath = System.IO.Path.Combine(FlieStoragePath, $"{DateTime.Now:yyyyMMddHHmmssfff}-{Guid.NewGuid():N}.gif");
                 Task<bool> runningTask;
                 lock (conversionGate)
                 {
                     ObjectDisposedException.ThrowIf(Volatile.Read(ref disposed) != 0, this);
                     if (conversionTask is not null)
                     {
-                        cancellation.Dispose();
                         throw new InvalidOperationException("转换正在进行。");
                     }
                     conversionCancellation = cancellation;
@@ -105,7 +104,6 @@ namespace Snet.Iot.Debug.viewModel
                     catch
                     {
                         conversionCancellation = null;
-                        cancellation.Dispose();
                         throw;
                     }
                     conversionTask = runningTask;
@@ -113,6 +111,7 @@ namespace Snet.Iot.Debug.viewModel
                 try
                 {
                     bool succeeded = await runningTask;
+                    if (Volatile.Read(ref disposed) != 0) return;
                     string messageKey = succeeded ? "转换成功" : "转换失败";
                     var image = succeeded
                         ? Windows.Controls.@enum.MessageBoxImage.Information
@@ -125,7 +124,7 @@ namespace Snet.Iot.Debug.viewModel
                 }
                 catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
                 {
-                    await LogShow("转换已取消。");
+                    // 关闭页签触发的取消不向已销毁的控件写入。
                 }
                 finally
                 {
@@ -137,7 +136,6 @@ namespace Snet.Iot.Debug.viewModel
                             conversionCancellation = null;
                         }
                     }
-                    cancellation.Dispose();
                 }
             }
             else
@@ -161,6 +159,7 @@ namespace Snet.Iot.Debug.viewModel
             {
                 return Task.CompletedTask;
             }
+            if (textBox.SelectionLength != 0) return Task.CompletedTask;
             textBox.SelectionStart = textBox.Text.Length;
             textBox.SelectionLength = 0;
             textBox.ScrollToEnd();
@@ -235,11 +234,12 @@ namespace Snet.Iot.Debug.viewModel
 
 
         /// <summary>
-        /// 选中文件
+        /// 通过视频格式筛选器选择单个输入文件。
         /// </summary>
-        /// <returns></returns>
+        /// <returns>所选文件的完整路径，取消选择时为空。</returns>
         public string SelectFiles()
         {
+            // Win32Handler.Select 的公开签名限定 Dictionary。仅在本次同步 UI 对话框内传递。
             var filters = new Dictionary<string, string>
             {
                 { $"(*.mp4)", $"*.mp4" },

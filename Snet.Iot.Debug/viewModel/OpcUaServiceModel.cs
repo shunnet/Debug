@@ -22,6 +22,7 @@ namespace Snet.Iot.Debug.viewModel
         private readonly Task initializationTask;
         private int disposed;
 
+        /// <summary>启动本页独立的数据与诊断队列，所有命令等待初始化完成。</summary>
         public OpcUaServiceModel()
         {
             // 界面消息处理
@@ -38,6 +39,7 @@ namespace Snet.Iot.Debug.viewModel
             initializationTask = InitializeMessageHandlersAsync();
         }
 
+        /// <summary>依次启动消息队列，避免页面关闭时遗留启动任务。</summary>
         private async Task InitializeMessageHandlersAsync()
         {
             await uiMessage_DataEvent.StartAsync();
@@ -178,6 +180,7 @@ namespace Snet.Iot.Debug.viewModel
 
 
 
+        /// <summary>将单组或多组节点变化送入数据页，字节数组使用十六进制。</summary>
         private async Task Daq_OnDataEventAsync(object? sender, EventDataResult e)
         {
             if (e.GetDetails(out string? message, out ConcurrentDictionary<string, AddressValue>? data) && data is not null)
@@ -229,21 +232,61 @@ namespace Snet.Iot.Debug.viewModel
             }
         }
 
+        /// <summary>服务状态与异常进入信息页，不与节点数据混排。</summary>
         private async Task Daq_OnInfoEventAsync(object? sender, EventInfoResult e)
         {
-            await uiMessage_DataEvent.ShowAsync(e.ToJson(true));
+            await uiMessage_InfoEvent.ShowAsync(e.ToJson(true));
         }
 
 
+
+        // 同一页签的命令共用服务和文件夹状态。关闭时先禁止新命令，再等待在途操作。
+        private readonly SemaphoreSlim operationGate = new(1, 1);
+
+        /// <summary>串行执行服务命令，在界面显示前置条件和驱动错误，避免异步命令异常逃逸。</summary>
+        private async Task RunCommandAsync(Func<Task> operation, bool requiresService = true, bool requiresAddress = false)
+        {
+            if (disposed != 0 || !await operationGate.WaitAsync(0)) return;
+            try
+            {
+                await initializationTask;
+                if (disposed != 0) return;
+                if (requiresService && (Communication == null || !(await Communication.GetStatusAsync()).Status))
+                {
+                    TabSelectedIndex = 1;
+                    await uiMessage_InfoEvent.ShowAsync(App.LanguageOperate.GetLanguageValue("请先打开连接") ?? "请先打开连接");
+                    return;
+                }
+                if (requiresAddress && string.IsNullOrWhiteSpace(DotAddress))
+                {
+                    TabSelectedIndex = 1;
+                    await uiMessage_InfoEvent.ShowAsync(App.LanguageOperate.GetLanguageValue("地址不能为空") ?? "地址不能为空");
+                    return;
+                }
+                await operation();
+            }
+            catch (Exception ex)
+            {
+                TabSelectedIndex = 1;
+                await uiMessage_InfoEvent.ShowAsync($"[ Error ] {ex.Message}");
+            }
+            finally
+            {
+                operationGate.Release();
+            }
+        }
 
         /// <summary>
         /// 打开
         /// </summary>
         public IAsyncRelayCommand On => p_On ??= new AsyncRelayCommand(OnAsync);
         IAsyncRelayCommand? p_On;
-        public async Task OnAsync()
+        /// <summary>启动服务并注册事件，重复打开不会重复订阅。</summary>
+        public Task OnAsync() => RunCommandAsync(OnCoreAsync, requiresService: false);
+
+        /// <summary>持有操作门时启动服务并注册事件，重复打开不会重复订阅。</summary>
+        private async Task OnCoreAsync()
         {
-            await initializationTask;
             if (Communication == null)
             {
                 Communication = new OpcUaServiceOperate(BasicsData);
@@ -266,7 +309,11 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand Off => p_Off ??= new AsyncRelayCommand(OffAsync);
         IAsyncRelayCommand? p_Off;
-        public async Task OffAsync()
+        /// <summary>停止服务，成功后清除失效的父级引用。</summary>
+        public Task OffAsync() => RunCommandAsync(OffCoreAsync, requiresService: false);
+
+        /// <summary>持有操作门时停止服务，成功后清除失效的父级引用。</summary>
+        private async Task OffCoreAsync()
         {
             if (Communication == null)
             {
@@ -276,6 +323,8 @@ namespace Snet.Iot.Debug.viewModel
             await uiMessage_InfoEvent.ShowAsync(result.Message ?? string.Empty);
             if (result.Status)
             {
+                ComboBoxSelectedItem = null;
+                ComboBoxItemsSource.Clear();
                 Communication.OnInfoEventAsync -= Daq_OnInfoEventAsync;
                 Communication.OnDataEventAsync -= Daq_OnDataEventAsync;
             }
@@ -289,10 +338,15 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand Read => p_Read ??= new AsyncRelayCommand(ReadAsync);
         IAsyncRelayCommand? p_Read;
-        public async Task ReadAsync()
+        /// <summary>读取指定地址并显示数据或失败原因。</summary>
+        public Task ReadAsync() => RunCommandAsync(ReadCoreAsync, requiresAddress: true);
+
+        /// <summary>持有操作门时读取指定地址并显示数据或失败原因。</summary>
+        private async Task ReadCoreAsync()
         {
             OpcUaServiceOperate instance = GetCommunication();
-            await uiMessage_InfoEvent.ShowAsync((await instance.ReadAsync(OrganizationAddress())).ResultData.ToJson(true));
+            var result = await instance.ReadAsync(OrganizationAddress());
+            await uiMessage_InfoEvent.ShowAsync(result.Status ? result.ResultData.ToJson(true) : result.Message ?? string.Empty);
 
             DeviceStatusFlashing = (await instance.GetStatusAsync()).Status;
             TabSelectedIndex = 1;
@@ -303,7 +357,11 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand Write => p_Write ??= new AsyncRelayCommand(WriteAsync);
         IAsyncRelayCommand? p_Write;
-        public async Task WriteAsync()
+        /// <summary>按选中的类型向当前地址写入值。</summary>
+        public Task WriteAsync() => RunCommandAsync(WriteCoreAsync, requiresAddress: true);
+
+        /// <summary>持有操作门时按选中的类型向当前地址写入值。</summary>
+        private async Task WriteCoreAsync()
         {
             OpcUaServiceOperate instance = GetCommunication();
             ConcurrentDictionary<string, WriteModel> pairs = new ConcurrentDictionary<string, WriteModel>();
@@ -320,7 +378,11 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand Add => p_Add ??= new AsyncRelayCommand(AddAsync);
         IAsyncRelayCommand? p_Add;
-        public async Task AddAsync()
+        /// <summary>根据当前类型解析初始值并创建节点。</summary>
+        public Task AddAsync() => RunCommandAsync(AddCoreAsync, requiresAddress: true);
+
+        /// <summary>持有操作门时根据当前类型解析初始值并创建节点。</summary>
+        private async Task AddCoreAsync()
         {
             OpcUaServiceOperate instance = GetCommunication();
             DeviceStatusFlashing = (await instance.GetStatusAsync()).Status;
@@ -410,7 +472,11 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand Remove => p_Remove ??= new AsyncRelayCommand(RemoveAsync);
         IAsyncRelayCommand? p_Remove;
-        public async Task RemoveAsync()
+        /// <summary>从服务移除指定地址。</summary>
+        public Task RemoveAsync() => RunCommandAsync(RemoveCoreAsync, requiresAddress: true);
+
+        /// <summary>持有操作门时从服务移除指定地址。</summary>
+        private async Task RemoveCoreAsync()
         {
             OpcUaServiceOperate instance = GetCommunication();
             OperateResult operateResult = instance.RemoveAddress(new List<Opc.core.AddressBody> { new Opc.core.AddressBody { AddressName = DotAddress, Dynamic = false } });
@@ -425,7 +491,11 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand CreateFolder => p_CreateFolder ??= new AsyncRelayCommand(CreateFolderAsync);
         IAsyncRelayCommand? p_CreateFolder;
-        public async Task CreateFolderAsync()
+        /// <summary>创建子文件夹并在父级列表中选中它。</summary>
+        public Task CreateFolderAsync() => RunCommandAsync(CreateFolderCoreAsync);
+
+        /// <summary>持有操作门时创建子文件夹并在父级列表中选中它。</summary>
+        private async Task CreateFolderCoreAsync()
         {
             OpcUaServiceOperate instance = GetCommunication();
             if (FolderName.IsNullOrEmpty())
@@ -468,19 +538,26 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand IncDot => p_IncDot ??= new AsyncRelayCommand(IncDotAsync);
         IAsyncRelayCommand? p_IncDot;
-        public async Task IncDotAsync()
+        /// <summary>读取受大小限制的节点文件并导入到选中的父级。</summary>
+        public Task IncDotAsync() => RunCommandAsync(IncDotCoreAsync);
+
+        /// <summary>持有操作门时读取受大小限制的节点文件并导入到选中的父级。</summary>
+        private async Task IncDotCoreAsync()
         {
             OpcUaServiceOperate instance = GetCommunication();
             string file = SelectFiles("json");
             if (!string.IsNullOrEmpty(file))
             {
                 const long maxImportBytes = 10 * 1024 * 1024;
-                if (new FileInfo(file).Length > maxImportBytes)
+                await using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, FileOptions.Asynchronous);
+                if (stream.Length > maxImportBytes)
                 {
-                    await uiMessage_InfoEvent.ShowAsync("导入文件不能超过 10 MB。");
+                    TabSelectedIndex = 1;
+                    await uiMessage_InfoEvent.ShowAsync($"{App.LanguageOperate.GetLanguageValue("导入失败")} (> 10 MB)");
                     return;
                 }
-                NodeBody? structuralBody = (await File.ReadAllTextAsync(file)).ToJsonEntity<NodeBody>();
+                using var reader = new StreamReader(stream);
+                NodeBody? structuralBody = (await reader.ReadToEndAsync()).ToJsonEntity<NodeBody>();
                 if (structuralBody == null)
                 {
                     await uiMessage_InfoEvent.ShowAsync(App.LanguageOperate.GetLanguageValue("导入失败") ?? "导入失败");
@@ -509,7 +586,11 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand GetAddressArray => p_GetAddressArray ??= new AsyncRelayCommand(GetAddressArrayAsync);
         IAsyncRelayCommand? p_GetAddressArray;
-        public async Task GetAddressArrayAsync()
+        /// <summary>显示当前服务的全部节点地址。</summary>
+        public Task GetAddressArrayAsync() => RunCommandAsync(GetAddressArrayCoreAsync);
+
+        /// <summary>持有操作门时显示当前服务的全部节点地址。</summary>
+        private async Task GetAddressArrayCoreAsync()
         {
             OpcUaServiceOperate instance = GetCommunication();
             OperateResult operateResult = instance.GetAddressArray();
@@ -524,7 +605,11 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand RemoveFolder => p_RemoveFolder ??= new AsyncRelayCommand(RemoveFolderAsync);
         IAsyncRelayCommand? p_RemoveFolder;
-        public async Task RemoveFolderAsync()
+        /// <summary>移除选定文件夹并同步移除子项。</summary>
+        public Task RemoveFolderAsync() => RunCommandAsync(RemoveFolderCoreAsync);
+
+        /// <summary>持有操作门时移除选定文件夹并同步移除子项。</summary>
+        private async Task RemoveFolderCoreAsync()
         {
             OpcUaServiceOperate instance = GetCommunication();
             DeviceStatusFlashing = (await instance.GetStatusAsync()).Status;
@@ -562,6 +647,7 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand InfoClear => p_InfoClear ??= new AsyncRelayCommand(InfoClearAsync);
         IAsyncRelayCommand? p_InfoClear;
+        /// <summary>清空服务诊断队列与信息页。</summary>
         public async Task InfoClearAsync()
         {
             await uiMessage_InfoEvent.ClearAsync();
@@ -572,6 +658,7 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand DataClear => p_DataClear ??= new AsyncRelayCommand(DataClearAsync);
         IAsyncRelayCommand? p_DataClear;
+        /// <summary>清空节点值队列与数据页。</summary>
         public async Task DataClearAsync()
         {
             await uiMessage_DataEvent.ClearAsync();
@@ -605,6 +692,7 @@ namespace Snet.Iot.Debug.viewModel
         /// <returns></returns>
         public string SelectFiles(string fileExt)
         {
+            // Snet 文件对话框只接受 Dictionary，筛选器仅在本次同步调用内使用。
             var filters = new Dictionary<string, string>
             {
                 { $"(*.{fileExt})", $"*.{fileExt}" },
@@ -613,28 +701,51 @@ namespace Snet.Iot.Debug.viewModel
         }
 
 
+        /// <summary>显示目录选择对话框，取消时返回空字符串。</summary>
         public static string SelectFolder()
         {
             return Win32Handler.Select(App.LanguageOperate.GetLanguageValue("请选择文件夹") ?? "请选择文件夹", true);
         }
 
+        /// <summary>同步释放本页服务与消息处理器。正常关闭页签使用异步释放。</summary>
         public void Dispose()
         {
             if (Interlocked.Exchange(ref disposed, 1) != 0) return;
-            Communication?.Dispose();
-            uiMessage_DataEvent.Dispose();
-            uiMessage_InfoEvent.Dispose();
+            using (uiMessage_InfoEvent)
+            using (uiMessage_DataEvent)
+            {
+                if (Communication != null)
+                {
+                    Communication.OnInfoEventAsync -= Daq_OnInfoEventAsync;
+                    Communication.OnDataEventAsync -= Daq_OnDataEventAsync;
+                    Communication.Dispose();
+                }
+            }
             GC.SuppressFinalize(this);
         }
 
+        /// <summary>等待命令结束，解除事件并释放服务。即使服务释放失败也清理消息队列。</summary>
         public async ValueTask DisposeAsync()
         {
             if (Interlocked.Exchange(ref disposed, 1) != 0) return;
-            await initializationTask;
-            if (Communication != null) await Communication.DisposeAsync();
-            await uiMessage_DataEvent.DisposeAsync();
-            await uiMessage_InfoEvent.DisposeAsync();
-            GC.SuppressFinalize(this);
+            await operationGate.WaitAsync();
+            try
+            {
+                await initializationTask;
+                if (Communication != null)
+                {
+                    Communication.OnInfoEventAsync -= Daq_OnInfoEventAsync;
+                    Communication.OnDataEventAsync -= Daq_OnDataEventAsync;
+                    await Communication.DisposeAsync();
+                }
+            }
+            finally
+            {
+                operationGate.Release();
+                try { await uiMessage_DataEvent.DisposeAsync(); }
+                finally { await uiMessage_InfoEvent.DisposeAsync(); }
+                GC.SuppressFinalize(this);
+            }
         }
 
         /// <summary>取得已启动的 OPC UA 服务实例。</summary>

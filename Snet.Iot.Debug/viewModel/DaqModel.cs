@@ -65,10 +65,12 @@ namespace Snet.Iot.Debug.viewModel
         private ChartOperate chartOperate = null!;
 
         /// <summary>
-        /// 采集对象
-        /// 外部设置好传进来
+        /// 当前页独享的采集对象，首次执行有效命令时才使用面板配置创建
         /// </summary>
         private IDaq? daq;
+        private Func<IDaq>? createDriver;
+        // 记录实际挂接的驱动，重连或切换日志对象时先解除旧事件。
+        private Driver.LogNet.ILogNet? driverLog;
 
         /// <summary>
         /// 标识符
@@ -173,10 +175,20 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public int Length
         {
-            get => length;
-            set => SetProperty(ref length, value);
+            get => int.TryParse(LengthText, out var value) ? value : 0;
+            set => LengthText = value.ToString();
         }
-        private int length = 1;
+
+        /// <summary>保留用户的原始输入，避免 WPF 整型转换失败后继续按上一次的有效长度读取。</summary>
+        public string LengthText
+        {
+            get => lengthText;
+            set
+            {
+                if (SetProperty(ref lengthText, value)) OnPropertyChanged(nameof(Length));
+            }
+        }
+        private string lengthText = "1";
 
         /// <summary>
         /// 数据
@@ -253,6 +265,7 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand InfoClear => p_InfoClear ??= new AsyncRelayCommand(InfoClearAsync);
         IAsyncRelayCommand? p_InfoClear;
+        /// <summary>清空本页信息日志及尚未显示的消息。</summary>
         public async Task InfoClearAsync()
         {
             await uiMessage_InfoEvent.ClearAsync();
@@ -263,6 +276,7 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand DataClear => p_DataClear ??= new AsyncRelayCommand(DataClearAsync);
         IAsyncRelayCommand? p_DataClear;
+        /// <summary>清空本页数据日志及尚未显示的消息。</summary>
         public async Task DataClearAsync()
         {
             await uiMessage_DataEvent.ClearAsync();
@@ -273,6 +287,7 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand InteractionClear => p_InteractionClear ??= new AsyncRelayCommand(InteractionClearAsync);
         IAsyncRelayCommand? p_InteractionClear;
+        /// <summary>清空当前驱动的交互报文。</summary>
         public async Task InteractionClearAsync()
         {
             await uiMessage_InteractionEvent.ClearAsync();
@@ -283,11 +298,13 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand On => p_On ??= new AsyncRelayCommand(OnAsync);
         IAsyncRelayCommand? p_On;
+        /// <summary>启动本页实例，成功后挂接数据和信息事件并更新指示灯。</summary>
         public async Task OnAsync()
         {
             IDaq? activeDaq = await GetActiveDaqAsync();
             if (activeDaq is null) return;
             var result = await activeDaq.OnAsync();
+            if (Volatile.Read(ref disposed) != 0) return;
             await uiMessage_InfoEvent.ShowAsync(result.Message ?? string.Empty);
             if (result.Status)
             {
@@ -308,6 +325,7 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand Off => p_Off ??= new AsyncRelayCommand(OffAsync);
         IAsyncRelayCommand? p_Off;
+        /// <summary>停止本页实例，成功后解除事件并刷新状态。</summary>
         public async Task OffAsync()
         {
             IDaq? activeDaq = daq;
@@ -321,6 +339,7 @@ namespace Snet.Iot.Debug.viewModel
             {
                 activeDaq.OnInfoEventAsync -= Daq_OnInfoEventAsync;
                 activeDaq.OnDataEventAsync -= Daq_OnDataEventAsync;
+                DetachDriverLog();
             }
 
             DeviceStatusFlashing = (await activeDaq.GetStatusAsync()).Status;
@@ -332,15 +351,12 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand Read => p_Read ??= new AsyncRelayCommand(ReadAsync);
         IAsyncRelayCommand? p_Read;
+        /// <summary>按已校验的地址和长度读取数据并显示结果。</summary>
         public async Task ReadAsync()
         {
+            if (!await ValidateAddressAsync()) return;
             IDaq? activeDaq = await GetActiveDaqAsync();
             if (activeDaq is null) return;
-            if (Address.IsNullOrWhiteSpace())
-            {
-                await uiMessage_InfoEvent.ShowAsync(App.LanguageOperate.GetLanguageValue("地址不能为空") ?? "地址不能为空");
-                return;
-            }
             Address address = OrganizationAddress();
             OperateResult result = await activeDaq.ReadAsync(address);
             await uiMessage_InfoEvent.ShowAsync(result.Message ?? string.Empty);
@@ -356,15 +372,12 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand Write => p_Write ??= new AsyncRelayCommand(WriteAsync);
         IAsyncRelayCommand? p_Write;
+        /// <summary>根据当前数据类型和编码构建写入请求。</summary>
         public async Task WriteAsync()
         {
+            if (!await ValidateAddressAsync(checkLength: false)) return;
             IDaq? activeDaq = await GetActiveDaqAsync();
             if (activeDaq is null) return;
-            if (Address.IsNullOrWhiteSpace())
-            {
-                await uiMessage_InfoEvent.ShowAsync(App.LanguageOperate.GetLanguageValue("地址不能为空") ?? "地址不能为空");
-                return;
-            }
             ConcurrentDictionary<string, WriteModel> pairs = new ConcurrentDictionary<string, WriteModel>();
             EncodingType encoding = (EncodingType)Enum.Parse(typeof(EncodingType), ComboBoxSelectedItem.Key);
             Model.@enum.DataType dataType = (Model.@enum.DataType)DataType;
@@ -380,20 +393,17 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand Subscribe => p_Subscribe ??= new AsyncRelayCommand(SubscribeAsync);
         IAsyncRelayCommand? p_Subscribe;
+        /// <summary>订阅当前目标，成功后切换到数据页，失败时显示原因。</summary>
         public async Task SubscribeAsync()
         {
+            if (!await ValidateAddressAsync()) return;
             IDaq? activeDaq = await GetActiveDaqAsync();
             if (activeDaq is null) return;
-            if (Address.IsNullOrWhiteSpace())
-            {
-                await uiMessage_InfoEvent.ShowAsync(App.LanguageOperate.GetLanguageValue("地址不能为空") ?? "地址不能为空");
-                return;
-            }
             OperateResult result = await activeDaq.SubscribeAsync(OrganizationAddress());
             await uiMessage_InfoEvent.ShowAsync(result.Message ?? string.Empty);
 
             DeviceStatusFlashing = (await activeDaq.GetStatusAsync()).Status;
-            TabSelectedIndex = 2;
+            TabSelectedIndex = result.Status ? 2 : 1;
         }
 
         /// <summary>
@@ -401,15 +411,12 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand UnSubscribe => p_UnSubscribe ??= new AsyncRelayCommand(UnSubscribeAsync);
         IAsyncRelayCommand? p_UnSubscribe;
+        /// <summary>取消当前目标的订阅并刷新状态。</summary>
         public async Task UnSubscribeAsync()
         {
+            if (!await ValidateAddressAsync()) return;
             IDaq? activeDaq = await GetActiveDaqAsync();
             if (activeDaq is null) return;
-            if (Address.IsNullOrWhiteSpace())
-            {
-                await uiMessage_InfoEvent.ShowAsync(App.LanguageOperate.GetLanguageValue("地址不能为空") ?? "地址不能为空");
-                return;
-            }
             OperateResult result = await activeDaq.UnSubscribeAsync(OrganizationAddress());
             await uiMessage_InfoEvent.ShowAsync(result.Message ?? string.Empty);
 
@@ -421,47 +428,46 @@ namespace Snet.Iot.Debug.viewModel
         #region 事件
 
         /// <summary>
-        /// 注册事件
+        /// 返回当前驱动，未配置时在信息页报告原因。
         /// </summary>
-        /// <returns></returns>
         private async Task<IDaq?> GetActiveDaqAsync()
         {
-            IDaq? activeDaq = daq;
+            if (Volatile.Read(ref disposed) != 0) return null;
+            // 构造和赋值都在页面的 UI 线程上完成，未使用的页面不触发驱动的关闭流程。
+            IDaq? activeDaq = daq ??= createDriver?.Invoke();
             if (activeDaq is null)
             {
+                TabSelectedIndex = 1;
                 await uiMessage_InfoEvent.ShowAsync(App.LanguageOperate.GetLanguageValue("请先选择驱动") ?? "请先选择驱动");
             }
             return activeDaq;
         }
 
+        /// <summary>驱动成功启动或变更日志文件时，绑定实际的日志实例，避免重复订阅。</summary>
         private async Task RegisterEventAsync(IDaq activeDaq)
         {
-            if (InteractionVisibility == Visibility.Visible)
-            {
-                if ((await activeDaq.GetStatusAsync()).Status)
-                {
-                    BinaryCommunication? baseLog = (await activeDaq.GetBaseObjectAsync()).GetSource<BinaryCommunication>();
-                    if (baseLog is not null)
-                    {
-                        baseLog.LogNet.BeforeSaveToFile -= LogNet_BeforeSaveToFile;
-                        baseLog.LogNet.BeforeSaveToFile += LogNet_BeforeSaveToFile;
-                    }
-                }
-            }
+            if (InteractionVisibility != Visibility.Visible || !(await activeDaq.GetStatusAsync()).Status)
+                return;
+
+            var next = (await activeDaq.GetBaseObjectAsync()).GetSource<BinaryCommunication>()?.LogNet;
+            if (Volatile.Read(ref disposed) != 0) return;
+            DetachDriverLog();
+            if (next == null) return;
+            next.BeforeSaveToFile += LogNet_BeforeSaveToFile;
+            var previous = Interlocked.Exchange(ref driverLog, next);
+            if (previous != null) previous.BeforeSaveToFile -= LogNet_BeforeSaveToFile;
+            if (Volatile.Read(ref disposed) != 0) DetachDriverLog();
         }
+
         /// <summary>
         /// 底层日志保存前事件
         /// </summary>
         private void LogNet_BeforeSaveToFile(object? sender, Driver.LogNet.SnetEventArgs e)
         {
             string msg = e.SnetMessage.Text;
-            //System.DateTime dateTime = e.SnetMessage.Time;
-
-            if (msg.IsNullOrWhiteSpace()) return;
-
-            string log = $"{msg}\r\n";
-
-            uiMessage_InteractionEvent.ShowAsync(log);
+            if (msg.IsNullOrWhiteSpace() || Volatile.Read(ref disposed) != 0) return;
+            // ShowAsync 仅同步入队，由当前页的消息处理器统一添加时间戳和换行。
+            _ = uiMessage_InteractionEvent.ShowAsync(msg);
         }
 
         /// <summary>
@@ -520,20 +526,25 @@ namespace Snet.Iot.Debug.viewModel
                 case Model.@enum.DataType.Int64:
                 case Model.@enum.DataType.Ulong:
                 case Model.@enum.DataType.UInt64:
-                    if (value.Quality == QualityType.Normal)
+                    if (value.Quality == QualityType.Normal && value.OriginalValue != null &&
+                        double.TryParse(value.OriginalValue.ToString(), out double point) && double.IsFinite(point))
                     {
-                        if (!chartOperate.DoesItExist(value.AddressName).Status)
+                        // 在同一次 UI 调度内完成查找、建线及更新，避免与清空和关闭操作交叉。
+                        await ChartControl.Dispatcher.InvokeAsync(() =>
                         {
-                            chartOperate.Create(new() { SN = value.AddressName, Title = value.AddressName, TitleEN = value.AddressName });
-                        }
-                        chartOperate.Update(value.AddressName, Convert.ToDouble(value.OriginalValue));
+                            if (Volatile.Read(ref disposed) != 0) return;
+                            if (!chartOperate.DoesItExist(value.AddressName).Status &&
+                                !chartOperate.Create(new() { SN = value.AddressName, Title = value.AddressName, TitleEN = value.AddressName }).Status)
+                                return;
+                            chartOperate.Update(value.AddressName, point);
+                        });
                     }
                     break;
             }
 
 
-            string logMessage = $"[ 订阅通知 ]点位数据更新\r\n键：{value.AddressName}\r\n值：{valueStr}\r\n状态：{value.Quality}\r\n消息：{value.Message}\r\n时间：{value.Time.ToString("yyyy-MM-dd HH:mm:ss.ffffff")}\r\n";
-
+            string logMessage = string.Format(App.LanguageOperate.GetLanguageValue("DaqSubscriptionLog") ?? "{0} {1} {2} {3} {4}",
+                value.AddressName, valueStr, value.Quality, value.Message ?? message, value.Time);
             await uiMessage_DataEvent.ShowAsync(logMessage);
         }
 
@@ -558,6 +569,19 @@ namespace Snet.Iot.Debug.viewModel
         #endregion
 
         #region 方法
+        /// <summary>校验地址、编码及协议长度，拒绝向下转换时溢出的请求并展示本地化提示。</summary>
+        private async Task<bool> ValidateAddressAsync(bool checkLength = true)
+        {
+            string? key = Address.IsNullOrWhiteSpace() ? "地址不能为空"
+                : checkLength && (Length < 1 || Length > ushort.MaxValue) ? "DaqLengthInvalid"
+                : !Enum.TryParse<EncodingType>(ComboBoxSelectedItem?.Key, out _) ? "DaqEncodingInvalid"
+                : null;
+            if (key == null) return true;
+            TabSelectedIndex = 1;
+            await uiMessage_InfoEvent.ShowAsync(App.LanguageOperate.GetLanguageValue(key) ?? key);
+            return false;
+        }
+
         /// <summary>
         /// 组织地址
         /// </summary>
@@ -624,6 +648,7 @@ namespace Snet.Iot.Debug.viewModel
             Core.handler.LanguageHandler.OnLanguageEventAsync += LanguageHandler_OnLanguageEventAsync;
         }
 
+        /// <summary>在切换界面语言时更新当前导航项的标题。</summary>
         private async Task LanguageHandler_OnLanguageEventAsync(object? sender, EventLanguageResult? e)
         {
             string title = (await Core.handler.LanguageHandler.GetLanguageAsync()) == LanguageType.zh ? " 调试工具" : " Debug Tool";
@@ -643,7 +668,7 @@ namespace Snet.Iot.Debug.viewModel
                     {
                         InteractionVisibility = Visibility.Collapsed;
                         var obj = new OpcUaClientData.Basics();
-                        daq = new OpcUaClientOperate(obj);
+                        createDriver = () => new OpcUaClientOperate(obj);
                         BasicsData = obj;
                         break;
                     }
@@ -651,7 +676,7 @@ namespace Snet.Iot.Debug.viewModel
                     {
                         var obj = new OpcDaClientData.Basics();
                         InteractionVisibility = Visibility.Collapsed;
-                        daq = new OpcDaClientOperate(obj);
+                        createDriver = () => new OpcDaClientOperate(obj);
                         BasicsData = obj;
                         break;
                     }
@@ -659,7 +684,7 @@ namespace Snet.Iot.Debug.viewModel
                     {
                         InteractionVisibility = Visibility.Collapsed;
                         var obj = new OpcDaHttpClientData.Basics();
-                        daq = new OpcDaHttpClientOperate(obj);
+                        createDriver = () => new OpcDaHttpClientOperate(obj);
                         BasicsData = obj;
                         break;
                     }
@@ -667,7 +692,7 @@ namespace Snet.Iot.Debug.viewModel
                     {
                         InteractionVisibility = Visibility.Collapsed;
                         var obj = new TepMasterData.Basics();
-                        daq = new TepMasterOperate(obj);
+                        createDriver = () => new TepMasterOperate(obj);
                         BasicsData = obj;
                         break;
                     }
@@ -675,7 +700,7 @@ namespace Snet.Iot.Debug.viewModel
                     {
                         InteractionVisibility = Visibility.Collapsed;
                         var obj = new SimData.Basics();
-                        daq = new SimOperate(obj);
+                        createDriver = () => new SimOperate(obj);
                         BasicsData = obj;
                         break;
                     }
@@ -683,7 +708,7 @@ namespace Snet.Iot.Debug.viewModel
                     {
                         InteractionVisibility = Visibility.Collapsed;
                         var obj = new DBData.Basics();
-                        daq = new DBOperate(obj);
+                        createDriver = () => new DBOperate(obj);
                         BasicsData = obj;
                         break;
                     }
@@ -691,231 +716,231 @@ namespace Snet.Iot.Debug.viewModel
                     {
                         InteractionVisibility = Visibility.Collapsed;
                         var obj = new PerformanceTestingData.Basics();
-                        daq = new PerformanceTestingOperate(obj);
+                        createDriver = () => new PerformanceTestingOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "罗克韦尔":
                     {
                         var obj = new AllenBradleyData.Basics();
-                        daq = new AllenBradleyOperate(obj);
+                        createDriver = () => new AllenBradleyOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "倍福":
                     {
                         var obj = new BeckhoffData.Basics();
-                        daq = new BeckhoffOperate(obj);
+                        createDriver = () => new BeckhoffOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "西蒙":
                     {
                         var obj = new CimonData.Basics();
-                        daq = new CimonOperate(obj);
+                        createDriver = () => new CimonOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "台达":
                     {
                         var obj = new DeltaData.Basics();
-                        daq = new DeltaOperate(obj);
+                        createDriver = () => new DeltaOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "永宏":
                     {
                         var obj = new FatekData.Basics();
-                        daq = new FatekOperate(obj);
+                        createDriver = () => new FatekOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "富士":
                     {
                         var obj = new FujiData.Basics();
-                        daq = new FujiOperate(obj);
+                        createDriver = () => new FujiOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "通用电气":
                     {
                         var obj = new GEData.Basics();
-                        daq = new GEOperate(obj);
+                        createDriver = () => new GEOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "汇川":
                     {
                         var obj = new InovanceData.Basics();
-                        daq = new InovanceOperate(obj);
+                        createDriver = () => new InovanceOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "英威腾":
                     {
                         var obj = new InvtData.Basics();
-                        daq = new InvtOperate(obj);
+                        createDriver = () => new InvtOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "基恩士":
                     {
                         var obj = new KeyenceData.Basics();
-                        daq = new KeyenceOperate(obj);
+                        createDriver = () => new KeyenceOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "LSis":
                     {
                         var obj = new LSisData.Basics();
-                        daq = new LSisOperate(obj);
+                        createDriver = () => new LSisOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "麦格米特":
                     {
                         var obj = new MegMeetData.Basics();
-                        daq = new MegMeetOperate(obj);
+                        createDriver = () => new MegMeetOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "三菱":
                     {
                         var obj = new MitsubishiData.Basics();
-                        daq = new MitsubishiOperate(obj);
+                        createDriver = () => new MitsubishiOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "Modbus":
                     {
                         var obj = new ModbusData.Basics();
-                        daq = new ModbusOperate(obj);
+                        createDriver = () => new ModbusOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "欧姆龙":
                     {
                         var obj = new OmronData.Basics();
-                        daq = new OmronOperate(obj);
+                        createDriver = () => new OmronOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "松下":
                     {
                         var obj = new PanasonicData.Basics();
-                        daq = new PanasonicOperate(obj);
+                        createDriver = () => new PanasonicOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "电力通讯规约":
                     {
                         var obj = new PQDIFData.Basics();
-                        daq = new PQDIFOperate(obj);
+                        createDriver = () => new PQDIFOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "西门子":
                     {
                         var obj = new SiemensData.Basics();
-                        daq = new SiemensOperate(obj);
+                        createDriver = () => new SiemensOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "丰田":
                     {
                         var obj = new ToyotaData.Basics();
-                        daq = new ToyotaOperate(obj);
+                        createDriver = () => new ToyotaOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "丰炜":
                     {
                         var obj = new VigorData.Basics();
-                        daq = new VigorOperate(obj);
+                        createDriver = () => new VigorOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "维控":
                     {
                         var obj = new WeConData.Basics();
-                        daq = new WeConOperate(obj);
+                        createDriver = () => new WeConOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "信捷":
                     {
                         var obj = new XinJEData.Basics();
-                        daq = new XinJEOperate(obj);
+                        createDriver = () => new XinJEOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "山武":
                     {
                         var obj = new YamatakeData.Basics();
-                        daq = new YamatakeOperate(obj);
+                        createDriver = () => new YamatakeOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "安川":
                     {
                         var obj = new YaskawaData.Basics();
-                        daq = new YaskawaOperate(obj);
+                        createDriver = () => new YaskawaOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "横河":
                     {
                         var obj = new YokogawaData.Basics();
-                        daq = new YokogawaOperate(obj);
+                        createDriver = () => new YokogawaOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "图尔克":
                     {
                         var obj = new TurckData.Basics();
-                        daq = new TurckOperate(obj);
+                        createDriver = () => new TurckOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "理化":
                     {
                         var obj = new RKCData.Basics();
-                        daq = new RKCOperate(obj);
+                        createDriver = () => new RKCOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "自由协议":
                     {
                         var obj = new FreedomData.Basics();
-                        daq = new FreedomOperate(obj);
+                        createDriver = () => new FreedomOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "发那科":
                     {
                         var obj = new Snet.Fanuc.FanucData.Basics();
-                        daq = new Snet.Fanuc.FanucOperate(obj);
+                        createDriver = () => new Snet.Fanuc.FanucOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "科伺":
                     {
                         var obj = new KossiData.Basics();
-                        daq = new KossiOperate(obj);
+                        createDriver = () => new KossiOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "东方马达":
                     {
                         var obj = new OrientalMotorData.Basics();
-                        daq = new OrientalMotorOperate(obj);
+                        createDriver = () => new OrientalMotorOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "宇电":
                     {
                         var obj = new YuDianData.Basics();
-                        daq = new YuDianOperate(obj);
+                        createDriver = () => new YuDianOperate(obj);
                         BasicsData = obj;
                         break;
                     }
@@ -923,27 +948,53 @@ namespace Snet.Iot.Debug.viewModel
         }
 
 
+        /// <summary>在驱动对象释放前断开交互报文回调，避免重复打开后向旧日志写入。</summary>
+        private void DetachDriverLog()
+        {
+            var previous = Interlocked.Exchange(ref driverLog, null);
+            if (previous != null) previous.BeforeSaveToFile -= LogNet_BeforeSaveToFile;
+        }
+
+        /// <summary>结束页签对驱动、交互日志和参数工厂的持有。</summary>
+        private void DetachEvents()
+        {
+            createDriver = null;
+            DetachDriverLog();
+            if (daq == null) return;
+            daq.OnInfoEventAsync -= Daq_OnInfoEventAsync;
+            daq.OnDataEventAsync -= Daq_OnDataEventAsync;
+        }
+
+        /// <summary>同步释放本页驱动、图表和日志处理器。</summary>
         public void Dispose()
         {
             if (Interlocked.Exchange(ref disposed, 1) != 0) return;
             Core.handler.LanguageHandler.OnLanguageEventAsync -= LanguageHandler_OnLanguageEventAsync;
-            daq?.Dispose();
-            chartOperate?.Dispose();
-            uiMessage_DataEvent.Dispose();
-            uiMessage_InfoEvent.Dispose();
-            uiMessage_InteractionEvent.Dispose();
+            DetachEvents();
+            using (uiMessage_InteractionEvent)
+            using (uiMessage_InfoEvent)
+            using (uiMessage_DataEvent)
+            using (chartOperate)
+                daq?.Dispose();
             GC.SuppressFinalize(this);
         }
 
+        /// <summary>解除静态语言订阅并等待本页持有的服务和日志处理器释放。</summary>
         public async ValueTask DisposeAsync()
         {
             if (Interlocked.Exchange(ref disposed, 1) != 0) return;
             Core.handler.LanguageHandler.OnLanguageEventAsync -= LanguageHandler_OnLanguageEventAsync;
-            if (daq != null) await daq.DisposeAsync();
-            if (chartOperate != null) await chartOperate.DisposeAsync();
-            await uiMessage_DataEvent.DisposeAsync();
-            await uiMessage_InfoEvent.DisposeAsync();
-            await uiMessage_InteractionEvent.DisposeAsync();
+            DetachEvents();
+            try
+            {
+                if (daq != null) await daq.DisposeAsync();
+            }
+            finally
+            {
+                await Task.WhenAll(chartOperate?.DisposeAsync().AsTask() ?? Task.CompletedTask,
+                    uiMessage_DataEvent.DisposeAsync().AsTask(), uiMessage_InfoEvent.DisposeAsync().AsTask(),
+                    uiMessage_InteractionEvent.DisposeAsync().AsTask());
+            }
             GC.SuppressFinalize(this);
         }
         #endregion

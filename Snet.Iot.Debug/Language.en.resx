@@ -553,7 +553,7 @@
     <value>[ Svg ]</value>
   </data>
   <data name="Svg转换工具" xml:space="preserve">
-    <value>SvgConversionTool</value>
+    <value>[ SVG Converter ]</value>
   </data>
   <data name="转换成功" xml:space="preserve">
     <value>The conversion is successful</value>
@@ -565,7 +565,7 @@
     <value>[ Gif ]</value>
   </data>
   <data name="视频转Gif" xml:space="preserve">
-    <value>VideoToGIF</value>
+    <value>[ Video to GIF ]</value>
   </data>
   <data name="文件路径" xml:space="preserve">
     <value>FilePath</value>
@@ -811,7 +811,7 @@
     <value>[ OpcUaService ]</value>
   </data>
   <data name="OpcUaNodeBrowsing" xml:space="preserve">
-    <value>[ OpcUa NodeBrowsing ]</value>
+    <value>[ OPC UA Node Browser ]</value>
   </data>
   <data name="已取消" xml:space="preserve">
     <value>Cancelled</value>
@@ -1847,5 +1847,25 @@ An acknowledgement confirms the protocol response. Verify the physical action se
   </data>
   <data name="Redis" xml:space="preserve">
     <value>[ Redis ]</value>
+  </data>
+  <data name="IecModelTooLarge" xml:space="preserve">
+    <value>Model files must not exceed {0} MiB.</value>
+  </data>
+  <data name="DaqLengthInvalid" xml:space="preserve">
+    <value>Enter an integer from 1 to 65535 for length.</value>
+  </data>
+  <data name="DaqEncodingInvalid" xml:space="preserve">
+    <value>Select a valid encoding.</value>
+  </data>
+  <data name="DaqSubscriptionLog" xml:space="preserve">
+    <value>[ Subscription ] Point updated
+Key: {0}
+Value: {1}
+Status: {2}
+Message: {3}
+Time: {4:yyyy-MM-dd HH:mm:ss.ffffff}</value>
+  </data>
+  <data name="请先选择驱动" xml:space="preserve">
+    <value>Select a driver first.</value>
   </data>
 </root>

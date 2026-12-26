@@ -7,6 +7,7 @@ namespace Snet.Iot.Debug.view
     /// </summary>
     public partial class Gif : UserControl
     {
+        /// <summary>加载视频转换页面及其独立视图模型。</summary>
         public Gif()
         {
             InitializeComponent();

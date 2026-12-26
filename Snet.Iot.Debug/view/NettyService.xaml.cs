@@ -13,6 +13,7 @@ namespace Snet.Iot.Debug.view
     {
         private readonly List<EditHandler> editHandlers = [];
 
+        /// <summary>初始化 NettyService 页面，随控件加载和卸载管理两个日志编辑器。</summary>
         public NettyService()
         {
             InitializeComponent();
@@ -20,6 +21,7 @@ namespace Snet.Iot.Debug.view
             this.Unloaded += OnUnloaded;
         }
 
+        /// <summary>从服务模板定位信息与数据编辑器，每次挂载只注册一次着色处理器。</summary>
         private void OnLoaded(object sender, RoutedEventArgs e)
         {
             if (editHandlers.Count != 0)
@@ -34,6 +36,7 @@ namespace Snet.Iot.Debug.view
             }
         }
 
+        /// <summary>解除编辑器与主题事件的关联，换肤重新加载后可再次注册。</summary>
         private void OnUnloaded(object sender, RoutedEventArgs e)
         {
             foreach (EditHandler handler in editHandlers)

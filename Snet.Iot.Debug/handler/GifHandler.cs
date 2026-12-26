@@ -40,7 +40,7 @@ namespace Snet.Iot.Debug.handler
         /// 使用 palettegen + paletteuse 滤镜以获得高质量 GIF 输出。
         /// </summary>
         /// <param name="filePath">源视频文件路径</param>
-        /// <param name="fileStoragePath">输出 GIF 文件存储路径</param>
+        /// <param name="fileStoragePath">待创建的 GIF 路径，已有文件不会被覆盖</param>
         /// <param name="cancellationToken">用于取消转换并终止 FFmpeg 进程的令牌。</param>
         /// <returns>FFmpeg 正常退出且输出文件存在时为 <see langword="true"/>。</returns>
         public async Task<bool> RunConverterAsync(
@@ -51,69 +51,75 @@ namespace Snet.Iot.Debug.handler
             ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
             ArgumentException.ThrowIfNullOrWhiteSpace(fileStoragePath);
 
-            if (string.IsNullOrEmpty(FFmpegTool) || !File.Exists(FFmpegTool))
+            cancellationToken.ThrowIfCancellationRequested();
+            bool succeeded = false;
+            try
             {
-                OnEnd?.Invoke(false);
+                if (!File.Exists(FFmpegTool) || !File.Exists(filePath) || File.Exists(fileStoragePath))
+                    return false;
+
+                string destination = Path.GetFullPath(fileStoragePath);
+                string directory = Path.GetDirectoryName(destination)!;
+                Directory.CreateDirectory(directory);
+                string staging = Path.Combine(directory, $".{Guid.NewGuid():N}.gif");
+                try
+                {
+                    if (!await ConvertAsync(Path.GetFullPath(filePath), staging, cancellationToken)) return false;
+                    cancellationToken.ThrowIfCancellationRequested();
+                    // 只发布本次转换的完整文件。两个页签选择同一目录也不能互相覆盖。
+                    File.Move(staging, destination, overwrite: false);
+                    succeeded = true;
+                    return true;
+                }
+                finally
+                {
+                    if (!succeeded) File.Delete(staging);
+                }
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception
+                or IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+            {
+                if (OnResponse is { } report) await report(ex.Message);
                 return false;
             }
-
-            if (!File.Exists(filePath))
+            finally
             {
-                OnEnd?.Invoke(false);
-                return false;
+                OnEnd?.Invoke(succeeded);
             }
+        }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(fileStoragePath))!);
+        /// <summary>启动 FFmpeg，逐行转发诊断；取消或回调失败时回收本次启动的子进程。</summary>
+        private async Task<bool> ConvertAsync(string source, string staging, CancellationToken token)
+        {
             using var process = new Process();
             process.StartInfo.FileName = FFmpegTool;
             process.StartInfo.UseShellExecute = false;
             process.StartInfo.RedirectStandardError = true;
             process.StartInfo.CreateNoWindow = true;
-            process.StartInfo.ArgumentList.Add("-i");
-            process.StartInfo.ArgumentList.Add(filePath);
-            process.StartInfo.ArgumentList.Add("-filter_complex");
-            process.StartInfo.ArgumentList.Add("fps=25,split [a][b];[a] palettegen=stats_mode=diff [p];[b][p] paletteuse=dither=bayer");
-            process.StartInfo.ArgumentList.Add("-y");
-            process.StartInfo.ArgumentList.Add(fileStoragePath);
+            foreach (var argument in new[] { "-nostdin", "-n", "-i", source, "-filter_complex",
+                "fps=25,split [a][b];[a] palettegen=stats_mode=diff [p];[b][p] paletteuse=dither=bayer", staging })
+                process.StartInfo.ArgumentList.Add(argument);
 
+            token.ThrowIfCancellationRequested();
+            if (!process.Start()) return false;
             try
             {
-                if (!process.Start())
+                while (await process.StandardError.ReadLineAsync(token) is { } line)
                 {
-                    OnEnd?.Invoke(false);
-                    return false;
+                    if (OnResponse is { } report) await report(line);
                 }
 
-                while (await process.StandardError.ReadLineAsync(cancellationToken) is { } line)
-                {
-                    if (OnResponse is not null)
-                    {
-                        await OnResponse(line);
-                    }
-                }
-
-                await process.WaitForExitAsync(cancellationToken);
-                bool succeeded = process.ExitCode == 0 && File.Exists(fileStoragePath);
-                OnEnd?.Invoke(succeeded);
-                return succeeded;
+                await process.WaitForExitAsync(token);
+                return process.ExitCode == 0 && new FileInfo(staging) is { Exists: true, Length: > 0 };
             }
-            catch (OperationCanceledException)
+            finally
             {
                 if (!process.HasExited)
                 {
-                    process.Kill(entireProcessTree: true);
+                    try { process.Kill(entireProcessTree: true); }
+                    catch (InvalidOperationException) when (process.HasExited) { /* 已自行退出。 */ }
+                    await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(5));
                 }
-                OnEnd?.Invoke(false);
-                throw;
-            }
-            catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or IOException or UnauthorizedAccessException)
-            {
-                if (OnResponse is not null)
-                {
-                    await OnResponse(ex.Message);
-                }
-                OnEnd?.Invoke(false);
-                return false;
             }
         }
 

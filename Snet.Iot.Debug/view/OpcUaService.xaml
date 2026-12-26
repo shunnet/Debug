@@ -7,6 +7,7 @@
     xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:model="clr-namespace:Snet.Iot.Debug.viewModel"
+    xmlns:local="clr-namespace:Snet.Iot.Debug.view"
     xmlns:snet="https://snet.cn"
     xmlns:ui="http://materialdesigninxaml.net/winfx/xaml/themes"
     Padding="30"
@@ -155,100 +156,68 @@
                             </Grid>
                         </DataTemplate>
                     </GroupBox.HeaderTemplate>
-                    <Grid Margin="7">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition />
-                            <ColumnDefinition />
-                            <ColumnDefinition />
-                            <ColumnDefinition />
-                            <ColumnDefinition />
-                            <ColumnDefinition />
-                            <ColumnDefinition />
-                            <ColumnDefinition />
-                            <ColumnDefinition />
-                            <ColumnDefinition />
-                        </Grid.ColumnDefinitions>
+                    <WrapPanel Margin="7" ItemWidth="92" HorizontalAlignment="Center">
                         <RadioButton
-                            Grid.Row="0"
-                            Grid.Column="0"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
                             Content="String"
                             IsChecked="{Binding DataType, Mode=TwoWay, Converter={StaticResource RadioButtonConverter}, ConverterParameter=21}"
                             Style="{StaticResource MaterialDesignSecondaryRadioButton}" />
                         <RadioButton
-                            Grid.Row="0"
-                            Grid.Column="1"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
                             Content="Double"
                             IsChecked="{Binding DataType, Mode=TwoWay, Converter={StaticResource RadioButtonConverter}, ConverterParameter=3}"
                             Style="{StaticResource MaterialDesignSecondaryRadioButton}" />
                         <RadioButton
-                            Grid.Row="0"
-                            Grid.Column="2"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
                             Content="Float"
                             IsChecked="{Binding DataType, Mode=TwoWay, Converter={StaticResource RadioButtonConverter}, ConverterParameter=4}"
                             Style="{StaticResource MaterialDesignSecondaryRadioButton}" />
                         <RadioButton
-                            Grid.Row="0"
-                            Grid.Column="3"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
                             Content="Bool"
                             IsChecked="{Binding DataType, Mode=TwoWay, Converter={StaticResource RadioButtonConverter}, ConverterParameter=2}"
                             Style="{StaticResource MaterialDesignSecondaryRadioButton}" />
                         <RadioButton
-                            Grid.Row="0"
-                            Grid.Column="4"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
                             Content="Int"
                             IsChecked="{Binding DataType, Mode=TwoWay, Converter={StaticResource RadioButtonConverter}, ConverterParameter=10}"
                             Style="{StaticResource MaterialDesignSecondaryRadioButton}" />
                         <RadioButton
-                            Grid.Row="0"
-                            Grid.Column="5"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
                             Content="UInt"
                             IsChecked="{Binding DataType, Mode=TwoWay, Converter={StaticResource RadioButtonConverter}, ConverterParameter=12}"
                             Style="{StaticResource MaterialDesignSecondaryRadioButton}" />
                         <RadioButton
-                            Grid.Row="0"
-                            Grid.Column="6"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
                             Content="Long"
                             IsChecked="{Binding DataType, Mode=TwoWay, Converter={StaticResource RadioButtonConverter}, ConverterParameter=14}"
                             Style="{StaticResource MaterialDesignSecondaryRadioButton}" />
                         <RadioButton
-                            Grid.Row="0"
-                            Grid.Column="7"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
                             Content="ULong"
                             IsChecked="{Binding DataType, Mode=TwoWay, Converter={StaticResource RadioButtonConverter}, ConverterParameter=16}"
                             Style="{StaticResource MaterialDesignSecondaryRadioButton}" />
                         <RadioButton
-                            Grid.Row="0"
-                            Grid.Column="8"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
                             Content="Short"
                             IsChecked="{Binding DataType, Mode=TwoWay, Converter={StaticResource RadioButtonConverter}, ConverterParameter=6}"
                             Style="{StaticResource MaterialDesignSecondaryRadioButton}" />
                         <RadioButton
-                            Grid.Row="0"
-                            Grid.Column="9"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
                             Content="UShort"
                             IsChecked="{Binding DataType, Mode=TwoWay, Converter={StaticResource RadioButtonConverter}, ConverterParameter=8}"
                             Style="{StaticResource MaterialDesignSecondaryRadioButton}" />
-                    </Grid>
+                    </WrapPanel>
                 </GroupBox>
                 <!--  操作  -->
                 <GroupBox
@@ -512,7 +481,7 @@
                                     <TextBlock HorizontalAlignment="Center" Text="{snet:Loc 参数}" />
                                 </StackPanel>
                             </TabItem.Header>
-                            <snet:PropertyControl
+                            <snet:PropertyControl local:ConnectionEditors.MaskPasswords="True"
                                 Margin="10,0,0,0"
                                 BasicsData="{Binding BasicsData}"
                                 ExpCommand="{x:Null}"

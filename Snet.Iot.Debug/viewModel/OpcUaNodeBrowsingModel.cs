@@ -12,7 +12,6 @@ using Snet.Utility;
 using Snet.Windows.Controls.handler;
 using Snet.Windows.Controls.property;
 using Snet.Windows.Core.mvvm;
-using System.Collections.Concurrent;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows;
@@ -22,8 +21,12 @@ using System.Windows.Media;
 
 namespace Snet.Iot.Debug.viewModel
 {
+    /// <summary>管理单个 OPC UA 浏览会话、节点树、选中项详情和本地导出。</summary>
     public class OpcUaNodeBrowsingModel : BindNotify, IDisposable, IAsyncDisposable
     {
+        /// <summary>用与采集页一致的密码编辑器构造本页独立的 OPC UA 连接弹窗。</summary>
+        public OpcUaNodeBrowsingModel() => view.ConnectionEditors.SetMaskPasswords(param, true);
+
         /// <summary>
         /// DAQ对象
         /// </summary>
@@ -63,7 +66,7 @@ namespace Snet.Iot.Debug.viewModel
         /// <summary>
         /// 选中的节点信息
         /// </summary>
-        public OpcUaNodeBrowseMessageStructuralBody NodeMessageSelectedItem
+        public OpcUaNodeBrowseMessageStructuralBody? NodeMessageSelectedItem
         {
             get => GetProperty(() => NodeMessageSelectedItem);
             set => SetProperty(() => NodeMessageSelectedItem, value);
@@ -83,9 +86,10 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand DataGrid_ContextMenuOpening => dataGrid_ContextMenuOpening ??= new AsyncRelayCommand<ContextMenuEventArgs>(DataGrid_ContextMenuOpeningAsync);
         private IAsyncRelayCommand? dataGrid_ContextMenuOpening;
+        /// <summary>未选中有效数据行时阻止打开复制菜单。</summary>
         private Task DataGrid_ContextMenuOpeningAsync(ContextMenuEventArgs? e)
         {
-            if (e?.Source is not DataGrid dataGrid)
+            if (e?.OriginalSource is not DependencyObject target || VisualUpwardSearch<DataGrid>(target) is not DataGrid dataGrid)
                 return Task.CompletedTask;
 
             // 最终裁决：
@@ -102,16 +106,13 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand DataGrid_PreviewMouseRightButtonDown => dataGrid_PreviewMouseRightButtonDown ??= new AsyncRelayCommand<MouseButtonEventArgs>(DataGrid_PreviewMouseRightButtonDownAsync);
         private IAsyncRelayCommand? dataGrid_PreviewMouseRightButtonDown;
+        /// <summary>右键命中行时同步选中项，空白处清除旧选择。</summary>
         private Task DataGrid_PreviewMouseRightButtonDownAsync(MouseButtonEventArgs? e)
         {
-            if (e?.Source is not DataGrid dataGrid)
+            if (e?.OriginalSource is not DependencyObject target || VisualUpwardSearch<DataGrid>(target) is not DataGrid dataGrid)
                 return Task.CompletedTask;
 
-            System.Windows.DependencyObject dep = (System.Windows.DependencyObject)e.OriginalSource;
-
-            while (dep != null && dep is not DataGridRow)
-                dep = VisualTreeHelper.GetParent(dep);
-
+            var dep = VisualUpwardSearch<DataGridRow>(target);
             if (dep is DataGridRow row)
             {
                 // 右键在行上
@@ -147,29 +148,62 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand On => p_On ??= new AsyncRelayCommand(OnAsync);
         IAsyncRelayCommand? p_On;
-        public async Task OnAsync()
+        /// <summary>捕获浏览和文件操作异常，关闭触发的取消不显示错误对话框。</summary>
+        private async Task ExecuteAsync(Func<Task> operation)
+        {
+            if (disposed != 0) return;
+            var session = browseToken;
+            try { await operation(); }
+            catch (Exception ex)
+            {
+                if (disposed != 0 || session?.IsCancellationRequested == true || ex is OperationCanceledException) return;
+                await Snet.Windows.Controls.message.MessageBox.Show($"{App.LanguageOperate.GetLanguageValue("节点加载失败")}：{ex.Message}");
+            }
+        }
+
+        /// <summary>打开参数窗口，确认后连接并加载根节点。</summary>
+        public Task OnAsync() => ExecuteAsync(OpenSessionAsync);
+
+        /// <summary>使用独立取消源标记连接所有权，防止关闭后异步创建的连接重新生效。</summary>
+        private async Task OpenSessionAsync()
         {
             if (Daq == null)
             {
                 param.SetBasics(new OpcUaClientData.Basics());
-                if (await DialogHost.Show(param, "DialogHost") is true)
+                var accepted = await DialogHost.Show(param, "DialogHost");
+                if (disposed != 0) return;
+                if (accepted is true)
                 {
                     OpcUaClientData.Basics basics = param.GetBasics() as OpcUaClientData.Basics
                         ?? throw new InvalidOperationException("The OPC UA connection settings are invalid.");
-                    Daq = await OpcUaClientOperate.InstanceAsync(basics);
-                    OperateResult result = await Daq.OnAsync();
-                    if (result.Status)
+                    var owner = browseToken = new CancellationTokenSource();
+                    var token = owner.Token;
+                    try
                     {
-                        browseToken ??= new CancellationTokenSource();
-                        //实例化对象
-                        Node = new ObservableCollection<OpcUaNodeBrowseStructuralBody>();
-                        //获取所有节点
-                        await GetNodeInformAsync(browseToken.Token);
+                        var client = await OpcUaClientOperate.InstanceAsync(basics);
+                        if (token.IsCancellationRequested)
+                        {
+                            await client.DisposeAsync();
+                            return;
+                        }
+                        Daq = client;
+                        OperateResult result = await client.OnAsync(token);
+                        if (token.IsCancellationRequested) return;
+                        if (result.Status)
+                        {
+                            Node = new ObservableCollection<OpcUaNodeBrowseStructuralBody>();
+                            await GetNodeInformAsync(token);
+                        }
+                        else
+                        {
+                            await OffAsync();
+                            await Snet.Windows.Controls.message.MessageBox.Show(result.Message ?? string.Empty);
+                        }
                     }
-                    else
+                    catch
                     {
-                        await OffAsync();
-                        await Snet.Windows.Controls.message.MessageBox.Show(result.Message ?? string.Empty);
+                        if (ReferenceEquals(owner, browseToken)) await OffAsync();
+                        throw;
                     }
                 }
                 else
@@ -186,8 +220,9 @@ namespace Snet.Iot.Debug.viewModel
         /// <summary>
         /// 关闭
         /// </summary>
-        public IAsyncRelayCommand Off => p_Off ??= new AsyncRelayCommand(OffAsync);
+        public IAsyncRelayCommand Off => p_Off ??= new AsyncRelayCommand(() => ExecuteAsync(OffAsync));
         IAsyncRelayCommand? p_Off;
+        /// <summary>取消旧请求并立即清空对应节点，释放旧会话时不再修改新会话。</summary>
         public async Task OffAsync()
         {
             CancellationTokenSource? cancellation = browseToken;
@@ -196,23 +231,13 @@ namespace Snet.Iot.Debug.viewModel
 
             OpcUaClientOperate? daq = Daq;
             Daq = null;
+            DisposeNodes();
+            cancellation?.Dispose();
             if (daq != null)
             {
-                await daq.OffAsync();
-                await daq.DisposeAsync();
+                try { await daq.OffAsync(); }
+                finally { await daq.DisposeAsync(); }
             }
-            cancellation?.Dispose();
-            // 释放节点树：每个节点订阅了静态皮肤事件，必须显式退订
-            if (Node != null)
-            {
-                foreach (var node in Node)
-                {
-                    node?.Dispose();
-                }
-                Node.Clear();
-            }
-            NodeMessage?.Clear();
-            _cacheData.Clear();
         }
 
         #region 节点浏览
@@ -224,9 +249,10 @@ namespace Snet.Iot.Debug.viewModel
         /// 选中的项
         /// </summary>
         private OpcUaNodeBrowseStructuralBody? IsSelectItem;
-        // 树节点选中后触发：显示当前节点及子节点的详细信息
-        public IAsyncRelayCommand TreeView_SelectedItemChanged => p_TreeView_SelectedItemChanged ??= new AsyncRelayCommand<RoutedPropertyChangedEventArgs<object>>(TreeView_SelectedItemChangedAsync);
+        /// <summary>树节点选中后触发：显示当前节点及子节点的详细信息。</summary>
+        public IAsyncRelayCommand TreeView_SelectedItemChanged => p_TreeView_SelectedItemChanged ??= new AsyncRelayCommand<RoutedPropertyChangedEventArgs<object>>(e => ExecuteAsync(() => TreeView_SelectedItemChangedAsync(e)), AsyncRelayCommandOptions.AllowConcurrentExecutions);
         IAsyncRelayCommand? p_TreeView_SelectedItemChanged;
+        /// <summary>读取当前节点或已加载的直接子节点，切换选择后丢弃旧请求结果。</summary>
         public async Task TreeView_SelectedItemChangedAsync(RoutedPropertyChangedEventArgs<object>? e)
         {
             if (e?.NewValue is not OpcUaNodeBrowseStructuralBody selectedNode) return;
@@ -235,13 +261,15 @@ namespace Snet.Iot.Debug.viewModel
             if (Daq is not OpcUaClientOperate client || browseToken is null) return;
 
             IsSelectItem = selectedNode;
+            var token = browseToken.Token;
+            NodeMessage?.Clear();
 
             NodeId nodeId = (NodeId)reference.NodeId;
 
-            if (selectedNode.Children.Count == 1 && string.IsNullOrWhiteSpace(selectedNode.Children[0].Name))
+            if (selectedNode.Children.Count == 1 && selectedNode.Children[0].NodeID == null)
             {
-                selectedNode.Children.Clear();
-                await GetNodeInformAsync(nodeId, selectedNode, browseToken.Token, false);
+                await GetNodeInformAsync(nodeId, selectedNode, token);
+                if (token.IsCancellationRequested || selectedNode != IsSelectItem) return;
             }
 
             Address = nodeId.ToString();
@@ -260,13 +288,16 @@ namespace Snet.Iot.Debug.viewModel
                 nodeIds.Add(nodeId);
             }
 
-            DataValue[] dataValues = await client.DetailedReadAllNodeDataAsync(nodeIds, browseToken.Token);
-            await ShowDetailedMessageAsync(nodeId.ToString(), dataValues, nodeIds, selectedNode.IsLoading);
+            if (nodeIds.Count == 0) return;
+            DataValue[] dataValues = await client.DetailedReadAllNodeDataAsync(nodeIds, token);
+            if (token.IsCancellationRequested || selectedNode != IsSelectItem) return;
+            await ShowDetailedMessageAsync(client, selectedNode, dataValues, nodeIds, token);
         }
 
-        // 表格被选中时更新地址绑定
+        /// <summary>表格被选中时更新地址绑定。</summary>
         public IAsyncRelayCommand DataGrid_SelectedCellsChanged => p_DataGrid_SelectedCellsChanged ??= new AsyncRelayCommand<object>(DataGrid_SelectedCellsChangedAsync);
         IAsyncRelayCommand? p_DataGrid_SelectedCellsChanged;
+        /// <summary>表格选中项变化后更新可复制的节点地址。</summary>
         public Task DataGrid_SelectedCellsChangedAsync(object? e)
         {
             if (!string.IsNullOrWhiteSpace(NodeMessageSelectedItem?.Name))
@@ -275,110 +306,54 @@ namespace Snet.Iot.Debug.viewModel
             return Task.CompletedTask;
         }
 
-        // TreeView 节点展开时触发动态加载
-        public IAsyncRelayCommand TreeViewItem_Expanded => p_TreeViewItem_Expanded ??= new AsyncRelayCommand<RoutedEventArgs>(TreeViewItem_ExpandedAsync);
+        /// <summary>TreeView 节点展开时触发动态加载。</summary>
+        public IAsyncRelayCommand TreeViewItem_Expanded => p_TreeViewItem_Expanded ??= new AsyncRelayCommand<RoutedEventArgs>(e => ExecuteAsync(() => TreeViewItem_ExpandedAsync(e)));
         IAsyncRelayCommand? p_TreeViewItem_Expanded;
+        /// <summary>首次展开时加载第一页子节点，已展开项保持已有结果。</summary>
         private async Task TreeViewItem_ExpandedAsync(RoutedEventArgs? e)
         {
             if (e?.OriginalSource is TreeViewItem item && item.DataContext is OpcUaNodeBrowseStructuralBody node)
             {
                 if (node.PageIndex > 1) return;
-                if (node.NodeID is ReferenceDescription reference && node.Children.Count == 1 && string.IsNullOrWhiteSpace(node.Children[0].Name))
+                if (node.NodeID is ReferenceDescription reference && node.Children.Count == 1 && node.Children[0].NodeID == null)
                 {
                     IsSelectItem = node;
-                    node.Children.Clear();
-                    CancellationToken token = browseToken?.Token ?? CancellationToken.None;
-                    await GetNodeInformAsync((NodeId)reference.NodeId, node, token, false);
+                    if (browseToken == null) return;
+                    await GetNodeInformAsync((NodeId)reference.NodeId, node, browseToken.Token);
                 }
             }
         }
 
-        // 分割 DataValue[] 为指定列宽度
-        private static List<object?[]> Segment<T>(T[] data, int segmentSize)
+        /// <summary>使用本次批量读取的五个属性构建详情，避免每行再次联网读取类型或重用过期值。</summary>
+        private async Task ShowDetailedMessageAsync(OpcUaClientOperate client, OpcUaNodeBrowseStructuralBody selected,
+            DataValue[] values, List<NodeId> nodeIds, CancellationToken token)
         {
-            ArgumentNullException.ThrowIfNull(data);
-            ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(segmentSize, 0);
-            var result = new List<object?[]>();
-            for (int i = 0; i < data.Length; i += segmentSize)
+            if (values.Length != nodeIds.Count * 5) throw new InvalidDataException("Incomplete OPC UA response.");
+            var rows = new ObservableCollection<OpcUaNodeBrowseMessageStructuralBody>();
+            for (int i = 0; i < nodeIds.Count; i++)
             {
-                var segment = new object?[segmentSize];
-                for (int j = 0; j < segmentSize && i + j < data.Length; j++)
-                    segment[j] = data[i + j];
-
-                result.Add(segment);
-            }
-            return result;
-        }
-
-        // 缓存 NodeId 的字典
-        private readonly ConcurrentDictionary<string, IReadOnlyList<OpcUaNodeBrowseMessageStructuralBody>> _cacheData = new();
-        // 显示当前节点详细值、数据类型、描述、访问权限等
-        private async Task ShowDetailedMessageAsync(string upNodeId, DataValue[] dataValues, List<NodeId> nodeIds, bool isLoading)
-        {
-            OpcUaClientOperate daq = Daq ?? throw new InvalidOperationException("OPC UA 连接尚未打开。");
-            CancellationToken token = browseToken?.Token ?? CancellationToken.None;
-            if (!_cacheData.TryGetValue(upNodeId, out IReadOnlyList<OpcUaNodeBrowseMessageStructuralBody>? nodeMessage) || !isLoading)
-            {
-                var newMessages = new List<OpcUaNodeBrowseMessageStructuralBody>();
-                List<object?[]> segments = Segment(dataValues, 5);
-                for (int i = 0; i < nodeIds.Count && i < segments.Count; i++)
+                int offset = i * 5;
+                var value = values[offset + 1].WrappedValue;
+                rows.Add(new OpcUaNodeBrowseMessageStructuralBody
                 {
-                    object?[] segment = segments[i];
-                    var data = new OpcUaNodeBrowseMessageStructuralBody
-                    {
-                        Name = nodeIds[i].IdentifierAsString ?? string.Empty,
-                        Address = nodeIds[i].ToString(),
-                        Value = segment[1]?.ToString() ?? string.Empty,
-                        Type = (await daq.GetNodeValueTypeAsync(nodeIds[i], token)).GetSource<BuiltInType>().ToString(),
-                        Description = segment[4]?.ToString() ?? string.Empty,
-                        AccessLevel = segment[2] is DataValue access
-                            ? await daq.GetAccessLevelAsync(access, token)
-                            : string.Empty
-                    };
-                    newMessages.Add(data);
-                }
-                nodeMessage = newMessages.AsReadOnly();
-                _cacheData[upNodeId] = nodeMessage;
+                    Index = i + 1,
+                    Name = nodeIds[i].IdentifierAsString ?? string.Empty,
+                    Address = nodeIds[i].ToString(),
+                    Value = value.AsBoxedObject()?.ToString() ?? string.Empty,
+                    Type = value.TypeInfo.BuiltInType.ToString(),
+                    Description = values[offset + 4].WrappedValue.AsBoxedObject()?.ToString() ?? string.Empty,
+                    AccessLevel = await client.GetAccessLevelAsync(values[offset + 2], token)
+                });
             }
-
-            await Application.Current.Dispatcher.InvokeAsync(() =>
-            {
-                NodeMessage = new ObservableCollection<OpcUaNodeBrowseMessageStructuralBody>(nodeMessage);
-            });
+            if (!token.IsCancellationRequested && selected == IsSelectItem) NodeMessage = rows;
         }
 
-        // 缓存字典
-        private readonly ConcurrentDictionary<string, DrawingImage> _iconCache = new();
-        /// <summary>
-        /// 获取图标资源，如果不存在则返回默认图标
-        /// </summary>
-        /// <param name="iconKey">资源名</param>
-        /// <param name="defaultKey">默认图标资源名</param>
-        /// <returns>DrawingImage 图标</returns>
-        public Task<DrawingImage> GetIcon(string iconKey, string defaultKey = "Default")
-        {
-            // 已缓存
-            if (_iconCache.TryGetValue(iconKey, out var cached))
-                return Task.FromResult(cached);
+        /// <summary>读取当前主题中的节点图标，缺失时使用默认图标或空图像。</summary>
+        public Task<DrawingImage> GetIcon(string iconKey, string defaultKey = "Default") =>
+            Task.FromResult(Application.Current?.TryFindResource(iconKey) as DrawingImage
+                ?? Application.Current?.TryFindResource(defaultKey) as DrawingImage ?? new DrawingImage());
 
-            // 资源不存在/类型不符时回退默认图标，避免首次加载节点即抛 ResourceReferenceKeyNotFoundException
-            try
-            {
-                DrawingImage icon = Application.Current.FindResource(iconKey) as DrawingImage
-                    ?? Application.Current.FindResource(defaultKey) as DrawingImage
-                    ?? new DrawingImage();
-                _iconCache[iconKey] = icon;
-                return Task.FromResult(icon);
-            }
-            catch
-            {
-                DrawingImage fallback = Application.Current.FindResource(defaultKey) as DrawingImage ?? new DrawingImage();
-                _iconCache[defaultKey] = fallback;
-                _iconCache[iconKey] = fallback;
-                return Task.FromResult(fallback);
-            }
-        }
-
+        /// <summary>查找指定类型的可视父控件，未匹配时返回空。</summary>
         public T? FindParent<T>(DependencyObject child) where T : DependencyObject
         {
             DependencyObject? parentObject = VisualTreeHelper.GetParent(child);
@@ -396,8 +371,9 @@ namespace Snet.Iot.Debug.viewModel
         /// <summary>
         /// 滚动条到底部时加载更多节点
         /// </summary>
-        public IAsyncRelayCommand ScrollViewer_ScrollChanged => p_ScrollViewer_ScrollChanged ??= new AsyncRelayCommand<ScrollChangedEventArgs>(ScrollViewer_ScrollChangedAsync);
+        public IAsyncRelayCommand ScrollViewer_ScrollChanged => p_ScrollViewer_ScrollChanged ??= new AsyncRelayCommand<ScrollChangedEventArgs>(e => ExecuteAsync(() => ScrollViewer_ScrollChangedAsync(e)));
         IAsyncRelayCommand? p_ScrollViewer_ScrollChanged;
+        /// <summary>向下滚动接近末尾时请求下一页，忽略纯布局变化。</summary>
         private async Task ScrollViewer_ScrollChangedAsync(ScrollChangedEventArgs? e)
         {
             if (e == null) return;
@@ -409,7 +385,7 @@ namespace Snet.Iot.Debug.viewModel
             if (e.VerticalOffset >= e.ExtentHeight - e.ViewportHeight - 50)
             {
                 if (IsSelectItem?.NodeID is not ReferenceDescription reference || browseToken is null) return;
-                await GetNodeInformAsync((NodeId)reference.NodeId, IsSelectItem, browseToken.Token, true);
+                await GetNodeInformAsync((NodeId)reference.NodeId, IsSelectItem, browseToken.Token);
             }
         }
 
@@ -442,15 +418,23 @@ namespace Snet.Iot.Debug.viewModel
                 };
                 if (childRefs.Count > 0)
                     body.Children.Add(new());
-                Application? application = Application.Current;
-                if (application is null) return;
-                await application.Dispatcher.InvokeAsync(() => Node.Add(body));
+                if (token.IsCancellationRequested) { body.Dispose(); return; }
+                Node.Add(body);
             }
         }
 
-        // 递归获取指定节点的子节点集合，并构建树结构
-        private async Task GetNodeInformAsync(NodeId nodeId, OpcUaNodeBrowseStructuralBody parent, CancellationToken token, bool theScrollbarIsAtTheBottom)
+        /// <summary>UI 线程复用同一节点尚未完成的分页，不重复请求或跳页。</summary>
+        private Task GetNodeInformAsync(NodeId nodeId, OpcUaNodeBrowseStructuralBody parent, CancellationToken token)
         {
+            if (parent.IsFetching) return parent.PendingPage!;
+            if (parent.IsLoading || token.IsCancellationRequested) return Task.CompletedTask;
+            return parent.PendingPage = LoadPageAsync(nodeId, parent, token);
+        }
+
+        /// <summary>整页加载成功后替换占位项并推进页码，失败或取消时释放本页新建的节点。</summary>
+        private async Task LoadPageAsync(NodeId nodeId, OpcUaNodeBrowseStructuralBody parent, CancellationToken token)
+        {
+            var pending = new List<OpcUaNodeBrowseStructuralBody>();
             try
             {
                 OpcUaClientOperate client = Daq ?? throw new InvalidOperationException("OPC UA client is not connected.");
@@ -458,15 +442,6 @@ namespace Snet.Iot.Debug.viewModel
                 NodeId id = (NodeId)ObjectIds.ObjectsFolder;
                 List<ReferenceDescription> references = await client.GetAllNodeAsync(nodeId, token);
                 PagedResult<ReferenceDescription> result = PageHandler.ToPagedResult(references, parent.PageIndex);
-                if (references.Count > result.PageSize && !result.IsLastPage)
-                {
-                    parent.PageIndex = result.PageIndex + 1;
-                }
-                else
-                {
-                    parent.PageIndex = 1;
-                    parent.IsLoading = result.IsLastPage;
-                }
                 foreach (var reference in result.Items)
                 {
                     if (token.IsCancellationRequested) return; // 取消操作
@@ -485,30 +460,29 @@ namespace Snet.Iot.Debug.viewModel
                     };
                     if (childRefs.Count > 0)
                         body.Children.Add(new());
-                    Application? application = Application.Current;
-                    if (application is null) return;
-                    await application.Dispatcher.InvokeAsync(() =>
-                    {
-                        if (parent == null)
-                            Node.Add(body);
-                        else
-                            parent.Children.Add(body);
-                    });
+                    pending.Add(body);
                 }
+                if (token.IsCancellationRequested) return;
+                if (parent.Children.Count == 1 && parent.Children[0].NodeID == null)
+                {
+                    parent.Children[0].Dispose();
+                    parent.Children.Clear();
+                }
+                foreach (var child in pending) parent.Children.Add(child);
+                pending.Clear();
+                parent.PageIndex = result.PageIndex + 1;
+                parent.IsLoading = result.IsLastPage;
             }
-            catch (OperationCanceledException) when (token.IsCancellationRequested)
+            finally
             {
-                // 关闭连接或切换节点时的正常取消。
-            }
-            catch (Exception ex)
-            {
-                await Snet.Windows.Controls.message.MessageBox.Show($"{App.LanguageOperate.GetLanguageValue("节点加载失败")}：{ex.Message}");
+                foreach (var child in pending) child.Dispose();
             }
         }
 
-        // 鼠标右键 TreeView 上点击，确保节点被选中
+        /// <summary>鼠标右键 TreeView 上点击，确保节点被选中。</summary>
         public IAsyncRelayCommand TreeView_PreviewMouseRightButtonDown => p_TreeView_PreviewMouseRightButtonDown ??= new AsyncRelayCommand<MouseButtonEventArgs>(TreeView_PreviewMouseRightButtonDownAsync);
         IAsyncRelayCommand? p_TreeView_PreviewMouseRightButtonDown;
+        /// <summary>按鼠标命中目标设置右键操作对象，避免复用上一次选择。</summary>
         public Task TreeView_PreviewMouseRightButtonDownAsync(MouseButtonEventArgs? e)
         {
             if (e?.OriginalSource is DependencyObject dep)
@@ -519,17 +493,23 @@ namespace Snet.Iot.Debug.viewModel
             return Task.CompletedTask;
         }
 
-        // 递归查找指定类型的父控件
+        /// <summary>递归查找指定类型的父控件。</summary>
         private DependencyObject? VisualUpwardSearch<T>(DependencyObject source)
         {
-            while (source != null && source.GetType() != typeof(T))
-                source = VisualTreeHelper.GetParent(source);
+            while (source != null && source is not T)
+                source = source is Visual ? VisualTreeHelper.GetParent(source) : LogicalTreeHelper.GetParent(source);
             return source;
         }
 
-        // 导出当前节点及其子节点结构到 json
-        public IAsyncRelayCommand ContextMenu_ExpNode => p_ContextMenu_ExpNode ??= new AsyncRelayCommand<object>(ContextMenu_ExpNodeAsync);
+        /// <summary>导出当前节点及其子节点结构到 json。</summary>
+        public IAsyncRelayCommand ContextMenu_ExpNode => p_ContextMenu_ExpNode ??= new AsyncRelayCommand<object>(e => ExecuteAsync(() => ContextMenu_ExpNodeAsync(e)));
         IAsyncRelayCommand? p_ContextMenu_ExpNode;
+        /// <summary>拒绝占位节点、未加载完的分页及在途子树，防止不完整的导出被报告为成功。</summary>
+        internal static bool CanExport(OpcUaNodeBrowseStructuralBody node) =>
+            node.NodeID is ReferenceDescription && !node.IsFetching &&
+            (node.Children.Count == 0 || node.IsLoading && node.Children.All(CanExport));
+
+        /// <summary>将完整节点树和地址清单写到用户选择的目录。</summary>
         public async Task ContextMenu_ExpNodeAsync(object? e)
         {
             if (NodeSelectedItem == null)
@@ -539,6 +519,13 @@ namespace Snet.Iot.Debug.viewModel
             }
 
             OpcUaClientOperate client = Daq ?? throw new InvalidOperationException("OPC UA client is not connected.");
+            if (!CanExport(NodeSelectedItem) || browseToken == null)
+            {
+                await Snet.Windows.Controls.message.MessageBox.Show(App.LanguageOperate.GetLanguageValue("请把所有子节点都展开在进行导出操作") ?? "请把所有子节点都展开在进行导出操作");
+                return;
+            }
+            var token = browseToken.Token;
+            var selected = NodeSelectedItem;
             string path = Win32Handler.Select(App.LanguageOperate.GetLanguageValue("请选择文件夹") ?? "请选择文件夹", true);
             if (string.IsNullOrEmpty(path))
             {
@@ -546,7 +533,8 @@ namespace Snet.Iot.Debug.viewModel
                 return;
             }
 
-            var jsonRoot = await ExpNodesAsync(NodeSelectedItem);
+            token.ThrowIfCancellationRequested();
+            var jsonRoot = await ExpNodesAsync(selected, client, token);
             if (jsonRoot == null)
             {
                 await Snet.Windows.Controls.message.MessageBox.Show(App.LanguageOperate.GetLanguageValue("请把所有子节点都展开在进行导出操作") ?? "请把所有子节点都展开在进行导出操作");
@@ -557,7 +545,7 @@ namespace Snet.Iot.Debug.viewModel
             string timeStamp = DateTime.Now.ToString("yyyyMMddHHmmssffffff");
 
             string pathTree = System.IO.Path.Combine(path, $"[{baseName}]Node {timeStamp}.json");
-            FileHandler.StringToFile(pathTree, JsonConvert.SerializeObject(jsonRoot, Formatting.Indented));
+
 
             var exportedNodes = new List<NodeBody>();
             CollectLeafNodes(jsonRoot, exportedNodes);
@@ -577,28 +565,53 @@ namespace Snet.Iot.Debug.viewModel
             }
 
             string pathAddress = System.IO.Path.Combine(path, $"[{baseName}]Node_Address {timeStamp}.json");
-            FileHandler.StringToFile(pathAddress, addressList.ToJson(true));
+            await ExportPairAsync(pathTree, JsonConvert.SerializeObject(jsonRoot, Formatting.Indented),
+                pathAddress, addressList.ToJson(true), token);
 
             await Snet.Windows.Controls.message.MessageBox.Show($"{App.LanguageOperate.GetLanguageValue("节点成功导出至") ?? "节点成功导出至"}：{pathAddress}");
         }
 
-        // 辅助递归导出子节点数据结构
-        private async Task<NodeBody?> ExpNodesAsync(OpcUaNodeBrowseStructuralBody node, NodeBody? nodeJson = null)
+        /// <summary>在目标目录暂存两个 JSON。发布失败时撤回本次新建的文件，不覆盖已有导出。</summary>
+        internal static async Task ExportPairAsync(string treePath, string tree, string addressPath, string addresses, CancellationToken token)
+        {
+            string suffix = $".{Guid.NewGuid():N}.tmp";
+            try
+            {
+                await File.WriteAllTextAsync(treePath + suffix, tree, token);
+                await File.WriteAllTextAsync(addressPath + suffix, addresses, token);
+                token.ThrowIfCancellationRequested();
+                File.Move(treePath + suffix, treePath);
+                try { File.Move(addressPath + suffix, addressPath); }
+                catch
+                {
+                    File.Delete(treePath);
+                    throw;
+                }
+            }
+            finally
+            {
+                File.Delete(treePath + suffix);
+                File.Delete(addressPath + suffix);
+            }
+        }
+
+        /// <summary>辅助递归导出子节点数据结构。</summary>
+        private static async Task<NodeBody?> ExpNodesAsync(OpcUaNodeBrowseStructuralBody node, OpcUaClientOperate daq, CancellationToken token)
         {
             if (node.NodeID is not ReferenceDescription refDesc) return null;
 
-            nodeJson ??= new NodeBody();
+            token.ThrowIfCancellationRequested();
+            var nodeJson = new NodeBody();
             NodeId nodeId = (NodeId)refDesc.NodeId;
 
-            OpcUaClientOperate daq = Daq ?? throw new InvalidOperationException("OPC UA 连接尚未打开。");
-            CancellationToken token = browseToken?.Token ?? CancellationToken.None;
             DataValue[] values = await daq.DetailedReadAllNodeDataAsync([nodeId], token);
             if (values.Length < 5)
             {
                 throw new InvalidDataException($"节点 {nodeId} 的详细数据不完整。");
             }
 
-            nodeJson.DataType = (await daq.GetNodeValueTypeAsync(nodeId, token)).GetSource<BuiltInType>().ToString();
+            token.ThrowIfCancellationRequested();
+            nodeJson.DataType = values[1].WrappedValue.TypeInfo.BuiltInType.ToString();
             nodeJson.Name = values[3].WrappedValue.AsBoxedObject()?.ToString() ?? string.Empty;
             nodeJson.Description = values[4].WrappedValue.AsBoxedObject()?.ToString() ?? string.Empty;
 
@@ -607,8 +620,9 @@ namespace Snet.Iot.Debug.viewModel
                 nodeJson.Nodes = new();
                 foreach (var child in node.Children)
                 {
-                    var childJson = await ExpNodesAsync(child);
-                    if (childJson != null) nodeJson.Nodes.Add(childJson);
+                    var childJson = await ExpNodesAsync(child, daq, token);
+                    if (childJson == null) return null;
+                    nodeJson.Nodes.Add(childJson);
                 }
             }
             else
@@ -619,6 +633,7 @@ namespace Snet.Iot.Debug.viewModel
             return nodeJson;
         }
 
+        /// <summary>按树顺序将末端地址追加到目标集合。</summary>
         internal static void CollectLeafNodes(NodeBody node, List<NodeBody> destination)
         {
             if (node.Nodes is { Count: > 0 })
@@ -632,6 +647,7 @@ namespace Snet.Iot.Debug.viewModel
             }
         }
 
+        /// <summary>替换 Windows 文件名非法字符，名称为空时回退到 Node。</summary>
         internal static string SanitizeFileName(string value)
         {
             char[] invalid = System.IO.Path.GetInvalidFileNameChars();
@@ -639,9 +655,10 @@ namespace Snet.Iot.Debug.viewModel
             return string.IsNullOrEmpty(sanitized) ? "Node" : sanitized;
         }
 
-        // 订阅选中节点
-        public IAsyncRelayCommand ContextMenu_Subscribe => p_ContextMenu_Subscribe ??= new AsyncRelayCommand<object>(ContextMenu_SubscribeAsync);
+        /// <summary>订阅选中节点。</summary>
+        public IAsyncRelayCommand ContextMenu_Subscribe => p_ContextMenu_Subscribe ??= new AsyncRelayCommand<object>(e => ExecuteAsync(() => ContextMenu_SubscribeAsync(e)));
         IAsyncRelayCommand? p_ContextMenu_Subscribe;
+        /// <summary>订阅右键目标下已加载的叶节点并显示驱动结果。</summary>
         public async Task ContextMenu_SubscribeAsync(object? e)
         {
             if (NodeSelectedItem == null)
@@ -660,9 +677,10 @@ namespace Snet.Iot.Debug.viewModel
             await Snet.Windows.Controls.message.MessageBox.Show(result.ToJson(true));
         }
 
-        // 取消订阅
-        public IAsyncRelayCommand ContextMenu_UnSubscribe => p_ContextMenu_UnSubscribe ??= new AsyncRelayCommand<object>(ContextMenu_UnSubscribeAsync);
+        /// <summary>取消订阅。</summary>
+        public IAsyncRelayCommand ContextMenu_UnSubscribe => p_ContextMenu_UnSubscribe ??= new AsyncRelayCommand<object>(e => ExecuteAsync(() => ContextMenu_UnSubscribeAsync(e)));
         IAsyncRelayCommand? p_ContextMenu_UnSubscribe;
+        /// <summary>取消已加载叶节点订阅并显示驱动结果。</summary>
         public async Task ContextMenu_UnSubscribeAsync(object? e)
         {
             if (NodeSelectedItem == null)
@@ -682,7 +700,7 @@ namespace Snet.Iot.Debug.viewModel
             await Snet.Windows.Controls.message.MessageBox.Show(result.ToJson(true));
         }
 
-        // 获取节点中所有末端节点地址
+        /// <summary>获取节点中所有末端节点地址。</summary>
         internal static List<string> SubscribeNodes(OpcUaNodeBrowseStructuralBody node, List<string>? result = null)
         {
             result ??= new();
@@ -708,6 +726,7 @@ namespace Snet.Iot.Debug.viewModel
 
         private int disposed;
 
+        /// <summary>同步取消浏览并释放节点及客户端。</summary>
         public void Dispose()
         {
             if (Interlocked.Exchange(ref disposed, 1) != 0)
@@ -723,6 +742,7 @@ namespace Snet.Iot.Debug.viewModel
             GC.SuppressFinalize(this);
         }
 
+        /// <summary>关闭页签时取消浏览并异步释放客户端，重复调用无副作用。</summary>
         public async ValueTask DisposeAsync()
         {
             if (Interlocked.Exchange(ref disposed, 1) != 0)
@@ -733,6 +753,7 @@ namespace Snet.Iot.Debug.viewModel
             GC.SuppressFinalize(this);
         }
 
+        /// <summary>解除整棵树的主题订阅，清空表格、地址和右键菜单目标。</summary>
         private void DisposeNodes()
         {
             if (Node is not null)
@@ -744,7 +765,10 @@ namespace Snet.Iot.Debug.viewModel
                 Node.Clear();
             }
             NodeMessage?.Clear();
-            _cacheData.Clear();
+            NodeSelectedItem = null;
+            NodeMessageSelectedItem = null;
+            IsSelectItem = null;
+            Address = string.Empty;
         }
     }
 }

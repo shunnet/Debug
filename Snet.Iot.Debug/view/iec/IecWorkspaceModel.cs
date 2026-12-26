@@ -8,6 +8,7 @@ using Snet.PQDIF.iec61850.Discovery;
 using Snet.PQDIF.iec61850.Mms;
 using Snet.PQDIF.iec61850.Transports.Npcap;
 using Snet.Windows.Core.mvvm;
+using System.Collections.Concurrent;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Threading.Channels;
@@ -27,7 +28,7 @@ public partial class IecWorkspaceModel : BindNotify, IAsyncDisposable
     private readonly Channel<(object? Sender, object Data)> _events;
     private readonly HashSet<string> _rcbSubscriptions = new(StringComparer.Ordinal);
     private readonly HashSet<string> _gooseSubscriptions = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, string> _gooseObserved = new(StringComparer.Ordinal);
+    private readonly ConcurrentDictionary<string, string> _gooseObserved = new(StringComparer.Ordinal);
     private CancellationTokenSource? _operationCancellation;
     private Iec61850ControlObjectSession? _control;
     private MmsJournalCursor? _journalCursor;
@@ -36,7 +37,7 @@ public partial class IecWorkspaceModel : BindNotify, IAsyncDisposable
     private long _eventSequence;
     private long _droppedEvents;
     private long _trimmedHistory;
-    private bool _closing;
+    private volatile bool _closing;
     private Task _statusRefresh = Task.CompletedTask;
     private int _ticks;
     private string _operationId = "";
@@ -46,7 +47,7 @@ public partial class IecWorkspaceModel : BindNotify, IAsyncDisposable
     public IecWorkspaceModel()
     {
         MmsStatus = new(this);
-        DemoLog.Initialize();
+        DemoLog.Write("Open", "Workspace");
         InitializeIecViews();
         _client = CreateClient();
         _client.OnDataEvent += OnData;
@@ -126,8 +127,10 @@ public partial class IecWorkspaceModel : BindNotify, IAsyncDisposable
     /// <summary>完整协议连接状态，而非单独的 TCP 状态。</summary>
     private string connectionKey = "IecDisconnected";
     private string connectionDetail = "";
+    /// <summary>按当前语言组合连接状态和底层诊断详情。</summary>
     public string ConnectionText => IecText.Get(connectionKey, _activeProtocol) + connectionDetail;
 
+    /// <summary>保留状态资源键和设备详情，切换语言时可重建连接提示。</summary>
     private void SetConnection(string key, string detail = "")
     {
         connectionKey = key;
@@ -138,6 +141,7 @@ public partial class IecWorkspaceModel : BindNotify, IAsyncDisposable
     private string lastResultKey = "IecReadyHint";
     private string lastAction = "";
     private string? lastMessage;
+    /// <summary>用当前语言显示最近操作的名称、状态、耗时和原始结果。</summary>
     public string LastResult => lastResultKey switch
     {
         "IecRunning" => IecText.Get(lastResultKey, ActionLabel(lastAction)),
@@ -146,6 +150,7 @@ public partial class IecWorkspaceModel : BindNotify, IAsyncDisposable
         _ => IecText.Get(lastResultKey)
     };
 
+    /// <summary>按本地化资源键变更最近操作的显示状态。</summary>
     private void SetLastResult(string key)
     {
         lastResultKey = key;
@@ -158,6 +163,7 @@ public partial class IecWorkspaceModel : BindNotify, IAsyncDisposable
     [ObservableProperty] private bool _lastSuccess = true;
     /// <summary>完整返回数据或所选行详情。</summary>
     private string? _resultText;
+    /// <summary>显示选中记录的完整内容，尚未选择时使用本地化提示。</summary>
     public string ResultText
     {
         get => _resultText ?? IecText.Get("IecSelectDetailsHint");
@@ -169,6 +175,7 @@ public partial class IecWorkspaceModel : BindNotify, IAsyncDisposable
     [ObservableProperty] private int _pageIndex;
     /// <summary>在线/离线模型来源和覆盖摘要。</summary>
     private string modelSourceKey = "";
+    /// <summary>显示已加载模型的来源、端点和各类对象数量。</summary>
     public string ModelSummary => _model is { } model
         ? IecText.Get("IecModelSummary", IecText.Get(modelSourceKey), model.Host, model.Port, model.Coverage.LogicalDeviceCount,
             model.Coverage.LogicalNodeCount, model.Coverage.DataAttributeCount, model.Warnings.Count)
@@ -241,6 +248,7 @@ public partial class IecWorkspaceModel : BindNotify, IAsyncDisposable
     [ObservableProperty] private bool _synchroCheck;
     /// <summary>控制模型及选择状态。</summary>
     private string controlPrompt = "IecViewTheControlModelFirst";
+    /// <summary>显示当前控制对象的模型、类型和可用操作。</summary>
     public string ControlSummary => _control is { } control
         ? IecText.Get("IecControlModelSummary", control.Descriptor.ControlModel, control.Descriptor.Cdc,
             IecText.Get(control.IsSelected ? "IecSelected" : "IecNotSelected"), control.Descriptor.DiscoveryEvidence)
@@ -248,14 +256,21 @@ public partial class IecWorkspaceModel : BindNotify, IAsyncDisposable
     /// <summary>SOE 本地历史筛选。</summary>
     [ObservableProperty] private string _soeFilter = "";
 
+    /// <summary>串行操作开始或结束时刷新执行及取消按钮。</summary>
     partial void OnIsBusyChanged(bool value)
     { RunCommand.NotifyCanExecuteChanged(); CancelCommand.NotifyCanExecuteChanged(); }
+    /// <summary>按报告引用重新筛选当前订阅视图。</summary>
     partial void OnRcbFilterChanged(string value) => RcbView.Refresh();
+    /// <summary>按 GOOSE 引用重新筛选当前订阅视图。</summary>
     partial void OnGooseFilterChanged(string value) => GooseView.Refresh();
+    /// <summary>按关键字重新筛选 MMS 事件历史。</summary>
     partial void OnSoeFilterChanged(string value) => SoeEvents.Refresh();
+    /// <summary>选择模型节点后显示其原始发现详情。</summary>
     partial void OnSelectedNodeChanged(ModelNode? value) { if (value is not null) ResultText = DemoData.Format(value.Detail); }
 
+    /// <summary>使用与区域无关的大小写规则匹配协议关键字。</summary>
     private static bool Matches(string value, string filter) => value.Contains(filter, StringComparison.OrdinalIgnoreCase);
+    /// <summary>按工作区当前协议和连接参数创建本页签独享的客户端。</summary>
     private PQDIFOperate CreateClient()
     {
         _activeProtocol = SelectedProtocol;
@@ -267,6 +282,7 @@ public partial class IecWorkspaceModel : BindNotify, IAsyncDisposable
         return new PQDIFOperate(config);
     }
 
+    /// <summary>协议回调线程只记录事件并入队，由 UI 定时器消费。</summary>
     private void OnData(object? sender, EventDataResult e)
     {
         if (e.ResultData is Snet.PQDIF.iec60870.Iec60870EventData native)
@@ -298,10 +314,11 @@ public partial class IecWorkspaceModel : BindNotify, IAsyncDisposable
         });
     }
 
+    /// <summary>每次最多消费一百条当前客户端事件，空闲时每两秒启动一次轮询。</summary>
     private void OnTick(object? sender, EventArgs e)
     {
         for (int i = 0; i < 100 && _events.Reader.TryRead(out var entry); i++)
-            if (ReferenceEquals(entry.Sender, _client))
+            if (ReferenceEquals(entry.Sender, _client) && SelectedProtocol == _activeProtocol)
             {
                 if (entry.Data is Iec61850EventData mms) AddEvent(mms);
                 else if (entry.Data is Snet.PQDIF.iec60870.Iec60870EventData native) AddIecEvent(native);
@@ -311,11 +328,15 @@ public partial class IecWorkspaceModel : BindNotify, IAsyncDisposable
             _statusRefresh = RefreshStatusAsync();
     }
 
+    /// <summary>异步读取当前协议状态并刷新链路缓存，跳过切换或关闭后的结果。</summary>
     private async Task RefreshStatusAsync()
     {
         try
         {
+            // 选择协议时仍允许用户断开旧连接，但不得把上一条链路的状态回填到新协议。
+            if (_closing || SelectedProtocol != _activeProtocol) return;
             var result = await _client.GetStatusAsync();
+            if (_closing || SelectedProtocol != _activeProtocol) return;
             if (result.ResultData is Iec61850ConnectionStatus status) ApplyStatus(status);
             else if (result.ResultData is Snet.PQDIF.iec60870.Iec60870ConnectionStatus native)
             {
@@ -323,9 +344,10 @@ public partial class IecWorkspaceModel : BindNotify, IAsyncDisposable
                 if (native.IsConnected) await RefreshIecPointsAsync();
             }
         }
-        catch (Exception ex) { SetConnection("IecStatusQueryFailed", ex.Message); DemoLog.Write("Exception", "Status", exception: ex, success: false); }
+        catch (Exception ex) { IsConnected = false; SetConnection("IecStatusQueryFailed", ex.Message); DemoLog.Write("Exception", "Status", exception: ex, success: false); }
     }
 
+    /// <summary>仅在连接状态变化时记录日志，同时更新 MMS 面板和指示灯。</summary>
     private void ApplyStatus(Iec61850ConnectionStatus status)
     {
         string signature = DemoData.Format(status);
@@ -344,12 +366,22 @@ public partial class IecWorkspaceModel : BindNotify, IAsyncDisposable
         _closing = true;
         Core.handler.LanguageHandler.OnLanguageEvent -= OnLanguageChanged;
         _timer.Stop();
-        _operationCancellation?.Cancel();
-        if (RunCommand.ExecutionTask is { } pending) await pending;
-        await _statusRefresh;
-        try { await _client.DisposeAsync(); }
-        finally { _client.OnDataEvent -= OnData; }
-        _events.Writer.TryComplete();
+        try
+        {
+            _operationCancellation?.Cancel();
+            await Task.WhenAll(RunCommand.ExecutionTask ?? Task.CompletedTask, _statusRefresh);
+        }
+        finally
+        {
+            // 即使在途命令失败，也要先释放控制会话，再关闭 MMS 关联及事件队列。
+            try { await ReleaseControlAsync(); }
+            finally
+            {
+                _client.OnDataEvent -= OnData;
+                _events.Writer.TryComplete();
+                await _client.DisposeAsync();
+            }
+        }
         DemoLog.Write("End", "Shutdown");
     }
 }

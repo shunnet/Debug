@@ -255,12 +255,12 @@
                                     </Grid.RowDefinitions>
                                     <DockPanel>
                                         <ContentControl Style="{StaticResource Section}" Content="{snet:Loc IecModelBrowser}" Tag="ResistorNodes"/>
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <WrapPanel HorizontalAlignment="Right">
                                             <snet:ButtonControl x:Name="ImportModelButton" Command="{Binding RunCommand}" local:IecControls.CommandParameter="ImportModel" Content="{snet:Loc IecImportJson}" Icon="{DynamicResource Uploading}"/>
                                             <snet:ButtonControl Command="{Binding RunCommand}" local:IecControls.CommandParameter="ExportModel" Content="{snet:Loc IecExportJson}" Icon="{DynamicResource Download}"/>
                                             <snet:ButtonControl x:Name="UseNodeButton" Command="{Binding RunCommand}" local:IecControls.CommandParameter="UseNode" Content="{snet:Loc IecUseForNodeAccess}" Icon="{DynamicResource Select}"/>
                                             <snet:ButtonControl x:Name="BrowseButton" Command="{Binding RunCommand}" local:IecControls.CommandParameter="Browse" Content="{snet:Loc IecRefreshOnline}" Icon="{DynamicResource Query}"/>
-                                        </StackPanel>
+                                        </WrapPanel>
                                     </DockPanel>
                                     <snet:TextBlockEx Grid.Row="1" Text="{Binding ModelSummary}" Style="{StaticResource Hint}"/>
                                     <snet:TreeListBox Grid.Row="2" x:Name="ModelTree" Margin="6" HierarchySource="{Binding ModelNodes}" ChildrenPath="Children" IsExpandedPath="" IsSelectedPath="" SelectionMode="Single" ItemTemplate="{x:Null}" DisplayMemberPath="Label" SelectedItem="{Binding SelectedNode, Mode=TwoWay}"/>

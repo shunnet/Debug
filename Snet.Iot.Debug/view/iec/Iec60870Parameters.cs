@@ -1,3 +1,4 @@
+using CommunityToolkit.Mvvm.ComponentModel;
 using Snet.PQDIF;
 using System.ComponentModel;
 using VisibleBy = Snet.Windows.Controls.property.core.DataAnnotations.VisibleByAttribute;
@@ -7,7 +8,7 @@ namespace Snet.Iot.Debug.view.iec;
 /// <summary>为主站属性面板提供双语字段，并按协议显示串口、TCP 及 ASDU 配置。</summary>
 /// <param name="workspace">持有连接设置且实际执行协议操作的工作区。</param>
 /// <param name="protocol">创建面板时选定的协议，用于决定可见字段。</param>
-public sealed class Iec60870Parameters(IecWorkspaceModel workspace, PQDIFData.ProtocolType protocol)
+public sealed class Iec60870Parameters(IecWorkspaceModel workspace, PQDIFData.ProtocolType protocol) : ObservableObject
 {
     /// <summary>当前工作区的主站配置，属性面板的修改直接写回此实例。</summary>
     private PQDIFData.Basics Settings => workspace.IecSettings;
@@ -63,7 +64,17 @@ public sealed class Iec60870Parameters(IecWorkspaceModel workspace, PQDIFData.Pr
 
     /// <summary>主站访问的 ASDU 公共地址（CA）。</summary>
     [Description("公共地址 CA"), DisplayName("Common address (CA)")]
-    public int CommonAddress { get => Settings.CommonAddress; set => Settings.CommonAddress = value; }
+    public int CommonAddress
+    {
+        get => Settings.CommonAddress;
+        set
+        {
+            // 参数、召唤、遥控和系统命令共享 CA，任一入口修改后其他入口须同步显示实际发送值。
+            if (Settings.CommonAddress == value) return;
+            Settings.CommonAddress = value;
+            OnPropertyChanged();
+        }
+    }
 
     /// <summary>主站处理链路的轮询间隔，单位为毫秒。</summary>
     [Description("轮询间隔（毫秒）"), DisplayName("Polling interval (ms)")]

@@ -20,10 +20,17 @@ namespace Snet.Iot.Debug.viewModel
     {
         #region 属性
         /// <summary>
-        /// 传输对象
-        /// 外部设置好传进来
+        /// 仅在需要通信时创建当前页的传输实例，关闭未启动页签时不调用驱动停止逻辑。
         /// </summary>
         private IMq? mq;
+        private Func<IMq>? createClient;
+
+        /// <summary>从本页已编辑的参数实例构造客户端，后续命令复用它。</summary>
+        private IMq GetClient()
+        {
+            ObjectDisposedException.ThrowIf(Volatile.Read(ref disposed) != 0, this);
+            return mq ??= createClient?.Invoke() ?? throw new InvalidOperationException("Message queue has not been initialized.");
+        }
 
         /// <summary>
         /// 标识符
@@ -135,6 +142,7 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand InfoClear => p_InfoClear ??= new AsyncRelayCommand(InfoClearAsync);
         IAsyncRelayCommand? p_InfoClear;
+        /// <summary>清空本页信息日志及尚未显示的消息。</summary>
         public async Task InfoClearAsync()
         {
             await uiMessage_InfoEvent.ClearAsync();
@@ -145,6 +153,7 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand DataClear => p_DataClear ??= new AsyncRelayCommand(DataClearAsync);
         IAsyncRelayCommand? p_DataClear;
+        /// <summary>清空本页数据日志及尚未显示的消息。</summary>
         public async Task DataClearAsync()
         {
             await uiMessage_DataEvent.ClearAsync();
@@ -156,10 +165,12 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand On => p_On ??= new AsyncRelayCommand(OnAsync);
         IAsyncRelayCommand? p_On;
+        /// <summary>启动本页实例，成功后挂接数据和信息事件并更新指示灯。</summary>
         public async Task OnAsync()
         {
-            IMq instance = mq ?? throw new InvalidOperationException("Message queue has not been initialized.");
+            IMq instance = GetClient();
             var result = await instance.OnAsync();
+            if (Volatile.Read(ref disposed) != 0) return;
             await uiMessage_InfoEvent.ShowAsync(result.Message ?? string.Empty);
             if (result.Status)
             {
@@ -178,6 +189,7 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand Off => p_Off ??= new AsyncRelayCommand(OffAsync);
         IAsyncRelayCommand? p_Off;
+        /// <summary>停止本页实例，成功后解除事件并刷新状态。</summary>
         public async Task OffAsync()
         {
             if (mq == null)
@@ -185,11 +197,11 @@ namespace Snet.Iot.Debug.viewModel
                 return;  // 未启动，无需关闭
             }
             var result = await mq.OffAsync();
+            if (Volatile.Read(ref disposed) != 0) return;
             await uiMessage_InfoEvent.ShowAsync(result.Message ?? string.Empty);
             if (result.Status)
             {
-                mq.OnInfoEventAsync -= Mq_OnInfoEventAsync;
-                mq.OnDataEventAsync -= Mq_OnDataEventAsync;
+                DetachEvents();
             }
 
             DeviceStatusFlashing = (await mq.GetStatusAsync()).Status;
@@ -201,9 +213,10 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand Issue => p_Issue ??= new AsyncRelayCommand(IssueAsync);
         IAsyncRelayCommand? p_Issue;
+        /// <summary>按当前主题发布输入内容，并在信息页反馈结果。</summary>
         public async Task IssueAsync()
         {
-            IMq instance = mq ?? throw new InvalidOperationException("Message queue has not been initialized.");
+            IMq instance = GetClient();
             await uiMessage_InfoEvent.ShowAsync((await instance.ProduceAsync(Topic, Content)).Message ?? string.Empty);
             DeviceStatusFlashing = (await instance.GetStatusAsync()).Status;
             TabSelectedIndex = 1;
@@ -214,12 +227,14 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand Subscribe => p_Subscribe ??= new AsyncRelayCommand(SubscribeAsync);
         IAsyncRelayCommand? p_Subscribe;
+        /// <summary>订阅当前目标，成功后切换到数据页，失败时显示原因。</summary>
         public async Task SubscribeAsync()
         {
-            IMq instance = mq ?? throw new InvalidOperationException("Message queue has not been initialized.");
-            await uiMessage_InfoEvent.ShowAsync((await instance.ConsumeAsync(Topic)).Message ?? string.Empty);
+            IMq instance = GetClient();
+            var result = await instance.ConsumeAsync(Topic);
+            await uiMessage_InfoEvent.ShowAsync(result.Message ?? string.Empty);
             DeviceStatusFlashing = (await instance.GetStatusAsync()).Status;
-            TabSelectedIndex = 2;
+            TabSelectedIndex = result.Status ? 2 : 1;
         }
 
         /// <summary>
@@ -227,9 +242,10 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand UnSubscribe => p_UnSubscribe ??= new AsyncRelayCommand(UnSubscribeAsync);
         IAsyncRelayCommand? p_UnSubscribe;
+        /// <summary>取消当前目标的订阅并刷新状态。</summary>
         public async Task UnSubscribeAsync()
         {
-            IMq instance = mq ?? throw new InvalidOperationException("Message queue has not been initialized.");
+            IMq instance = GetClient();
             await uiMessage_InfoEvent.ShowAsync((await instance.UnConsumeAsync(Topic)).Message ?? string.Empty);
             DeviceStatusFlashing = (await instance.GetStatusAsync()).Status;
             TabSelectedIndex = 1;
@@ -237,20 +253,22 @@ namespace Snet.Iot.Debug.viewModel
         #endregion
 
         #region 事件
+        /// <summary>将消息队列数据序列化后交给当前页日志管道。</summary>
         private async Task Mq_OnDataEventAsync(object? sender, EventDataResult e)
         {
             string msg = e.ToJson(true);
             if (msg.IsNullOrWhiteSpace())
                 return;
-            await uiMessage_DataEvent.ShowAsync($" {DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.ffffff")} : {msg}\r\n");
+            await uiMessage_DataEvent.ShowAsync(msg);
         }
 
+        /// <summary>记录消息服务的状态变化和错误信息。</summary>
         private async Task Mq_OnInfoEventAsync(object? sender, EventInfoResult e)
         {
             string msg = e.ToJson(true);
             if (msg.IsNullOrWhiteSpace())
                 return;
-            await uiMessage_InfoEvent.ShowAsync($" {DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.ffffff")} : {msg}\r\n");
+            await uiMessage_InfoEvent.ShowAsync(msg);
         }
         #endregion
 
@@ -275,6 +293,7 @@ namespace Snet.Iot.Debug.viewModel
             Core.handler.LanguageHandler.OnLanguageEventAsync += LanguageHandler_OnLanguageEventAsync;
         }
 
+        /// <summary>在切换界面语言时更新当前导航项的标题。</summary>
         private async Task LanguageHandler_OnLanguageEventAsync(object? sender, EventLanguageResult? e)
         {
             string title = (await Core.handler.LanguageHandler.GetLanguageAsync()) == LanguageType.zh ? " 调试工具" : " Debug Tool";
@@ -293,71 +312,91 @@ namespace Snet.Iot.Debug.viewModel
                 case "Mqtt":
                     {
                         var obj = new MqttClientData.Basics();
-                        mq = new MqttClientOperate(obj);
+                        createClient = () => new MqttClientOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "Netty":
                     {
                         var obj = new NettyClientData.Basics();
-                        mq = new NettyClientOperate(obj);
+                        createClient = () => new NettyClientOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "RabbitMQ":
                     {
                         var obj = new RabbitMQData.Basics();
-                        mq = new RabbitMQOperate(obj);
+                        createClient = () => new RabbitMQOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "Kafka":
                     {
                         var obj = new KafkaData.Basics();
-                        mq = new KafkaOperate(obj);
+                        createClient = () => new KafkaOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "NetMQ":
                     {
                         var obj = new NetMQData.Basics();
-                        mq = new NetMQOperate(obj);
+                        createClient = () => new NetMQOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "RocketMQ":
                     {
                         var obj = new RocketMQData.Basics();
-                        mq = new RocketMQOperate(obj);
+                        createClient = () => new RocketMQOperate(obj);
                         BasicsData = obj;
                         break;
                     }
                 case "Redis":
                     {
                         var obj = new RedisData.Basics();
-                        mq = new RedisOperate(obj);
+                        createClient = () => new RedisOperate(obj);
                         BasicsData = obj;
                         break;
                     }
             }
         }
+        /// <summary>停止或关闭页面时解绑当前实例，避免在清理消息队列后再接收回调。</summary>
+        private void DetachEvents()
+        {
+            if (mq == null) return;
+            mq.OnInfoEventAsync -= Mq_OnInfoEventAsync;
+            mq.OnDataEventAsync -= Mq_OnDataEventAsync;
+        }
+
+        /// <summary>释放当前页实例和日志资源，重复调用无副作用。</summary>
         public void Dispose()
         {
             if (Interlocked.Exchange(ref disposed, 1) != 0) return;
             Core.handler.LanguageHandler.OnLanguageEventAsync -= LanguageHandler_OnLanguageEventAsync;
-            mq?.Dispose();
-            uiMessage_DataEvent.Dispose();
-            uiMessage_InfoEvent.Dispose();
+            createClient = null;
+            DetachEvents();
+            using (uiMessage_InfoEvent)
+            using (uiMessage_DataEvent)
+                mq?.Dispose();
             GC.SuppressFinalize(this);
         }
 
+        /// <summary>解除静态语言订阅并等待本页持有的服务和日志处理器释放。</summary>
         public async ValueTask DisposeAsync()
         {
             if (Interlocked.Exchange(ref disposed, 1) != 0) return;
             Core.handler.LanguageHandler.OnLanguageEventAsync -= LanguageHandler_OnLanguageEventAsync;
-            if (mq != null) await mq.DisposeAsync();
-            await uiMessage_DataEvent.DisposeAsync();
-            await uiMessage_InfoEvent.DisposeAsync();
+            createClient = null;
+            DetachEvents();
+            try
+            {
+                if (mq != null) await mq.DisposeAsync();
+            }
+            finally
+            {
+                // 驱动释放失败时也要关闭本页的两条消息队列。
+                await Task.WhenAll(uiMessage_DataEvent.DisposeAsync().AsTask(), uiMessage_InfoEvent.DisposeAsync().AsTask());
+            }
             GC.SuppressFinalize(this);
         }
         #endregion

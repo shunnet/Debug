@@ -19,6 +19,7 @@ namespace Snet.Iot.Debug.view.iec;
 
 public partial class IecWorkspaceModel
 {
+    /// <summary>独占执行工作区命令，等待已启动的轮询完成，异常与取消显示到操作记录。</summary>
     private async Task RunAsync(string? action)
     {
         if (_closing || IsBusy || action is null) return;
@@ -31,7 +32,13 @@ public partial class IecWorkspaceModel
         {
             OperationId = _operationId,
             SelectedProtocol,
-            IecSettings,
+            // 诊断包只记录链路参数，避免把驱动的口令和其他无关配置写入文件。
+            IecSettings = new
+            {
+                IecSettings.UseSimulator, IecSettings.SerialPortInfo, IecSettings.Station,
+                IecSettings.CommonAddress, IecSettings.K, IecSettings.W,
+                IecSettings.T1Milliseconds, IecSettings.T3Milliseconds
+            },
             Host,
             Port,
             ConnectTimeout,
@@ -80,8 +87,9 @@ public partial class IecWorkspaceModel
         SetLastResult("IecRunning");
         try
         {
-            if (HasInputErrors) throw new FormatException(IecText.Get("IecCorrectTheHighlightedNumericInputs"));
+            if (HasInputErrors && action is not ("Disconnect" or "Status" or "OpenLogs" or "ExportLogs")) throw new FormatException(IecText.Get("IecCorrectTheHighlightedNumericInputs"));
             await _statusRefresh;
+            cancellation.Token.ThrowIfCancellationRequested();
             await ExecuteAsync(action, cancellation.Token);
             if (lastResultKey == "IecRunning") SetLastResult("IecOperationSkipped");
         }
@@ -91,15 +99,23 @@ public partial class IecWorkspaceModel
         { DemoLog.Write("Exception", action, new { OperationId = _operationId }, ex, false); ShowResult(ActionLabel(action), new(false, ex.Message, Elapsed(started))); }
         finally
         {
-            await RefreshStatusAsync();
-            DemoLog.Write("Complete", action, new { OperationId = _operationId, TotalMilliseconds = Elapsed(started), LastResult });
-            _operationCancellation = null;
-            IsBusy = false;
+            try
+            {
+                if (!_closing) await RefreshStatusAsync();
+                DemoLog.Write("Complete", action, new { OperationId = _operationId, TotalMilliseconds = Elapsed(started), LastResult });
+            }
+            finally
+            {
+                _operationCancellation = null;
+                IsBusy = false;
+            }
         }
     }
 
+    /// <summary>将 Stopwatch 的起始时间戳转换为整数毫秒，超出显示范围时饱和。</summary>
     private static int Elapsed(long started) => (int)Math.Min(int.MaxValue, Stopwatch.GetElapsedTime(started).TotalMilliseconds);
 
+    /// <summary>按界面当前语言生成操作名称，未注册的操作保留命令标识。</summary>
     private static string ActionLabel(string action) => action switch
     {
         "Connect" => IecText.Get("IecConnect"),
@@ -158,14 +174,18 @@ public partial class IecWorkspaceModel
         _ => action
     };
 
+    /// <summary>分发协议、诊断与文件命令，切换协议后只允许本地操作和连接管理，避免误用原设备。</summary>
     private async Task ExecuteAsync(string action, CancellationToken token)
     {
         if (await ExecuteIec60870Async(action, token)) return;
+        if (_activeProtocol != SelectedProtocol && action is not ("Connect" or "Reconnect" or "Disconnect" or "Status"
+            or "OpenLogs" or "ExportLogs" or "ImportModel" or "ExportModel" or "UseNode" or "SearchSoe" or "ExportSoe" or "ClearEvents"))
+            throw new InvalidOperationException(IecText.Get("IecProtocolSettingsChangedReconnectFirst"));
         switch (action)
         {
             case "Connect":
             case "Reconnect":
-                if (!IsSerial && (!IPAddress.TryParse(Host.Trim(), out var ip) || ip.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork))
+                if (!IsSerial && (!IPAddress.TryParse(Host?.Trim(), out var ip) || ip.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork))
                     throw new FormatException(IecText.Get("IecEnterAValidIpvAddress"));
                 if (Port is < 1 or > 65535 || ConnectTimeout <= 0 || RequestTimeout <= 0)
                     throw new FormatException(IecText.Get("IecInvalidPortOrTimeout"));
@@ -190,10 +210,7 @@ public partial class IecWorkspaceModel
                 NodeReference = node.Reference; NodeFc = Enum.Parse<Iec61850FunctionalConstraint>(node.Fc);
                 if (node.Detail is LiveIedDataAttributeModel attribute)
                 {
-                    var type = attribute.MmsType.ToLowerInvariant();
-                    NodeType = DemoData.ValueTypes.First(x => x.Name == (type.Contains("bool") ? "Boolean" :
-                        type.Contains("unsigned") ? "UInt64" : type.Contains("integer") ? "Int64" :
-                        type.Contains("string") ? "VisibleString" : type.Contains("octet") ? "OctetString" : "Double"));
+                    NodeType = DemoData.ChooseNodeType(attribute.MmsType);
                 }
                 PageIndex = 2;
                 ShowResult(ActionLabel(action), new(true, IecText.Get("IecNodeReferenceCopied"), 0, node.Detail));
@@ -305,7 +322,7 @@ public partial class IecWorkspaceModel
                     Required(BlockNode, IecText.Get("IecLogicalNode")), BlockFc, Required(BlockName, IecText.Get("IecControlBlockName")), token));
                 break;
             case "OpenControl":
-                if (_control is not null) { await _control.DisposeAsync(); _control = null; }
+                await ReleaseControlAsync();
                 controlPrompt = "IecControlModelUnavailable";
                 OnPropertyChanged(nameof(ControlSummary));
                 var control = await _client.OpenIec61850ControlAsync(Required(ControlReference, IecText.Get("IecControlObjectReference")), token);
@@ -341,17 +358,29 @@ public partial class IecWorkspaceModel
         }
     }
 
+    /// <summary>关闭控制会话和设备链路，并丢弃该连接的订阅、观测时间和 Journal 游标。</summary>
     private async Task<OperateResult> DisconnectAsync(CancellationToken token)
     {
+        await ReleaseControlAsync();
         var result = await _client.OffAsync(true, token);
-        _control = null;
-        controlPrompt = "IecViewTheControlModelFirst";
-        OnPropertyChanged(nameof(ControlSummary));
+        _journalCursor = null;
+        JournalHasMore = false;
         _rcbSubscriptions.Clear(); _gooseSubscriptions.Clear(); _gooseObserved.Clear();
         RefreshSubscriptions();
         return result;
     }
 
+    /// <summary>关闭当前对象的选择租约并重置控制面板；替换、断开及关闭页签共用此路径。</summary>
+    private async ValueTask ReleaseControlAsync()
+    {
+        var session = _control;
+        _control = null;
+        controlPrompt = "IecViewTheControlModelFirst";
+        OnPropertyChanged(nameof(ControlSummary));
+        if (session != null) await session.DisposeAsync();
+    }
+
+    /// <summary>拼接节点引用和明确选择的 FC；已带 FC 的完整地址直接传递。</summary>
     private string NodeAddress()
     {
         string reference = Required(NodeReference, IecText.Get("IecObjectReference"));
@@ -360,11 +389,15 @@ public partial class IecWorkspaceModel
         return $"{reference}[{NodeFc}]";
     }
 
+    /// <summary>读取当前选中的捕获设备名称，未指定网卡时阻止启动。</summary>
     private string AdapterName() => SelectedAdapter?.Name ?? throw new InvalidOperationException(IecText.Get("IecRefreshTheAdaptersAndSelectOneForCapture"));
+    /// <summary>去除输入两端空白，空输入时携带字段名报告错误。</summary>
     private static string Required(string value, string name) => !string.IsNullOrWhiteSpace(value) ? value.Trim() : throw new FormatException(IecText.Get("IecEnter", name));
+    /// <summary>提交设备变更前使用 Snet 消息框请求用户确认。</summary>
     private static Task<bool> ConfirmAsync(string message) => Snet.Windows.Controls.message.MessageBox.Show(
         message, IecText.Get("IecConfirmRemoteOperation"), Snet.Windows.Controls.@enum.MessageBoxButton.OKCancel, Snet.Windows.Controls.@enum.MessageBoxImage.Exclamation);
 
+    /// <summary>同步操作摘要、完整数据与最近 500 条操作历史。</summary>
     private void ShowResult(string operation, OperateResult result)
     {
         DemoLog.Write("End", operation, new { OperationId = _operationId, result.Status, result.Message, result.RunTime, ResultData = result.ResultData }, success: result.Status);
@@ -377,10 +410,13 @@ public partial class IecWorkspaceModel
         if (Operations.Count > 500) Operations.RemoveAt(500);
     }
 
+    /// <summary>先构造模型树，再替换设备和节点，避免导入失败破坏当前选择。</summary>
     private void ApplyModel(LiveIedModelDiscoveryDocument model, string source)
     {
+        var roots = DemoData.BuildTree(model);
         _model = model;
-        ModelNodes.Clear(); foreach (var root in DemoData.BuildTree(model)) ModelNodes.Add(root);
+        SelectedNode = null;
+        ModelNodes.Clear(); foreach (var root in roots) ModelNodes.Add(root);
         LogicalDevices.Clear(); foreach (var ld in model.LogicalDevices) LogicalDevices.Add(ld.MmsDomain);
         JournalDevice = LogicalDevices.FirstOrDefault() ?? "";
         modelSourceKey = source;
@@ -388,6 +424,7 @@ public partial class IecWorkspaceModel
         RefreshSubscriptions();
     }
 
+    /// <summary>按模型、手动订阅及实时观测重新投影 RCB 和 GOOSE 清单。</summary>
     private void RefreshSubscriptions()
     {
         RcbRows.Clear();
@@ -404,12 +441,16 @@ public partial class IecWorkspaceModel
             GooseRows.Add(new(g, IecText.Get("IecManualReference"), IecText.Get("IecRegistered"), _gooseObserved.GetValueOrDefault(g, IecText.Get("IecNoFramesReceived")), "", ""));
     }
 
+    /// <summary>限量读取本地发现模型，离线查看时不改设备参数。</summary>
     private async Task ImportModelAsync(CancellationToken token)
     {
         var dialog = new OpenFileDialog { Title = IecText.Get("IecImportAModelExportedByThisClient"), Filter = IecText.Get("IecModelFileFilter") };
         if (dialog.ShowDialog() != true) return;
         long started = Stopwatch.GetTimestamp();
-        await using var file = File.OpenRead(dialog.FileName);
+        await using var file = new FileStream(dialog.FileName, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, true);
+        const int maxModelMiB = 64;
+        if (file.Length > maxModelMiB * 1024L * 1024L)
+            throw new InvalidDataException(IecText.Get("IecModelTooLarge", maxModelMiB));
         var model = await JsonSerializer.DeserializeAsync<LiveIedModelDiscoveryDocument>(file, DemoData.JsonOptions, token)
             ?? throw new InvalidDataException(IecText.Get("IecTheModelIsEmpty"));
         if (model.LogicalDevices.Count == 0) throw new InvalidDataException(IecText.Get("IecTheFileContainsNoLogicalDevices"));
@@ -417,16 +458,18 @@ public partial class IecWorkspaceModel
         ShowResult(IecText.Get("IecImportOfflineModel"), new(true, IecText.Get("IecLocalModelLoadedDeviceSettingsAreUnchanged"), Elapsed(started), model.Coverage));
     }
 
+    /// <summary>将当前模型以 JSON 格式安全替换到用户选择的路径。</summary>
     private async Task ExportModelAsync(CancellationToken token)
     {
         if (_model is null) throw new InvalidOperationException(IecText.Get("IecBrowseOnlineOrImportAModelFirst"));
         var dialog = new SaveFileDialog { Title = IecText.Get("IecExportDiscoveredModel"), FileName = "iec61850-model.json", Filter = IecText.Get("IecJsonModelJson") };
         if (dialog.ShowDialog() != true) return;
         long started = Stopwatch.GetTimestamp();
-        await File.WriteAllTextAsync(dialog.FileName, DemoData.Format(_model), new UTF8Encoding(false), token);
+        await DemoData.ExportJsonAsync(dialog.FileName, _model, token);
         ShowResult(IecText.Get("IecExportModel"), new(true, dialog.FileName, Elapsed(started)));
     }
 
+    /// <summary>流式下载远端文件，成功且未取消时才替换本地目标。</summary>
     private async Task DownloadAsync(CancellationToken token)
     {
         var remote = Required(CurrentFileName, IecText.Get("IecCurrentRemoteFilename"));
@@ -438,12 +481,14 @@ public partial class IecWorkspaceModel
             OperateResult result;
             await using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, true))
                 result = await _client.DownloadIec61850FileAsync(remote, stream, token);
+            token.ThrowIfCancellationRequested();
             if (result.Status) File.Move(temporary, dialog.FileName, true);
             ShowResult(IecText.Get("IecDownloadFile"), result);
         }
         finally { if (File.Exists(temporary)) File.Delete(temporary); }
     }
 
+    /// <summary>按设备、名称和时间范围校验分页游标，再追加 Journal 记录。</summary>
     private async Task ReadJournalAsync(bool next, CancellationToken token)
     {
         string name = Required(JournalName, IecText.Get("IecJournalNameMessage"));
@@ -467,6 +512,7 @@ public partial class IecWorkspaceModel
         ShowResult(next ? IecText.Get("IecContinueJournalQuery") : IecText.Get("IecQueryJournal"), result);
     }
 
+    /// <summary>核对控制对象和请求参数，操作前确认，将完成状态写入当前工作区。</summary>
     private async Task ControlAsync(string action, CancellationToken token)
     {
         var control = _control ?? throw new InvalidOperationException(IecText.Get("IecViewTheControlModelFirstMessage"));
@@ -518,6 +564,7 @@ public partial class IecWorkspaceModel
             Elapsed(started), result));
     }
 
+    /// <summary>将设备报告、SOE 与二层报文投影到最近两千条事件历史。</summary>
     private void AddEvent(Iec61850EventData data)
     {
         string signal = "", deviceTime = IecText.Get("IecUnavailable"), reason = data.Message, value = "";
@@ -546,6 +593,7 @@ public partial class IecWorkspaceModel
         if (Events.Count > 2000) { Events.RemoveAt(2000); _trimmedHistory++; }
     }
 
+    /// <summary>按当前筛选导出包含 BOM 的 UTF-8 CSV，失败保留旧文件。</summary>
     private async Task ExportSoeAsync(CancellationToken token)
     {
         var dialog = new SaveFileDialog { Title = IecText.Get("IecExportFilteredLocalSoeEvents"), FileName = "soe.csv", Filter = IecText.Get("IecCsvFilesCsv") };
@@ -554,7 +602,11 @@ public partial class IecWorkspaceModel
         var csv = new StringBuilder(IecText.Get("IecSoeCsvHeader"));
         foreach (EventRow row in SoeEvents)
             csv.AppendLine(string.Join(",", new[] { row.Index.ToString(), row.Kind, row.Reference, row.Signal, row.DeviceTime, row.ReceivedAt, row.Reason, row.Value }.Select(DemoData.Csv)));
-        await File.WriteAllTextAsync(dialog.FileName, csv.ToString(), new UTF8Encoding(true), token);
+        await DemoData.ExportFileAsync(dialog.FileName, async stream =>
+        {
+            await using var writer = new StreamWriter(stream, new UTF8Encoding(true), leaveOpen: true);
+            await writer.WriteAsync(csv.ToString().AsMemory(), token);
+        }, token);
         ShowResult(IecText.Get("IecExportSoe"), new(true, dialog.FileName, Elapsed(started)));
     }
 }

@@ -8,6 +8,7 @@ namespace Snet.Iot.Debug
 {
     public class TabDeviceControlModel : BindNotify
     {
+        /// <summary>初始化空页签集合，首次添加页面前隐藏容器。</summary>
         public TabDeviceControlModel()
         {
             AutoCheckTabControlVisibility();
@@ -30,8 +31,9 @@ namespace Snet.Iot.Debug
         /// <param name="control">用户控件</param>
         public void AddDevice(string nameKey, System.Windows.Controls.UserControl control)
         {
-            SelectedDevicesItem = new TabControlDeviceModel(nameKey, control);
-            Devices.Insert(0, SelectedDevicesItem);
+            var tab = new TabControlDeviceModel(nameKey, control);
+            Devices.Insert(0, tab);
+            SelectedDevicesItem = tab;
             AutoCheckTabControlVisibility();
         }
 
@@ -39,7 +41,7 @@ namespace Snet.Iot.Debug
         /// 设置已存在的项选中,移动到最前方
         /// </summary>
         /// <param name="nameKey">名称的Key</param>
-        /// <returns>成功或失败</returns>
+        /// <param name="control">未找到对应页签时使用的控件。</param>
         public void SetSelected(string nameKey, System.Windows.Controls.UserControl control)
         {
             TabControlDeviceModel? device = devices.FirstOrDefault(s => s.NameKey == nameKey);
@@ -48,17 +50,15 @@ namespace Snet.Iot.Debug
                 AddDevice(nameKey, control);
                 return;
             }
-            // 先移除
-            Devices.Remove(device);
-            // 再插入到最前面
-            Devices.Insert(0, device);
+            int index = Devices.IndexOf(device);
+            if (index > 0) Devices.Move(index, 0);
             SelectedDevicesItem = device;
         }
 
         /// <summary>
         /// 选中的设备项
         /// </summary>
-        public TabControlDeviceModel SelectedDevicesItem
+        public TabControlDeviceModel? SelectedDevicesItem
         {
             get => GetProperty(() => SelectedDevicesItem);
             set => SetProperty(() => SelectedDevicesItem, value);
@@ -93,63 +93,55 @@ namespace Snet.Iot.Debug
         /// </summary>
         public IAsyncRelayCommand CloseTabCommand => closeTabCommand ??= new AsyncRelayCommand<TabControlDeviceModel>(CloseTabCommandAsync);
         private IAsyncRelayCommand? closeTabCommand;
-        private async Task CloseTabCommandAsync(TabControlDeviceModel? tab)
-        {
-            if (tab != null)
-            {
-                Devices.Remove(tab);
-                await tab.DisposeAsync();
-                AutoCheckTabControlVisibility();
-            }
-        }
+        /// <summary>仅关闭命令指定且仍在集合内的实例，避免重复释放。</summary>
+        private Task CloseTabCommandAsync(TabControlDeviceModel? tab) =>
+            tab is not null && Devices.Contains(tab) ? CloseAsync([tab]) : Task.CompletedTask;
 
-        /// <summary>
-        /// 关闭其他 tab 项
-        /// </summary>
+        /// <summary>保留右键命中的页签，关闭其余已有页面。</summary>
         public IAsyncRelayCommand CloseOthersTabCommand => closeOthersTabCommand ??= new AsyncRelayCommand<TabControlDeviceModel>(CloseOthersTabCommandAsync);
         private IAsyncRelayCommand? closeOthersTabCommand;
-        private async Task CloseOthersTabCommandAsync(TabControlDeviceModel? tab)
-        {
-            if (tab == null) return;
 
-            // 从后向前遍历，安全删除
-            for (int i = Devices.Count - 1; i >= 0; i--)
-            {
-                var item = Devices[i];
-                if (item != tab)
-                {
-                    await item.DisposeAsync();   // 释放资源
-                    Devices.RemoveAt(i);         // 从集合中移除
-                }
-            }
+        /// <summary>只处理当前快照。若菜单打开后目标已被关闭，则忽略过期命令。</summary>
+        private Task CloseOthersTabCommandAsync(TabControlDeviceModel? tab)
+        {
+            if (tab is null || !Devices.Contains(tab)) return Task.CompletedTask;
             SelectedDevicesItem = tab;
-            AutoCheckTabControlVisibility();
+            return CloseAsync(Devices.Where(item => item != tab).ToArray());
         }
 
-        /// <summary>
-        /// 关闭全部 tab 项
-        /// </summary>
+        /// <summary>关闭发出命令时已打开的所有页签。</summary>
         public IAsyncRelayCommand CloseAllTabCommand => closeAllTabCommand ??= new AsyncRelayCommand(CloseAllTabCommandAsync);
         private IAsyncRelayCommand? closeAllTabCommand;
-        private async Task CloseAllTabCommandAsync()
+
+        /// <summary>在 UI 线程同步取得快照，新创建的页面不参与本轮释放。</summary>
+        private Task CloseAllTabCommandAsync() => CloseAsync(Devices.ToArray());
+
+        /// <summary>先从界面移除目标再等待清理，异步期间不再使用索引或改写新的选中项。</summary>
+        private Task CloseAsync(TabControlDeviceModel[] closing)
         {
-            foreach (var item in Devices)
-            {
-                await item.DisposeAsync();
-            }
-            Devices.Clear();
+            foreach (var page in closing) Devices.Remove(page);
+            if (SelectedDevicesItem is null || !Devices.Contains(SelectedDevicesItem))
+                SelectedDevicesItem = Devices.FirstOrDefault();
             AutoCheckTabControlVisibility();
+            return Task.WhenAll(closing.Select(page => page.DisposeAsync().AsTask()));
         }
 
+        /// <summary>窗口退出时同时等待用户先前发起、仍在后台释放资源的关闭命令。</summary>
+        internal Task ShutdownAsync() => Task.WhenAll(
+            closeTabCommand?.ExecutionTask is { IsCompleted: false } single ? single : Task.CompletedTask,
+            closeOthersTabCommand?.ExecutionTask is { IsCompleted: false } others ? others : Task.CompletedTask,
+            closeAllTabCommand?.ExecutionTask is { IsCompleted: false } all ? all : Task.CompletedTask,
+            CloseAllTabCommandAsync());
 
         /// <summary>
         /// 鼠标右键点击触发
         /// </summary>
         public IAsyncRelayCommand TabControl_PreviewMouseRightButtonDown => tabControl_PreviewMouseRightButtonDown ??= new AsyncRelayCommand<TabControlDeviceModel>(TabControl_PreviewMouseRightButtonDownAsync);
         private IAsyncRelayCommand? tabControl_PreviewMouseRightButtonDown;
+        /// <summary>在弹出上下文菜单前选中仍属于本窗口的页签。</summary>
         private Task TabControl_PreviewMouseRightButtonDownAsync(TabControlDeviceModel? device)
         {
-            if (device == null)
+            if (device == null || !Devices.Contains(device))
                 return Task.CompletedTask;
 
             // 选中当前 Tab

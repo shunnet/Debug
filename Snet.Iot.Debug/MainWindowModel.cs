@@ -15,6 +15,7 @@ namespace Snet.Iot.Debug
 {
     public class MainWindowModel : BindNotify
     {
+        /// <summary>创建当前窗口的分组菜单及底部单例入口。</summary>
         public MainWindowModel()
         {
             // 初始化菜单项数据源
@@ -28,6 +29,7 @@ namespace Snet.Iot.Debug
         private IAsyncRelayCommand? navigationView_Loaded;
         // 主题切换会再次触发 Loaded，默认页只在首次成功加载时打开。
         private bool navigationInitialized;
+        /// <summary>等待宿主控件就绪，换肤重新加载时不再创建默认页。</summary>
         private async Task NavigationView_LoadedAsync(object? sender)
         {
             if (sender is not RoutedEventArgs routedEvent || routedEvent.Source is not NavigationView view)
@@ -59,6 +61,7 @@ namespace Snet.Iot.Debug
         /// </summary>
         public IAsyncRelayCommand NavigationView_SelectionChanged => navigationView_SelectionChanged ??= new AsyncRelayCommand<object>(NavigationView_SelectionChangedAsync);
         private IAsyncRelayCommand? navigationView_SelectionChanged;
+        /// <summary>依据实际菜单分组路由；初始化完成前不将页面交给页签容器。</summary>
         private async Task NavigationView_SelectionChangedAsync(object? sender)
         {
             if (sender is not RoutedEventArgs routedEvent || routedEvent.Source is not NavigationView view)
@@ -91,87 +94,49 @@ namespace Snet.Iot.Debug
                     {
                         return;
                     }
-                    switch (parentTag)
+                    System.Windows.Controls.UserControl? page = (parentTag, sTag) switch
                     {
-                        case "Daq":
-                            Daq daq = InjectionWpf.GetService<Daq>();
-                            DaqModel daqModel = daq.DataContext.GetSource<DaqModel>();
-                            await daqModel.SetObjectAsync(sTag);
-                            App.tabDeviceModel.AddDevice(sTag, daq);
-                            break;
-                        case "DaqService":
-                            if (sTag == "OpcUaService")
-                            {
-                                OpcUaService opcUaService = InjectionWpf.GetService<OpcUaService>();
-                                App.tabDeviceModel.AddDevice(sTag, opcUaService);
-                            }
-                            else if (sTag == "DaHttpService")
-                            {
-                                App.tabDeviceModel.AddDevice(sTag, InjectionWpf.GetService<DaHttpService>());
-                            }
-                            break;
-                        case "Mq":
-                            Mq mq = InjectionWpf.GetService<Mq>();
-                            MqModel mqModel = mq.DataContext.GetSource<MqModel>();
-                            await mqModel.SetObjectAsync(sTag);
-                            App.tabDeviceModel.AddDevice(sTag, mq);
-                            break;
-                        case "MqService":
-                            if (sTag == "MqttService")
-                            {
-                                MqttService mqttService = InjectionWpf.GetService<MqttService>();
-                                App.tabDeviceModel.AddDevice(sTag, mqttService);
-                            }
-                            else if (sTag == "MqttWsService")
-                            {
-                                MqttWebSocketService mqttWebSocketService = InjectionWpf.GetService<MqttWebSocketService>();
-                                App.tabDeviceModel.AddDevice(sTag, mqttWebSocketService);
-                            }
-                            else
-                            {
-                                NettyService nettyService = InjectionWpf.GetService<NettyService>();
-                                App.tabDeviceModel.AddDevice(sTag, nettyService);
-                            }
-                            break;
-                        case "通信":
-                            Communication communication = InjectionWpf.GetService<Communication>();
-                            CommunicationModel communicationModel = communication.DataContext.GetSource<CommunicationModel>();
-                            await communicationModel.SetObjectAsync(sTag);
-                            App.tabDeviceModel.AddDevice(sTag, communication);
-                            break;
-                        case "通信服务端":
-                            CommunicationService communicationService = InjectionWpf.GetService<CommunicationService>();
-                            CommunicationServiceModel communicationServiceModel = communicationService.DataContext.GetSource<CommunicationServiceModel>();
-                            // 必须等待 SetObjectAsync（初始化 communication 对象），否则用户可先点"打开"导致 NRE
-                            await communicationServiceModel.SetObjectAsync(sTag);
-                            App.tabDeviceModel.AddDevice(sTag, communicationService);
-                            break;
-                        case "工具":
-                            if (sTag == "IecWorkspace")
-                            {
-                                App.tabDeviceModel.AddDevice(sTag, InjectionWpf.GetService<view.iec.IecWorkspace>());
-                            }
-                            else if (sTag == "Svg")
-                            {
-                                Svg svg = InjectionWpf.GetService<Svg>();
-                                App.tabDeviceModel.AddDevice(sTag, svg);
-                            }
-                            else if (sTag == "Gif")
-                            {
-                                Gif gif = InjectionWpf.GetService<Gif>();
-                                App.tabDeviceModel.AddDevice(sTag, gif);
-                            }
-                            else if (sTag == "OpcUaNodeBrowsing")
-                            {
-                                OpcUaNodeBrowsing opcUaNodeBrowsing = InjectionWpf.GetService<OpcUaNodeBrowsing>();
-                                App.tabDeviceModel.AddDevice(sTag, opcUaNodeBrowsing);
-                            }
-                            break;
+                        ("Daq", _) => InjectionWpf.GetService<Daq>(),
+                        ("DaqService", "OpcUaService") => InjectionWpf.GetService<OpcUaService>(),
+                        ("DaqService", "DaHttpService") => InjectionWpf.GetService<DaHttpService>(),
+                        ("Mq", _) => InjectionWpf.GetService<Mq>(),
+                        ("MqService", "MqttService") => InjectionWpf.GetService<MqttService>(),
+                        ("MqService", "MqttWsService") => InjectionWpf.GetService<MqttWebSocketService>(),
+                        ("MqService", "NettyService") => InjectionWpf.GetService<NettyService>(),
+                        ("通信", _) => InjectionWpf.GetService<Communication>(),
+                        ("通信服务端", _) => InjectionWpf.GetService<CommunicationService>(),
+                        ("工具", "IecWorkspace") => InjectionWpf.GetService<view.iec.IecWorkspace>(),
+                        ("工具", "Svg") => InjectionWpf.GetService<Svg>(),
+                        ("工具", "Gif") => InjectionWpf.GetService<Gif>(),
+                        ("工具", "OpcUaNodeBrowsing") => InjectionWpf.GetService<OpcUaNodeBrowsing>(),
+                        _ => null
+                    };
+                    if (page is null) return;
+
+                    try
+                    {
+                        // 模板初始化会创建消息队列和订阅；失败时页面尚未归页签管理。
+                        await ((page, page.DataContext) switch
+                        {
+                            (Daq, DaqModel model) => model.SetObjectAsync(sTag),
+                            (Mq, MqModel model) => model.SetObjectAsync(sTag),
+                            (Communication, CommunicationModel model) => model.SetObjectAsync(sTag),
+                            (CommunicationService, CommunicationServiceModel model) => model.SetObjectAsync(sTag),
+                            (Daq or Mq or Communication or CommunicationService, _) =>
+                                throw new InvalidOperationException($"{page.GetType().Name}: invalid DataContext"),
+                            _ => Task.CompletedTask
+                        });
                     }
+                    catch
+                    {
+                        if (page.DataContext is IAsyncDisposable resource) await resource.DisposeAsync();
+                        else if (page.DataContext is IDisposable disposable) disposable.Dispose();
+                        throw;
+                    }
+                    App.tabDeviceModel.AddDevice(sTag, page);
                 }
             }
         }
-
 
         /// <summary>
         /// 菜单项数据源

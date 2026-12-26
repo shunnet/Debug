@@ -534,7 +534,7 @@
     <value>[ Svg ]</value>
   </data>
   <data name="Svg转换工具" xml:space="preserve">
-    <value>Svg转换工具</value>
+    <value>[ SVG 转换工具 ]</value>
   </data>
   <data name="转换成功" xml:space="preserve">
     <value>转换成功</value>
@@ -546,7 +546,7 @@
     <value>[ Gif ]</value>
   </data>
   <data name="视频转Gif" xml:space="preserve">
-    <value>视频转Gif</value>
+    <value>[ 视频转 GIF ]</value>
   </data>
   <data name="文件路径" xml:space="preserve">
     <value>文件路径</value>
@@ -1828,5 +1828,25 @@ CA={2}, IOA={3}, FUN={4}, INF={5}, Q={6}
   </data>
   <data name="Redis" xml:space="preserve">
     <value>[ Redis ]</value>
+  </data>
+  <data name="IecModelTooLarge" xml:space="preserve">
+    <value>模型文件不能超过 {0} MiB。</value>
+  </data>
+  <data name="DaqLengthInvalid" xml:space="preserve">
+    <value>长度须为 1 到 65535 之间的整数</value>
+  </data>
+  <data name="DaqEncodingInvalid" xml:space="preserve">
+    <value>请选择有效的编码类型</value>
+  </data>
+  <data name="DaqSubscriptionLog" xml:space="preserve">
+    <value>[ 订阅通知 ]点位数据更新
+键：{0}
+值：{1}
+状态：{2}
+消息：{3}
+时间：{4:yyyy-MM-dd HH:mm:ss.ffffff}</value>
+  </data>
+  <data name="请先选择驱动" xml:space="preserve">
+    <value>请先选择驱动</value>
   </data>
 </root>

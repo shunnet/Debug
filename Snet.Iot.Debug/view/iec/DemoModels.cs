@@ -2,6 +2,7 @@ using Snet.Model.@enum;
 using Snet.PQDIF.iec61850;
 using Snet.PQDIF.iec61850.Discovery;
 using Snet.PQDIF.iec61850.Mms;
+using System.IO;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -83,6 +84,17 @@ public static class DemoData
      new("Int64", DataType.Long), new("UInt64", DataType.Ulong), new("VisibleString", DataType.String),
      new("MmsString", DataType.String), new("OctetString", DataType.ByteArray)];
 
+    /// <summary>优先匹配二进制和 MMS 字符串，避免二者都被通用 String 条件映射成 VisibleString。</summary>
+    internal static ValueTypeChoice ChooseNodeType(string mmsType)
+    {
+        string type = mmsType.ToLowerInvariant().Replace("-", "").Replace("_", "");
+        string name = type.Contains("bool") ? "Boolean" :
+            type.Contains("unsigned") ? "UInt64" : type.Contains("integer") ? "Int64" :
+            type.Contains("octet") ? "OctetString" : type.Contains("mmsstring") ? "MmsString" :
+            type.Contains("string") ? "VisibleString" : "Double";
+        return ValueTypes.First(x => x.Name == name);
+    }
+
     /// <summary>JSON 序列化选项；模型和字节数据均可导出。</summary>
     public static JsonSerializerOptions JsonOptions { get; } = new()
     {
@@ -157,6 +169,28 @@ public static class DemoData
         try { return JsonSerializer.Serialize(data, data.GetType(), JsonOptions); }
         catch (Exception ex) when (ex is JsonException or NotSupportedException)
         { return IecText.Get("IecNcouldNotSerializeDetails", data, ex.Message); }
+    }
+
+    /// <summary>流式序列化模型或事件行，序列化失败时不将诊断字符串误存为 JSON。</summary>
+    internal static Task ExportJsonAsync<T>(string destination, T data, CancellationToken token) =>
+        ExportFileAsync(destination, stream => JsonSerializer.SerializeAsync(stream, data, JsonOptions, token), token);
+
+    /// <summary>在目标同目录独占创建临时文件，写入完全成功且未取消时才替换目标。</summary>
+    /// <param name="destination">用户确认的输出路径。</param>
+    /// <param name="write">异步写入回调，流由本方法关闭。</param>
+    /// <param name="token">在创建文件前和最终替换前检查取消请求。</param>
+    internal static async Task ExportFileAsync(string destination, Func<Stream, Task> write, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        string temporary = destination + ".part-" + Guid.NewGuid().ToString("N");
+        var output = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, true);
+        try
+        {
+            await using (output) await write(output);
+            token.ThrowIfCancellationRequested();
+            File.Move(temporary, destination, true);
+        }
+        finally { File.Delete(temporary); }
     }
 
     /// <summary>CSV 单元格转义并阻止电子表格公式解释。</summary>

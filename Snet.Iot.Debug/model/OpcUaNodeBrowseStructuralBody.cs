@@ -71,6 +71,13 @@ namespace Snet.Iot.Debug.model
             set => SetProperty(() => Children, value);
         }
 
+        /// <summary>仅在请求在途时为真，防止选中、展开和滚动同时追加同一页。</summary>
+        internal bool IsFetching => PendingPage is { IsCompleted: false };
+
+        /// <summary>展开和选中同时发生时复用当前页任务，避免详情读取到尚未替换的占位项。</summary>
+        internal Task? PendingPage { get; set; }
+
+        /// <summary>初始化子节点集合并订阅主题切换，移除节点时须释放。</summary>
         public OpcUaNodeBrowseStructuralBody()
         {
             Children = new ObservableCollection<OpcUaNodeBrowseStructuralBody>();
@@ -88,7 +95,7 @@ namespace Snet.Iot.Debug.model
 
             await application.Dispatcher.InvokeAsync(() =>
             {
-                if (application.TryFindResource(IconKey) is DrawingImage image)
+                if (!disposed && application.TryFindResource(IconKey) is DrawingImage image)
                     Icon = image;
             }, System.Windows.Threading.DispatcherPriority.Background);
         }

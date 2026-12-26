@@ -84,6 +84,7 @@ public partial class IecWorkspaceModel
     [ObservableProperty] private bool _pauseMessages;
     private long _pausedMessages;
 
+    /// <summary>在 UI 线程重新应用本地 SOE 查询。</summary>
     partial void OnIecSoeFilterChanged(string value) => IecSoe.Refresh();
     /// <summary>切换协议后重置默认端口，替换参数面板并清空旧事件和点位，提示用户重新连接。</summary>
     partial void OnSelectedProtocolChanged(PQDIFData.ProtocolType value)
@@ -91,9 +92,14 @@ public partial class IecWorkspaceModel
         Port = value == PQDIFData.ProtocolType.IEC61850 ? 102 : 2404;
         LinkParameters = IsIec60870 ? new Iec60870Parameters(this, value) : null;
         IecEvents.Clear(); IecPoints.Clear();
+        LinkStatus.Update(new());
+        MmsStatus.Update(new());
+        IsConnected = false;
+        SetConnection("IecProtocolSettingsChangedReconnectFirst");
         SetLastResult("IecReconnectAfterChange");
     }
 
+    /// <summary>为同一事件历史建立报告、报文和 SOE 三个独立视图。</summary>
     private void InitializeIecViews()
     {
         IecReports = new ListCollectionView(IecEvents) { Filter = x => ((Iec60870EventRow)x).Kind == "Report" };
@@ -105,6 +111,7 @@ public partial class IecWorkspaceModel
         };
     }
 
+    /// <summary>按暂停规则记录设备事件，超出历史上限时淘汰最早行。</summary>
     private void AddIecEvent(Iec60870EventData data)
     {
         if (PauseMessages && data.EventType is Iec60870EventType.Message or Iec60870EventType.Status)
@@ -113,13 +120,15 @@ public partial class IecWorkspaceModel
         if (IecEvents.Count > 2000) { IecEvents.RemoveAt(0); _trimmedHistory++; }
     }
 
+    /// <summary>仅在查询返回时仍显示本链路且未关闭页签的情况下替换点位。</summary>
     private async Task RefreshIecPointsAsync()
     {
         var result = await _client.GetIec60870PointsAsync();
-        if (result.ResultData is IReadOnlyList<Iec60870Point> points)
+        if (!_closing && SelectedProtocol == _activeProtocol && result.ResultData is IReadOnlyList<Iec60870Point> points)
         { IecPoints.Clear(); foreach (var p in points) IecPoints.Add(p); }
     }
 
+    /// <summary>刷新链路状态灯、悬浮提示和只读属性面板。</summary>
     private void ApplyIecStatus(Iec60870ConnectionStatus status)
     {
         IsConnected = status.IsConnected;
@@ -127,18 +136,32 @@ public partial class IecWorkspaceModel
         LinkStatus.Update(status);
     }
 
+    /// <summary>处理 101、103、104 的本地历史与设备操作；其他命令返回 false 继续分发。</summary>
     private async Task<bool> ExecuteIec60870Async(string action, CancellationToken token)
     {
         if (!action.StartsWith("Iec", StringComparison.Ordinal)) return false;
-        if (_activeProtocol != SelectedProtocol) throw new InvalidOperationException(IecText.Get("IecProtocolSettingsChangedReconnectFirst"));
+
         if (action == "IecSearchSoe") { IecSoe.Refresh(); ShowResult(IecText.Get("IecSearchSoe"), new(true, IecText.Get("IecLocalHistoryFiltered"), 0, IecSoe.Cast<object>().ToArray())); return true; }
-        if (action == "IecClearMessages") { IecEvents.Clear(); ShowResult(IecText.Get("IecClearDisplay"), new(true, IecText.Get("IecLocalHistoryClearedFileLogsAreRetained"), 0)); return true; }
+        if (action == "IecClearMessages")
+        {
+            // 消息、报告和 SOE 共用集合。仅删除当前消息视图中的行。
+            foreach (var message in IecMessages.Cast<Iec60870EventRow>().ToArray())
+                IecEvents.Remove(message);
+            ShowResult(IecText.Get("IecClearDisplay"), new(true, IecText.Get("IecLocalHistoryClearedFileLogsAreRetained"), 0));
+            return true;
+        }
         if (action == "IecExportSoe")
         {
             var dialog = new SaveFileDialog { Filter = "JSON|*.json", FileName = $"{SelectedProtocol}-soe.json" };
-            if (dialog.ShowDialog() == true) await System.IO.File.WriteAllTextAsync(dialog.FileName, DemoData.Format(IecSoe.Cast<object>().ToArray()), token);
+            if (dialog.ShowDialog() == true)
+            {
+                long started = System.Diagnostics.Stopwatch.GetTimestamp();
+                await DemoData.ExportJsonAsync(dialog.FileName, IecSoe.Cast<object>().ToArray(), token);
+                ShowResult(ActionLabel(action), new(true, dialog.FileName, Elapsed(started)));
+            }
             return true;
         }
+        if (_activeProtocol != SelectedProtocol) throw new InvalidOperationException(IecText.Get("IecProtocolSettingsChangedReconnectFirst"));
         if (action == "IecPoints")
         {
             var result = await _client.GetIec60870PointsAsync(token);
@@ -183,7 +206,7 @@ public partial class IecWorkspaceModel
         if (action is "IecSelect" or "IecExecute" or "IecReset")
             if (!await ConfirmAsync(IecText.Get("IecConfirmTelecontrol", SelectedProtocol, request.Summary, request.CommonAddress, Ioa, FunctionType, InformationNumber, request.Qualifier))) return true;
         ShowResult(request.Summary, await _client.SendIec60870CommandAsync(request, token));
-        await RefreshIecPointsAsync();
+        // RunAsync 的 finally 会刷新状态及点位，避免每次命令都重复拉取。
         return true;
     }
 }

@@ -8,8 +8,11 @@ namespace Snet.Iot.Debug.view
     /// <summary>
     /// AboutUs.xaml 的交互逻辑
     /// </summary>
-    public partial class About : UserControl
+    public partial class About : UserControl, IDisposable
     {
+        private bool disposed;
+
+        /// <summary>在第一次显示时加载关于页；切换页签时保留浏览器状态。</summary>
         public About()
         {
             InitializeComponent();
@@ -39,7 +42,9 @@ namespace Snet.Iot.Debug.view
             {
                 var env = await CoreWebView2Environment.CreateAsync(null, cacheFolder);
 
+                if (disposed) return;
                 await webView.EnsureCoreWebView2Async(env);
+                if (disposed) return;
 
                 if (!string.IsNullOrWhiteSpace(url))
                 {
@@ -48,9 +53,20 @@ namespace Snet.Iot.Debug.view
             }
             catch (Exception ex)
             {
-                // 出错时提示（实际项目里可写到日志）   静默写入日志
-                await LogHelper.ErrorAsync($"WebView2 初始化失败: {ex.Message}", foldername: "About", exception: ex);
+                if (disposed) return;
+                try { await LogHelper.ErrorAsync($"WebView2 初始化失败: {ex.Message}", foldername: "About", exception: ex); }
+                catch (Exception error) { System.Diagnostics.Trace.TraceError("WebView2: {0}; log: {1}", ex, error); }
             }
+        }
+
+        /// <summary>应用容器退出时释放单例浏览器，关闭普通页签时不销毁共享控件。</summary>
+        public void Dispose()
+        {
+            if (disposed) return;
+            disposed = true;
+            Loaded -= OnLoaded;
+            webView.Dispose();
+            GC.SuppressFinalize(this);
         }
     }
 }

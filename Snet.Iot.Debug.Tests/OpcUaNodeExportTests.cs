@@ -1,3 +1,4 @@
+using System.IO;
 using Opc.Ua;
 using Snet.Iot.Debug.model;
 using Snet.Iot.Debug.viewModel;
@@ -25,6 +26,26 @@ public sealed class OpcUaNodeExportTests
         CollectionAssert.AreEqual(new[] { "ns=2;s=A", "ns=2;s=B", "ns=2;s=C" }, addresses);
     }
 
+    /// <summary>未展开、分页未完成或请求仍在途时都不能将部分树导出。</summary>
+    [TestMethod]
+    public void CanExport_RequiresCompleteSubtree()
+    {
+        using var root = CreateLeaf("ns=2;s=Root");
+        var child = CreateLeaf("ns=2;s=Child");
+        root.Children.Add(child);
+        Assert.IsFalse(OpcUaNodeBrowsingModel.CanExport(root));
+        root.IsLoading = true;
+        Assert.IsTrue(OpcUaNodeBrowsingModel.CanExport(root));
+        var pending = new TaskCompletionSource();
+        child.PendingPage = pending.Task;
+        Assert.IsFalse(OpcUaNodeBrowsingModel.CanExport(root));
+        pending.SetResult();
+        Assert.IsTrue(OpcUaNodeBrowsingModel.CanExport(root));
+        child.Children.Add(new());
+        child.IsLoading = true;
+        Assert.IsFalse(OpcUaNodeBrowsingModel.CanExport(root));
+    }
+
     /// <summary>空子节点集合仍代表叶节点，导出时不能被遗漏。</summary>
     [TestMethod]
     public void CollectLeafNodes_IncludesNodeWithEmptyChildren()
@@ -44,6 +65,29 @@ public sealed class OpcUaNodeExportTests
     {
         Assert.AreEqual("A_B", OpcUaNodeBrowsingModel.SanitizeFileName("A:B"));
         Assert.AreEqual("Node", OpcUaNodeBrowsingModel.SanitizeFileName("   "));
+    }
+
+    /// <summary>第二个目标已存在时不留下半套导出，也不改写原地址文件。</summary>
+    [TestMethod]
+    public async Task ExportPair_WhenAddressFileExists_RollsBackNewTree()
+    {
+        var directory = Directory.CreateTempSubdirectory();
+        string tree = Path.Combine(directory.FullName, "tree.json");
+        string addresses = Path.Combine(directory.FullName, "addresses.json");
+        try
+        {
+            await File.WriteAllTextAsync(addresses, "original");
+            await Assert.ThrowsAsync<IOException>(() =>
+                OpcUaNodeBrowsingModel.ExportPairAsync(tree, "tree", addresses, "new", CancellationToken.None));
+            Assert.HasCount(1, directory.GetFiles());
+            Assert.AreEqual("original", await File.ReadAllTextAsync(addresses));
+        }
+        finally
+        {
+            File.Delete(tree);
+            File.Delete(addresses);
+            directory.Delete();
+        }
     }
 
     /// <summary>创建带 OPC UA NodeId 的叶节点。</summary>

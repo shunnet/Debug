@@ -1,5 +1,4 @@
-﻿using Snet.Utility;
-using Snet.Windows.Controls.edit;
+﻿using Snet.Windows.Controls.edit;
 using Snet.Windows.Controls.handler;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -61,8 +60,9 @@ namespace Snet.Iot.Debug.view
         /// </summary>
         private void TextEditor_TextChanged(object sender, EventArgs e)
         {
-            TextEditor text = sender.GetSource<TextEditor>();
-            text.SelectionStart = text.Text.Length;
+            // 有选区时保留用户正在复制的内容，避免为每条日志分配全文字符串。
+            if (sender is not TextEditor text || text.Document == null || text.SelectionLength != 0) return;
+            text.SelectionStart = text.Document.TextLength;
             text.SelectionLength = 0;
             text.ScrollToEnd();
         }

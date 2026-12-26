@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.Input;
 using Snet.Core.handler;
 using Snet.Model.data;
+using Snet.Model.@interface;
 using Snet.Model.@enum;
 using Snet.Utility;
 using Snet.Windows.Controls.edit;
@@ -18,6 +19,7 @@ namespace Snet.Iot.Debug.template
         private bool initialized;
         private int disposed;
 
+        /// <summary>为本页绑定独立的信息、数据处理器与语言切换通知。</summary>
         public MqServiceTemplateModel()
         {
             // 界面消息处理
@@ -61,6 +63,7 @@ namespace Snet.Iot.Debug.template
             }
         }
 
+        /// <summary>语言变化时刷新服务名称和标题后缀。</summary>
         public async Task LanguageHandler_OnLanguageEventAsync(object? sender, EventLanguageResult e)
         {
             string title = (await Core.handler.LanguageHandler.GetLanguageAsync()) == LanguageType.zh ? " 调试工具" : " Debug Tool";
@@ -73,8 +76,11 @@ namespace Snet.Iot.Debug.template
         /// </summary>
         public object? MqService { get; set; }
 
+        /// <summary>仅在首次启动时构造服务，防止关闭参数预览页时停止尚未初始化的驱动。</summary>
+        protected Func<T, object>? CreateService { get; init; }
+
         /// <summary>
-        /// 多语言的健
+        /// 服务入口对应的多语言资源键
         /// </summary>
         public string Key { get; set; } = string.Empty;
 
@@ -163,6 +169,7 @@ namespace Snet.Iot.Debug.template
         /// </summary>
         public IAsyncRelayCommand InfoClear => p_InfoClear ??= new AsyncRelayCommand(InfoClearAsync);
         IAsyncRelayCommand? p_InfoClear;
+        /// <summary>清空本页信息日志及尚未显示的消息。</summary>
         public async Task InfoClearAsync()
         {
             await uiMessage_InfoEvent.ClearAsync();
@@ -173,6 +180,7 @@ namespace Snet.Iot.Debug.template
         /// </summary>
         public IAsyncRelayCommand DataClear => p_DataClear ??= new AsyncRelayCommand(DataClearAsync);
         IAsyncRelayCommand? p_DataClear;
+        /// <summary>清空本页数据日志及尚未显示的消息。</summary>
         public async Task DataClearAsync()
         {
             await uiMessage_DataEvent.ClearAsync();
@@ -183,14 +191,56 @@ namespace Snet.Iot.Debug.template
         /// </summary>
         public IAsyncRelayCommand On => p_On ??= new AsyncRelayCommand(OnAsync);
         IAsyncRelayCommand? p_On;
-        public virtual Task OnAsync() => Task.CompletedTask;
+        /// <summary>启动本页创建的服务，重复点击不会替换已绑定的运行实例。</summary>
+        public virtual Task OnAsync() => ChangeStateAsync(true);
 
         /// <summary>
         /// 关闭
         /// </summary>
         public IAsyncRelayCommand Off => p_Off ??= new AsyncRelayCommand(OffAsync);
         IAsyncRelayCommand? p_Off;
-        public virtual Task OffAsync() => Task.CompletedTask;
+        /// <summary>停止本页服务，等待状态刷新后切换到信息页。</summary>
+        public virtual Task OffAsync() => ChangeStateAsync(false);
+
+        /// <summary>启停共用异步门，防止设备启动和页签释放交叉。服务就绪前注册消息回调。</summary>
+        private async Task ChangeStateAsync(bool start)
+        {
+            if (Volatile.Read(ref disposed) != 0) return;
+            await InitializeAsync();
+            await initializationGate.WaitAsync();
+            try
+            {
+                if (Volatile.Read(ref disposed) != 0) return;
+                if (start) MqService ??= CreateService?.Invoke(BasicsData);
+                if (MqService is not IOn on || MqService is not IOff off ||
+                    MqService is not IStatus status || MqService is not IEvent events) return;
+
+                if (start)
+                {
+                    DetachEvents();
+                    events.OnInfoEventAsync += Mq_OnInfoEventAsync;
+                    events.OnDataEventAsync += Mq_OnDataEventAsync;
+                }
+
+                var result = start ? await on.OnAsync() : await off.OffAsync();
+                await uiMessage_InfoEvent.ShowAsync(result.Message ?? string.Empty);
+                DeviceStatusFlashing = (await status.GetStatusAsync()).Status;
+                if (!DeviceStatusFlashing) DetachEvents();
+                TabSelectedIndex = 1;
+            }
+            finally
+            {
+                initializationGate.Release();
+            }
+        }
+
+        /// <summary>停止服务或关闭页签时解除服务到本页日志管道的引用。</summary>
+        private void DetachEvents()
+        {
+            if (MqService is not IEvent events) return;
+            events.OnInfoEventAsync -= Mq_OnInfoEventAsync;
+            events.OnDataEventAsync -= Mq_OnDataEventAsync;
+        }
 
         #region 事件
 
@@ -199,6 +249,7 @@ namespace Snet.Iot.Debug.template
         /// </summary>
         public IAsyncRelayCommand TextEditor_PreviewKeyDown => p_TextEditor_PreviewKeyDown ??= new AsyncRelayCommand<EventCommandArgs>(TextEditor_PreviewKeyDownAsync);
         IAsyncRelayCommand? p_TextEditor_PreviewKeyDown;
+        /// <summary>阻止日志编辑器的删除、退格和粘贴快捷键。</summary>
         public Task TextEditor_PreviewKeyDownAsync(EventCommandArgs? e)
         {
             if (e?.EventArgs is not KeyEventArgs keyEvent)
@@ -217,6 +268,7 @@ namespace Snet.Iot.Debug.template
         /// </summary>
         public IAsyncRelayCommand TextEditor_PreviewTextInput => p_TextEditor_PreviewTextInput ??= new AsyncRelayCommand<EventCommandArgs>(TextEditor_PreviewTextInputAsync);
         IAsyncRelayCommand? p_TextEditor_PreviewTextInput;
+        /// <summary>拒绝日志编辑器的文本输入，保留选中复制功能。</summary>
         public Task TextEditor_PreviewTextInputAsync(EventCommandArgs? e)
         {
             if (e?.EventArgs is TextCompositionEventArgs eventArgs)
@@ -232,13 +284,15 @@ namespace Snet.Iot.Debug.template
         /// </summary>
         public IAsyncRelayCommand TextEditor_TextChanged => p_TextEditor_TextChanged ??= new AsyncRelayCommand<EventCommandArgs>(TextEditor_TextChangedAsync);
         IAsyncRelayCommand? p_TextEditor_TextChanged;
+        /// <summary>仅在用户未选择文本时自动滚动到日志末尾。</summary>
         public Task TextEditor_TextChangedAsync(EventCommandArgs? e)
         {
             if (e?.Source is not TextEditor text)
             {
                 return Task.CompletedTask;
             }
-            text.SelectionStart = text.Text.Length;
+            if (text.Document == null || text.SelectionLength != 0) return Task.CompletedTask;
+            text.SelectionStart = text.Document.TextLength;
             text.SelectionLength = 0;
             text.ScrollToEnd();
             return Task.CompletedTask;
@@ -246,20 +300,22 @@ namespace Snet.Iot.Debug.template
 
 
 
+        /// <summary>将消息队列数据序列化后交给当前页日志管道。</summary>
         public async Task Mq_OnDataEventAsync(object? sender, EventDataResult e)
         {
             string msg = e.ToJson(true);
             if (msg.IsNullOrWhiteSpace())
                 return;
-            await uiMessage_DataEvent.ShowAsync($" {DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.ffffff")} : {msg}\r\n");
+            await uiMessage_DataEvent.ShowAsync(msg);
         }
 
+        /// <summary>记录消息服务的状态变化和错误信息。</summary>
         public async Task Mq_OnInfoEventAsync(object? sender, EventInfoResult e)
         {
             string msg = e.ToJson(true);
             if (msg.IsNullOrWhiteSpace())
                 return;
-            await uiMessage_InfoEvent.ShowAsync($" {DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.ffffff")} : {msg}\r\n");
+            await uiMessage_InfoEvent.ShowAsync(msg);
         }
 
         #endregion
@@ -279,9 +335,17 @@ namespace Snet.Iot.Debug.template
             }
             Core.handler.LanguageHandler.OnLanguageEventAsync -= LanguageHandler_OnLanguageEventAsync;
             // 同步释放不等待可能正在 UI 线程续接的异步初始化。
-            (MqService as IDisposable)?.Dispose();
-            uiMessage_DataEvent.Dispose();
-            uiMessage_InfoEvent.Dispose();
+            try
+            {
+                DetachEvents();
+                (MqService as IDisposable)?.Dispose();
+            }
+            finally
+            {
+                // 驱动释放失败时也要关闭本页的两条消息队列。
+                try { uiMessage_DataEvent.Dispose(); }
+                finally { uiMessage_InfoEvent.Dispose(); }
+            }
             GC.SuppressFinalize(this);
         }
         /// <summary>
@@ -297,17 +361,24 @@ namespace Snet.Iot.Debug.template
             Core.handler.LanguageHandler.OnLanguageEventAsync -= LanguageHandler_OnLanguageEventAsync;
             await initializationGate.WaitAsync();
             initializationGate.Release();
-            if (MqService is IAsyncDisposable asyncDisposable)
+            try
             {
-                await asyncDisposable.DisposeAsync();
+                DetachEvents();
+                if (MqService is IAsyncDisposable asyncDisposable)
+                {
+                    await asyncDisposable.DisposeAsync();
+                }
+                else
+                {
+                    (MqService as IDisposable)?.Dispose();
+                }
             }
-            else
+            finally
             {
-                (MqService as IDisposable)?.Dispose();
+                // 驱动释放失败时也要关闭本页的两条消息队列。
+                await Task.WhenAll(uiMessage_DataEvent.DisposeAsync().AsTask(), uiMessage_InfoEvent.DisposeAsync().AsTask());
             }
-            await uiMessage_DataEvent.DisposeAsync();
-            await uiMessage_InfoEvent.DisposeAsync();
-            initializationGate.Dispose();
+            // 异步门可能仍有已排队的命令；由 GC 回收，避免并发 Release 抛出异常。
             GC.SuppressFinalize(this);
         }
 

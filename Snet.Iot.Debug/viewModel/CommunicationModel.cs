@@ -139,10 +139,12 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand On => p_On ??= new AsyncRelayCommand(OnAsync);
         IAsyncRelayCommand? p_On;
+        /// <summary>启动本页实例，成功后挂接数据和信息事件并更新指示灯。</summary>
         public async Task OnAsync()
         {
             ICommunication instance = communication ?? throw new InvalidOperationException("Communication has not been initialized.");
             var result = await instance.OnAsync();
+            if (Volatile.Read(ref disposed) != 0) return;
             await uiMessage_InfoEvent.ShowAsync(result.Message ?? string.Empty);
             if (result.Status)
             {
@@ -161,18 +163,20 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand Off => p_Off ??= new AsyncRelayCommand(OffAsync);
         IAsyncRelayCommand? p_Off;
+        /// <summary>停止本页实例，成功后解除事件并刷新状态。</summary>
         public async Task OffAsync()
         {
             if (communication == null)
             {
                 return;  // 未启动，无需关闭
             }
+            p_SendWait?.Cancel();
             var result = await communication.OffAsync();
+            if (Volatile.Read(ref disposed) != 0) return;
             await uiMessage_InfoEvent.ShowAsync(result.Message ?? string.Empty);
             if (result.Status)
             {
-                communication.OnInfoEventAsync -= Communication_OnInfoEventAsync;
-                communication.OnDataEventAsync -= Communication_OnDataEventAsync;
+                DetachEvents();
             }
 
             DeviceStatusFlashing = (await communication.GetStatusAsync()).Status;
@@ -184,11 +188,13 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand Send => p_Send ??= new AsyncRelayCommand(SendAsync);
         IAsyncRelayCommand? p_Send;
+        /// <summary>校验 ASCII 或十六进制输入并发送，在信息页显示结果。</summary>
         public async Task SendAsync()
         {
             string data = Data ?? string.Empty;
             if (data.IsNullOrWhiteSpace())
             {
+                TabSelectedIndex = 1;
                 await uiMessage_InfoEvent.ShowAsync(App.LanguageOperate.GetLanguageValue("数据不能为空") ?? "数据不能为空");
                 return;
             }
@@ -206,6 +212,7 @@ namespace Snet.Iot.Debug.viewModel
                 }
                 else
                 {
+                    TabSelectedIndex = 1;
                     await uiMessage_InfoEvent.ShowAsync($"“{Data}”{App.LanguageOperate.GetLanguageValue("不是有效的 Hex 数据") ?? "不是有效的 Hex 数据"}");
                     return;
                 }
@@ -221,13 +228,18 @@ namespace Snet.Iot.Debug.viewModel
         /// <summary>
         /// 发送等待
         /// </summary>
-        public IAsyncRelayCommand SendWait => p_SendWait ??= new AsyncRelayCommand(SendWaitAsync);
+        public IAsyncRelayCommand SendWait => p_SendWait ??= new AsyncRelayCommand(SendWaitCoreAsync);
         IAsyncRelayCommand? p_SendWait;
-        public async Task SendWaitAsync()
+        /// <summary>按选定格式发送请求并等待响应；停止或释放页面时取消等待。</summary>
+        public Task SendWaitAsync() => SendWait.ExecuteAsync(null);
+
+        /// <summary>使用命令持有的取消令牌，避免多个等待调用共享或竞争释放令牌源。</summary>
+        private async Task SendWaitCoreAsync(CancellationToken token)
         {
             string data = Data ?? string.Empty;
             if (data.IsNullOrWhiteSpace())
             {
+                TabSelectedIndex = 1;
                 await uiMessage_InfoEvent.ShowAsync(App.LanguageOperate.GetLanguageValue("数据不能为空") ?? "数据不能为空");
                 return;
             }
@@ -245,13 +257,24 @@ namespace Snet.Iot.Debug.viewModel
                 }
                 else
                 {
+                    TabSelectedIndex = 1;
                     await uiMessage_InfoEvent.ShowAsync($"“{Data}”{App.LanguageOperate.GetLanguageValue("不是有效的 Hex 数据")}");
                     return;
                 }
             }
 
             ICommunication instance = communication ?? throw new InvalidOperationException("Communication has not been initialized.");
-            await uiMessage_InfoEvent.ShowAsync((await instance.SendWaitAsync(sendData, CancellationToken.None)).ToJson(true));
+            if (Volatile.Read(ref disposed) != 0) return;
+            try
+            {
+                var result = await instance.SendWaitAsync(sendData, token);
+                if (token.IsCancellationRequested) return;
+                await uiMessage_InfoEvent.ShowAsync(result.ToJson(true));
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested)
+            {
+                return;
+            }
 
             DeviceStatusFlashing = (await instance.GetStatusAsync()).Status;
             TabSelectedIndex = 1;
@@ -262,6 +285,7 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand InfoClear => p_InfoClear ??= new AsyncRelayCommand(InfoClearAsync);
         IAsyncRelayCommand? p_InfoClear;
+        /// <summary>清空本页信息日志及尚未显示的消息。</summary>
         public async Task InfoClearAsync()
         {
             await uiMessage_InfoEvent.ClearAsync();
@@ -272,6 +296,7 @@ namespace Snet.Iot.Debug.viewModel
         /// </summary>
         public IAsyncRelayCommand DataClear => p_DataClear ??= new AsyncRelayCommand(DataClearAsync);
         IAsyncRelayCommand? p_DataClear;
+        /// <summary>清空本页数据日志及尚未显示的消息。</summary>
         public async Task DataClearAsync()
         {
             await uiMessage_DataEvent.ClearAsync();
@@ -279,36 +304,38 @@ namespace Snet.Iot.Debug.viewModel
         #endregion
 
         #region 事件
+        /// <summary>使用协议原生参数生成接收端标识。串口和 WebSocket 没有数值型 Port。</summary>
+        internal static string FormatAddress(object? settings) => settings switch
+        {
+            TcpClientData.Basics tcp => $"{tcp.IpAddress}:{tcp.Port}",
+            WsClientData.Basics ws => ws.Host,
+            UdpClientData.Basics udp => $"{udp.IpAddress}:{udp.Port}",
+            UdpBroadcastData.Basics broadcast => $"{broadcast.BroadcastAddress}:{broadcast.BroadcastPort}",
+            UdpMulticastData.Basics multicast => $"{multicast.MulticastAddress}:{multicast.MulticastPort}",
+            SerialData.Basics serial => serial.PortName,
+            _ => string.Empty
+        };
+
+        /// <summary>将接收事件按当前 ASCII 或十六进制显示格式追加到当前页的数据日志。</summary>
         private async Task Communication_OnDataEventAsync(object? sender, EventDataResult e)
         {
-            string addr = string.Empty;
-            dynamic person = BasicsData;
-            if (tag == "WsClient")
-            {
-                addr = $"{person.Host}";
-            }
-            else if (tag == "TcpClient" || tag == "UdpClient")
-            {
-                addr = $"{person.IpAddress}:{person.Port}";
-            }
-            else
-            {
-                addr = $"{person.Port}";
-            }
+            if (Volatile.Read(ref disposed) != 0) return;
+            string addr = FormatAddress(BasicsData);
             await uiMessage_DataEvent.ShowAsync((e.Message ?? string.Empty).Replace("[", "[ ").Replace("]", " ] "));
-            if (e.ResultData != null && e.ResultData is byte[])
+            if (e.ResultData is byte[] bytes)
             {
                 if (DataFormat == 0)
                 {
-                    await uiMessage_DataEvent.ShowAsync($"[ {addr} ] -> {Encoding.ASCII.GetString((byte[])e.ResultData)}");
+                    await uiMessage_DataEvent.ShowAsync($"[ {addr} ] -> {Encoding.ASCII.GetString(bytes)}");
                 }
                 else
                 {
-                    await uiMessage_DataEvent.ShowAsync($"[ {addr} ] -> {((byte[])e.ResultData).ToHexString()}");
+                    await uiMessage_DataEvent.ShowAsync($"[ {addr} ] -> {bytes.ToHexString()}");
                 }
             }
         }
 
+        /// <summary>将通信层状态事件追加到当前信息页。</summary>
         private async Task Communication_OnInfoEventAsync(object? sender, EventInfoResult e)
         {
             await uiMessage_InfoEvent.ShowAsync(e.ToJson(true));
@@ -336,6 +363,7 @@ namespace Snet.Iot.Debug.viewModel
             Core.handler.LanguageHandler.OnLanguageEventAsync += LanguageHandler_OnLanguageEventAsync;
         }
 
+        /// <summary>在切换界面语言时更新当前导航项的标题。</summary>
         private async Task LanguageHandler_OnLanguageEventAsync(object? sender, EventLanguageResult? e)
         {
             string title = (await Core.handler.LanguageHandler.GetLanguageAsync()) == LanguageType.zh ? " 调试工具" : " Debug Tool";
@@ -395,23 +423,42 @@ namespace Snet.Iot.Debug.viewModel
                     }
             }
         }
+        /// <summary>停止或关闭页面时解绑当前实例，避免在清理消息队列后再接收回调。</summary>
+        private void DetachEvents()
+        {
+            if (communication == null) return;
+            communication.OnInfoEventAsync -= Communication_OnInfoEventAsync;
+            communication.OnDataEventAsync -= Communication_OnDataEventAsync;
+        }
+
+        /// <summary>释放当前页实例和日志资源，重复调用无副作用。</summary>
         public void Dispose()
         {
             if (Interlocked.Exchange(ref disposed, 1) != 0) return;
+            p_SendWait?.Cancel();
             Core.handler.LanguageHandler.OnLanguageEventAsync -= LanguageHandler_OnLanguageEventAsync;
-            communication?.Dispose();
-            uiMessage_DataEvent.Dispose();
-            uiMessage_InfoEvent.Dispose();
+            DetachEvents();
+            using (uiMessage_InfoEvent)
+            using (uiMessage_DataEvent)
+                communication?.Dispose();
             GC.SuppressFinalize(this);
         }
 
+        /// <summary>解除静态语言订阅并等待本页持有的服务和日志处理器释放。</summary>
         public async ValueTask DisposeAsync()
         {
             if (Interlocked.Exchange(ref disposed, 1) != 0) return;
+            p_SendWait?.Cancel();
             Core.handler.LanguageHandler.OnLanguageEventAsync -= LanguageHandler_OnLanguageEventAsync;
-            if (communication != null) await communication.DisposeAsync();
-            await uiMessage_DataEvent.DisposeAsync();
-            await uiMessage_InfoEvent.DisposeAsync();
+            DetachEvents();
+            try
+            {
+                if (communication != null) await communication.DisposeAsync();
+            }
+            finally
+            {
+                await Task.WhenAll(uiMessage_DataEvent.DisposeAsync().AsTask(), uiMessage_InfoEvent.DisposeAsync().AsTask());
+            }
             GC.SuppressFinalize(this);
         }
         #endregion

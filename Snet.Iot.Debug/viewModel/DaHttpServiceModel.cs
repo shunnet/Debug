@@ -77,6 +77,7 @@ public class DaHttpServiceModel : BindNotify, IAsyncDisposable
     /// <param name="trace">该次请求的时间、对端、HTTP 结果和可用的业务数据。</param>
     private void OnRequestCompleted(object? sender, HttpServiceData.RequestTrace trace)
     {
+        if (closed) return;
         JsonElement? response = trace.ResponseData == null ? null : JsonSerializer.SerializeToElement(trace.ResponseData);
         bool failed = trace.StatusCode >= 400 || (response is { ValueKind: JsonValueKind.Object } json &&
             json.TryGetProperty("ret", out var ret) && ret.ToString() != "1");
@@ -123,7 +124,7 @@ public class DaHttpServiceModel : BindNotify, IAsyncDisposable
     /// <summary>当前页签拥有的转发服务实例，停止监听或关闭页签时释放。</summary>
     private OpcDaHttpServiceOperate? service;
     /// <summary>标记页签已进入关闭流程，阻止新操作与延迟到达的界面更新。</summary>
-    private bool closed;
+    private volatile bool closed;
 
     /// <summary>串行执行启停和状态检查，启动失败后允许更正参数重试。</summary>
     [Browsable(false)]
@@ -140,6 +141,7 @@ public class DaHttpServiceModel : BindNotify, IAsyncDisposable
         try
         {
             await messagesStarted;
+            token.ThrowIfCancellationRequested();
             if (action == "Start" && service == null)
             {
                 if (Settings.HttpService.Port is < 1 or > 65535 || string.IsNullOrWhiteSpace(Settings.HttpService.IpAddress) || string.IsNullOrWhiteSpace(Settings.OpcDa.Host))
@@ -175,8 +177,17 @@ public class DaHttpServiceModel : BindNotify, IAsyncDisposable
                 if (service == null) await SetResultAsync("未启动");
                 else if (IsListening)
                     await SetResultAsync("DaListening", $"http://{Settings.HttpService.IpAddress}:{Settings.HttpService.Port}/");
-                else await SetResultAsync("DaStopped");
+                else
+                {
+                    // 监听器意外停止后释放旧实例，让用户能更正参数并重新启动。
+                    await ReleaseAsync();
+                    await SetResultAsync("DaStopped");
+                }
             }
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            if (action == "Start") await ReleaseAsync();
         }
         catch (Exception ex)
         {
@@ -188,19 +199,25 @@ public class DaHttpServiceModel : BindNotify, IAsyncDisposable
     /// <summary>等待当前转发服务异步释放并退订请求事件；释放完成后熄灭状态灯并恢复配置编辑。</summary>
     private async ValueTask ReleaseAsync()
     {
-        if (service != null)
-        {
-            try { await service.DisposeAsync(); }
-            finally { service.RequestCompleted -= OnRequestCompleted; }
-        }
+        var active = service;
         service = null;
-        IsListening = false;
-        CanConfigure = true;
+        try
+        {
+            if (active == null) return;
+            active.RequestCompleted -= OnRequestCompleted;
+            await active.DisposeAsync();
+        }
+        finally
+        {
+            IsListening = false;
+            CanConfigure = true;
+        }
     }
 
     /// <summary>等待在途启停结束后释放监听端口和桥上的连接。</summary>
     public async ValueTask DisposeAsync()
     {
+        if (closed) return;
         closed = true;
         Core.handler.LanguageHandler.OnLanguageEvent -= OnLanguageChanged;
         try
