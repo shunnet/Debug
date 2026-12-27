@@ -24,7 +24,7 @@
 		<PackageReference Include="SkiaSharp.Views.WPF" Version="4.159.0" />
 		<PackageReference Include="Snet.Redis" Version="26.357.1" />
 		<PackageReference Include="Snet.Windows.Controls" Version="26.357.1" />
-		<PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+		<PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" />
 		<PackageReference Include="Snet.Mqtt" Version="26.357.1" />
 		<PackageReference Include="Snet.Opc" Version="26.357.1" />
 		<PackageReference Include="Snet.PerformanceTesting" Version="26.357.1" />
