@@ -16,7 +16,13 @@
 </p>
 
 <p align="center">
-  <a href="https://www.bilibili.com/video/BV19wkHzzE2D/"><b>🎬 Hands-on Demo (Bilibili, Chinese)</b></a> ·
+  <a href="https://www.bilibili.com/video/BV1gR2jzYEwP/"><b>🎬 Bilibili walkthrough · Why is the 26 °C reading missing?</b></a><br/>
+  Trace an MQTT message from receiver to sender, then subscribe to an OPC UA temperature node.<br/>
+  <sub>Mandarin narration · Simplified Chinese subtitles</sub>
+</p>
+
+<p align="center">
+  <a href="https://www.bilibili.com/video/BV19wkHzzE2D/"><b>🎬 Earlier hands-on demo (Bilibili, Chinese)</b></a> ·
   <a href="https://github.com/shunnet/Debug/releases/latest"><b>📥 Download Latest Release</b></a>
 </p>
 

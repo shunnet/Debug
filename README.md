@@ -16,7 +16,13 @@
 </p>
 
 <p align="center">
-  <a href="https://www.bilibili.com/video/BV19wkHzzE2D/"><b>🎬 B 站实操</b></a> ·
+  <a href="https://www.bilibili.com/video/BV1gR2jzYEwP/"><b>🎬 B 站项目介绍 · 发出了 26 ℃，为什么收不到？</b></a><br/>
+  用 MQTT 收发温度，再订阅 OPC UA 节点，学会从接收端往回排查。<br/>
+  <sub>普通话讲解 · 简体中文字幕</sub>
+</p>
+
+<p align="center">
+  <a href="https://www.bilibili.com/video/BV19wkHzzE2D/"><b>🎬 B 站旧版实操</b></a> ·
   <a href="https://github.com/shunnet/Debug/releases/latest"><b>📥 下载最新版</b></a>
 </p>
 
