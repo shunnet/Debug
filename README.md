@@ -115,9 +115,9 @@
 
 | 组件 | 要求 |
 |------|------|
-| 🖥️ **操作系统** | Windows 10 / 11 (x64) |
-| 🔧 **.NET 运行时** | .NET 10.0 Desktop Runtime |
-| 🛠️ **开发工具** | Visual Studio 2022+（编译需要） |
+| 🖥️ **操作系统** | Windows 10（内部版本 19041 及以上）或 Windows 11，提供 x64 和 x86 安装包 |
+| 🔧 **.NET 运行时** | 依赖框架版需要 .NET 11 Desktop Runtime 和 ASP.NET Core 11 Runtime，架构须与安装包一致。独立版已包含运行时 |
+| 🛠️ **开发工具** | .NET 11 SDK（从源码构建时需要） |
 | 🎬 **FFmpeg** | GIF 转换功能需要 FFmpeg 可执行文件（默认查找 `lib/ffmpeg/ffmpeg.exe`，可在设置页配置路径） |
 | 💾 **磁盘空间** | ≥ 500 MB |
 
@@ -130,7 +130,7 @@ cd Debug
 
 ### 🔨 2️⃣ 编译项目
 
-使用 **Visual Studio 2022** 或更高版本打开 `Debug.slnx`，选择 Debug 或 Release 构建。
+在 Windows 上运行 `dotnet build Debug.slnx -c Release`，或使用支持 .NET 11 的 Visual Studio 打开 `Debug.slnx` 构建。
 
 ### ▶️ 3️⃣ 运行程序
 

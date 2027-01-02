@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/.NET-10.0-blue?logo=dotnet"/>
+  <img src="https://img.shields.io/badge/.NET-11.0-blue?logo=dotnet"/>
   <img src="https://img.shields.io/badge/platform-Windows-success?logo=windows"/>
   <img src="https://img.shields.io/badge/license-MIT-green"/>
   <img src="https://img.shields.io/github/stars/shunnet/Debug?style=social"/>
@@ -115,9 +115,9 @@
 
 | Component | Requirement |
 |-----------|-------------|
-| 🖥️ **OS** | Windows 10 / 11 (x64) |
-| 🔧 **.NET Runtime** | .NET 10.0 Desktop Runtime |
-| 🛠️ **Build Tools** | Visual Studio 2022+ (to compile) |
+| 🖥️ **OS** | Windows 10 (build 19041 or later) or Windows 11. Packages are available for x64 and x86. |
+| 🔧 **.NET Runtime** | Framework-dependent packages require both the .NET 11 Desktop Runtime and the ASP.NET Core 11 Runtime for the package architecture. Self-contained packages include the runtime. |
+| 🛠️ **Build Tools** | .NET 11 SDK (for builds from source) |
 | 🎬 **FFmpeg** | Required for GIF conversion (default path `lib/ffmpeg/ffmpeg.exe`, configurable in settings) |
 | 💾 **Disk Space** | ≥ 500 MB |
 
@@ -130,7 +130,7 @@ cd Debug
 
 ### 🔨 2️⃣ Build
 
-Open `Debug.slnx` with **Visual Studio 2022** or later, then build Debug or Release.
+On Windows, run `dotnet build Debug.slnx -c Release` or open `Debug.slnx` in a version of Visual Studio that supports .NET 11.
 
 ### ▶️ 3️⃣ Run
 
